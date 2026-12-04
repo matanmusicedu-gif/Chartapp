@@ -1,0 +1,44 @@
+rules_version = '2';
+// Chartapp: shared ensembles. Paste into Firebase console -> Firestore Database -> Rules -> Publish.
+// Instructors sign in with email and password; students get an anonymous account when they join.
+// Only the ensemble's owner writes it and its songs; only owner and members read them;
+// joining needs the ensemble's current join code.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function instructor() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'password'; }
+    function ens(e) { return get(/databases/$(db)/documents/ensembles/$(e)); }
+    function isOwner(e) { return signedIn() && ens(e).data.ownerUid == request.auth.uid; }
+    function isMember(e) { return signedIn() && exists(/databases/$(db)/documents/ensembles/$(e)/members/$(request.auth.uid)); }
+
+    // join codes: anyone signed in can look up one code; an instructor lists only their own
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if instructor() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /ensembles/{e} {
+      allow get: if signedIn() && (resource == null || resource.data.ownerUid == request.auth.uid || isMember(e));
+      allow create: if instructor() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /members/{uid} {
+        allow create, update: if signedIn() && uid == request.auth.uid
+                              && request.resource.data.code == ens(e).data.joinCode;
+        allow get, delete: if signedIn() && (uid == request.auth.uid || isOwner(e));
+        allow list: if isOwner(e);
+      }
+
+      match /songs/{s} {
+        allow read: if isOwner(e) || isMember(e);
+        allow write: if isOwner(e);
+      }
+    }
+  }
+}

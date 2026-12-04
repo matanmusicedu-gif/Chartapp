@@ -70,11 +70,37 @@ Everything is stored on the device, in the IndexedDB database `chartapp`:
 
 `ensemble.songIds` is the source of truth for membership. `song.ensembles` mirrors it.
 
-**Backup / sharing:** Settings → Export makes one JSON file (`format: "chartapp-backup"`). An ensemble's ⋯ menu exports just that ensemble and its songs, without favorites. This is how songs go to students.
+**Backup / sharing:** Settings → Export makes one JSON file (`format: "chartapp-backup"`). An ensemble's ⋯ menu exports just that ensemble and its songs, without favorites. Sharing an ensemble this way also marks it as the instructor's (see below).
 Import merges and never deletes:
 - New songs and ensembles are added.
 - An existing song is replaced only if the incoming copy is newer.
 - An existing ensemble gets the union of both song lists.
+
+## Sharing an ensemble with students
+
+The instructor owns an ensemble's **shared** content: song title, artist, key, sections, chords, lyrics, source, and the ensemble's name and song order.
+Every phone keeps its own **private** layer: transpose, capo, layout, favorites and notes. An update from the instructor replaces the shared part only.
+
+Students see a shared ensemble read-only. To change a song for themselves they use ⋮ → “עותק פרטי לעריכה” (a private copy, outside the ensemble).
+
+Two ways to share (ensemble → ⋯ → “שיתוף עם חברי ההרכב”):
+
+1. **File** (works with no setup): “שליחה כקובץ” makes a JSON file to send on WhatsApp. Students open it with Settings → Import. Send a new file after changes.
+2. **Join code** (Firebase, below): the instructor signs in once and gets a 6-character code and a link (`…#/join/CODE`). Students tap the link or type the code under “הצטרפות” on the home screen. No student account, name or email: each phone gets an anonymous Firebase account.
+   Changes sync when the app opens, when it comes back to the foreground or online, and 4 seconds after the instructor edits.
+   On a new phone, the instructor signs in and taps Settings → “שחזור ההרכבים שלי”.
+
+### Firebase setup (once, for the join code)
+
+1. In the [Firebase console](https://console.firebase.google.com) create a project (Analytics not needed).
+2. **Project settings → General → Your apps → Web (`</>`)**: register an app (no Hosting). Copy `apiKey` and `projectId` into `CA.config.firebase` in `index.html`. These are public identifiers, not secrets; access is controlled by the rules.
+3. **Build → Authentication → Get started → Sign-in method**: enable **Anonymous** and **Email/Password**.
+4. **Authentication → Settings → Authorized domains**: add `<user>.github.io`.
+5. **Build → Firestore Database → Create database** (production mode, a nearby region).
+6. **Firestore → Rules**: paste the contents of [`firestore.rules`](firestore.rules) and **Publish**.
+7. Optional: in Google Cloud console → APIs & Services → Credentials, restrict the API key to HTTP referrers `https://<user>.github.io/*` and `http://localhost:8080/*`.
+
+The app talks to Firebase over its REST API (no SDK). Data layout: `codes/{code}` → `{ensId, ownerUid}`; `ensembles/{id}` → `{ownerUid, joinCode, name, data, updatedAt}`, with `members/{uid}` and `songs/{id}` (`data` = the song's shared fields as JSON) under it.
 
 **Notes are private** (Phase 1): they live only on the device.
 - An ensemble export sends songs without notes. The full library backup keeps them, so you can restore your own notes.

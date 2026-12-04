@@ -329,6 +329,16 @@ body.ca-body-proj{background:#000}
 .ca-root a.ca-source{display:inline-block;margin-top:4px;font-size:.9em;color:var(--ca-muted);text-decoration:none;border-bottom:1px dotted currentColor}
 .ca-bm-box{display:flex;justify-content:center;padding:18px;margin:4px 0 14px;border:2px dashed var(--ca-border);border-radius:var(--ca-radius)}
 .ca-bm-link{cursor:grab}
+/* shared ensembles */
+.ca-banner-shared{border-inline-start-color:#2b8a3e}
+.ca-root .ca-banner-btn{width:100%;text-align:start;color:var(--ca-text);cursor:pointer}
+.ca-banner-shared .ca-icon-btn{color:var(--ca-muted)}
+.ca-code-box{text-align:center;background:var(--ca-surface-2);border-radius:var(--ca-radius);padding:10px;margin:0 0 12px}
+.ca-code{font:800 2.2rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em}
+.ca-btn-col{display:flex;flex-direction:column;gap:8px}
+.ca-code-input{font:700 1.6rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;text-align:center;text-transform:uppercase}
+.ca-locked-hint{margin-top:8px;font-size:.85rem;color:var(--ca-muted)}
+.ca-section-h .ca-inline-row{gap:6px}
 /* chord picker */
 .ca-chord-input{font-size:22px;font-weight:700;text-align:center}
 .ca-picker{margin-top:10px}
@@ -351,7 +361,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.6.0';
+CA.version = '0.7.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -381,7 +391,10 @@ CA.config = {
     { id: 'chordie', name: 'Chordie', domain: 'chordie.com', lang: 'en', color: '#43a047', url: 'https://www.chordie.com/results.php?q={q}' },
     { id: 'echords', name: 'E-Chords', domain: 'e-chords.com', lang: 'en', color: '#8e24aa', url: 'https://www.e-chords.com/search?q={q}&f=all' }
   ],
-  siteAliases: { 'ultimate-guitar': 'ug', 'e-chords': 'echords' } /* ids saved by 0.2-0.5 */
+  siteAliases: { 'ultimate-guitar': 'ug', 'e-chords': 'echords' }, /* ids saved by 0.2-0.5 */
+  /* Firebase project for shared ensembles (stage 2). These two values are public identifiers,
+     not secrets: access is controlled by firestore.rules. Empty = cloud sharing off. */
+  firebase: { apiKey: '', projectId: '' }
 };
 
 /* ---------------- CA.util ---------------- */
@@ -432,7 +445,7 @@ CA.i18n = {
   dict: {
     he: {
       appName: 'Chartapp', welcome: 'ברוכים הבאים ל-Chartapp', welcomeSub: 'אקורדים גדולים ונקיים לחזרות, גם בלי אינטרנט. כמה פרטים קצרים ונתחיל.',
-      instrument: 'כלי נגינה', role: 'תפקיד', roleHint: 'התפקיד נשמר לשלבים הבאים. כרגע אין לו השפעה.',
+      instrument: 'כלי נגינה', role: 'תפקיד', roleHint: 'מדריכים יכולים לשתף הרכבים עם התלמידים (בהגדרות: חשבון מדריך).',
       inst_guitar: 'גיטרה', inst_bass: 'בס', inst_keys: 'פסנתר / קלידים', inst_vocals: 'שירה', inst_drums: 'תופים', inst_other: 'אחר',
       role_student: 'תלמיד/ה', role_instructor: 'מורה / מנחה',
       start: 'בואו נתחיל', language: 'שפה',
@@ -513,11 +526,34 @@ CA.i18n = {
       bmButton: 'Chartapp ← ייבוא', bmDrag: 'גררו את הכפתור לסרגל הסימניות. לחיצה כאן לא עושה כלום.',
       bmCopy: 'העתקת הקוד', bmCopied: 'הקוד הועתק. צרו סימנייה חדשה והדביקו אותו בשדה הכתובת.',
       bmPhone: 'בטלפון לא צריך סימנייה: באייפון מעתיקים ומדביקים, ובאנדרואיד אפשר גם "שיתוף" ל-Chartapp.',
+      shareEns: 'שיתוף עם חברי ההרכב',
+      shareHow: 'חברי ההרכב מצטרפים עם הקוד או הקישור, ומאז כל שינוי שלך מגיע אליהם לבד. כל אחד יכול לשנות לעצמו טרנספוזיציה, קאפו, תצוגה והערות, אבל רק את/ה משנה את השיר עצמו.',
+      cloudNotReady: 'השיתוף בענן עוד לא הוגדר באפליקציה. בינתיים אפשר לשתף כקובץ.',
+      makeCode: 'יצירת קוד הצטרפות', joinCode: 'קוד הצטרפות',
+      shareLink: 'שליחת הקישור', copyLink: 'העתקת הקישור', linkCopied: 'הקישור הועתק',
+      shareMsg: function (n, link, code) { return 'הצטרפו להרכב "' + n + '" ב-Chartapp:\n' + link + '\n(קוד: ' + code + ')'; },
+      shareFile: 'שליחה כקובץ', shareFileHint: 'בלי חשבון ובלי ענן: שולחים קובץ (למשל בוואטסאפ). מי שפותח אותו מקבל את השירים, ושליחה חוזרת מעדכנת אותם.',
+      syncNow: 'סנכרון עכשיו', synced: function (n) { return n ? (n === 1 ? 'עודכן שיר אחד' : 'עודכנו ' + n + ' שירים') : 'הכל מעודכן'; },
+      syncFail: 'הסנכרון נכשל. בדקו את החיבור לאינטרנט.', needNet: 'צריך חיבור לאינטרנט בשביל זה.',
+      join: 'הצטרפות להרכב', joinHint: 'הקלידו את הקוד שקיבלתם מהמדריך, או פתחו את הקישור ששלח.', joinBtn: 'הצטרפות',
+      joined: function (n) { return 'הצטרפת להרכב "' + n + '"'; }, badCode: 'הקוד לא נמצא. בדקו שהוקלד נכון.',
+      leaveEns: 'עזיבת ההרכב', leaveQ: function (n) { return 'לעזוב את "' + n + '"? השירים יישארו בספרייה שלך, אבל לא יתעדכנו יותר.'; },
+      fromInstructor: 'הרכב של המדריך · השירים מתעדכנים ממנו', sharedByYou: function (c) { return 'משותף עם ההרכב · קוד ' + c; },
+      sharedByFile: 'שיתפת את ההרכב כקובץ. כדי לעדכן, שלחו שוב.',
+      lockedSong: 'השיר מגיע מהמדריך. אפשר לשנות לעצמך טרנספוזיציה, קאפו, תצוגה והערות.',
+      myCopy: 'העותק שלי', privateCopy: 'עותק פרטי לעריכה', copyMade: 'נוצר עותק פרטי שאפשר לערוך.',
+      instructor: 'חשבון מדריך', instructorHint: 'מדריכים נכנסים עם מייל וסיסמה כדי לשתף הרכבים. אותו חשבון עובד במחשב ובטלפון. תלמידים לא צריכים חשבון.',
+      signIn: 'כניסה', signUp: 'יצירת חשבון', signOut: 'יציאה מהחשבון', forgot: 'שכחתי סיסמה', email: 'מייל', password: 'סיסמה',
+      signedInAs: function (e) { return 'מחובר/ת כ-' + e; }, resetSent: 'נשלח מייל לאיפוס הסיסמה', needInstructor: 'כדי לשתף הרכב צריך להיכנס לחשבון מדריך.',
+      restoreMine: 'שחזור ההרכבים שלי', restored: function (n) { return n ? 'שוחזרו ' + n + ' הרכבים' : 'לא נמצאו הרכבים משותפים'; },
+      authErr_EXISTS: 'כבר יש חשבון עם המייל הזה. נסו "כניסה".', authErr_WEAK: 'סיסמה של 6 תווים לפחות.', authErr_INVALID: 'מייל או סיסמה לא נכונים.',
+      authErr_OFF: 'סוג הכניסה הזה לא הופעל ב-Firebase (Authentication).', authErr_EMAIL: 'המייל לא תקין.', authErr_DENIED: 'אין הרשאה. בדקו את כללי האבטחה ב-Firebase.',
+      ensGone: 'ההרכב הזה כבר לא משותף.',
       error: 'משהו השתבש', notFound: 'השיר לא נמצא'
     },
     en: {
       appName: 'Chartapp', welcome: 'Welcome to Chartapp', welcomeSub: 'Big, clean chord charts for rehearsal, even offline. A few quick details and we’re set.',
-      instrument: 'Instrument', role: 'Role', roleHint: 'Your role is saved for later phases. It changes nothing yet.',
+      instrument: 'Instrument', role: 'Role', roleHint: 'Instructors can share ensembles with their students (Settings → Instructor account).',
       inst_guitar: 'Guitar', inst_bass: 'Bass', inst_keys: 'Piano / Keys', inst_vocals: 'Vocals', inst_drums: 'Drums', inst_other: 'Other',
       role_student: 'Student', role_instructor: 'Instructor',
       start: 'Get started', language: 'Language',
@@ -598,6 +634,29 @@ CA.i18n = {
       bmButton: 'Chartapp → Import', bmDrag: 'Drag the button to the bookmarks bar. Clicking it here does nothing.',
       bmCopy: 'Copy the code', bmCopied: 'Code copied. Make a new bookmark and paste it as the address.',
       bmPhone: 'Phones don’t need it: copy and paste on iPhone, and on Android you can also Share to Chartapp.',
+      shareEns: 'Share with the ensemble',
+      shareHow: 'Members join with the code or the link, and from then on every change you make reaches them by itself. Each member can change their own transpose, capo, view and notes, but only you change the song itself.',
+      cloudNotReady: 'Cloud sharing isn’t set up in this app yet. You can share as a file meanwhile.',
+      makeCode: 'Make a join code', joinCode: 'Join code',
+      shareLink: 'Send the link', copyLink: 'Copy the link', linkCopied: 'Link copied',
+      shareMsg: function (n, link, code) { return 'Join “' + n + '” in Chartapp:\n' + link + '\n(code: ' + code + ')'; },
+      shareFile: 'Send as a file', shareFileHint: 'No account, no cloud: send a file (e.g. on WhatsApp). Opening it adds the songs, and sending again updates them.',
+      syncNow: 'Sync now', synced: function (n) { return n ? (n === 1 ? '1 song updated' : n + ' songs updated') : 'Everything is up to date'; },
+      syncFail: 'Sync failed. Check the internet connection.', needNet: 'This needs an internet connection.',
+      join: 'Join an ensemble', joinHint: 'Type the code you got from your instructor, or open the link they sent.', joinBtn: 'Join',
+      joined: function (n) { return 'You joined “' + n + '”'; }, badCode: 'Code not found. Check it was typed correctly.',
+      leaveEns: 'Leave ensemble', leaveQ: function (n) { return 'Leave “' + n + '”? The songs stay in your library but stop updating.'; },
+      fromInstructor: 'Instructor’s ensemble · songs update from them', sharedByYou: function (c) { return 'Shared with the ensemble · code ' + c; },
+      sharedByFile: 'You shared this ensemble as a file. To update it, send it again.',
+      lockedSong: 'This song comes from your instructor. You can change your own transpose, capo, view and notes.',
+      myCopy: 'my copy', privateCopy: 'Private copy to edit', copyMade: 'Made a private copy you can edit.',
+      instructor: 'Instructor account', instructorHint: 'Instructors sign in with email and password to share ensembles. The same account works on a computer and a phone. Students need no account.',
+      signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', forgot: 'Forgot password', email: 'Email', password: 'Password',
+      signedInAs: function (e) { return 'Signed in as ' + e; }, resetSent: 'Password reset email sent', needInstructor: 'Sign in to an instructor account to share an ensemble.',
+      restoreMine: 'Restore my ensembles', restored: function (n) { return n ? n + ' ensembles restored' : 'No shared ensembles found'; },
+      authErr_EXISTS: 'There is already an account with this email. Try “Sign in”.', authErr_WEAK: 'Use a password of at least 6 characters.', authErr_INVALID: 'Wrong email or password.',
+      authErr_OFF: 'This sign-in method isn’t enabled in Firebase (Authentication).', authErr_EMAIL: 'That email isn’t valid.', authErr_DENIED: 'Permission denied. Check the Firebase security rules.',
+      ensGone: 'This ensemble is no longer shared.',
       error: 'Something went wrong', notFound: 'Song not found'
     }
   },
@@ -721,7 +780,25 @@ CA.song = {
     out.dir = (s.dir === 'rtl' || s.dir === 'ltr') ? s.dir : this.detectDir(this.textOf(out) || out.title);
     return out;
   },
-  create: function (p) { return this.normalize(Object.assign({ id: CA.util.id('s') }, p || {})); }
+  create: function (p) { return this.normalize(Object.assign({ id: CA.util.id('s') }, p || {})); },
+  /* shared content: what the instructor controls. Everything else on a song
+     (view: transpose, capo, layout; notes) is each reader's own. */
+  GLOBAL: ['title', 'artist', 'dir', 'source', 'key', 'sections', 'media'],
+  shared: function (s) {
+    var o = { id: s.id };
+    this.GLOBAL.forEach(function (k) { o[k] = s[k]; });
+    return o;
+  },
+  /* incoming shared content + this device's personal layer */
+  withLocal: function (incoming, local) {
+    var s = this.normalize(incoming);
+    if (local) {
+      s.view = Object.assign({}, local.view);
+      s.notes = (local.notes || []).slice();
+      s.ensembles = (local.ensembles || []).slice();
+    }
+    return s;
+  }
 };
 
 /* ---------------- CA.chord (chord model) ---------------- */
@@ -1081,7 +1158,7 @@ CA.library = {
       m = m || { id: song.id, favorite: false, updatedAt: 0 };
       if (touch) m.updatedAt = Date.now();
       return CA.db.tx(['songs', 'meta'], 'readwrite', function (s) { s.songs.put(song); s.meta.put(m); });
-    }).then(function () { return song; });
+    }).then(function () { if (touch) CA.cloud.soon(); return song; });
   },
   deleteSong: function (id) {
     return this.ensembles().then(function (ens) {
@@ -1110,7 +1187,7 @@ CA.library = {
   saveEnsemble: function (e) {
     var self = this;
     e.updatedAt = Date.now();
-    return CA.db.put('ensembles', e).then(function () { return self.reindex(); });
+    return CA.db.put('ensembles', e).then(function () { CA.cloud.soon(); return self.reindex(); });
   },
   renameEnsemble: function (id, name) {
     var self = this;
@@ -1160,6 +1237,10 @@ CA.library = {
       return r[0].songIds.map(function (id) { return map.get(id); }).filter(Boolean);
     });
   },
+  /* songs that come from an instructor's ensemble: their content is read-only here */
+  isLocked: function (songId, ens) {
+    return ens.some(function (e) { return e.cloud && e.cloud.role === 'member' && e.songIds.indexOf(songId) >= 0; });
+  },
   search: function (songs, q) {
     var words = CA.util.norm(q).split(' ').filter(Boolean);
     if (!words.length) return [];
@@ -1185,7 +1266,9 @@ CA.backup = {
       }
       return {
         format: CA.config.backupFormat, version: CA.config.backupVersion, app: CA.version, kind: kind,
-        exportedAt: new Date().toISOString(), ensembles: ens, songs: songs,
+        exportedAt: new Date().toISOString(), ensembles: ensembleId ? ens.map(function (x) { var c = Object.assign({}, x); delete c.cloud; return c; }) : ens, songs: songs,
+        /* an ensemble file is the instructor sharing: it arrives as the instructor's ensemble */
+        share: ensembleId ? { ensembleId: ensembleId } : undefined,
         meta: songs.map(function (s) {
           var m = meta.get(s.id) || {}, o = { id: s.id, updatedAt: m.updatedAt || 0 };
           if (!ensembleId) o.favorite = !!m.favorite; /* favorites are personal: not sent with an ensemble */
@@ -1201,7 +1284,12 @@ CA.backup = {
   exportEnsemble: function (id) {
     var self = this;
     return this.build(id).then(function (d) {
-      return self.deliver(d, 'chartapp-' + CA.util.safeFile(d.ensembles[0].name) + '-' + CA.util.today() + '.json');
+      /* the device that sends an ensemble owns it */
+      return CA.library.ensemble(id).then(function (e) {
+        if (e && !e.cloud) { e.cloud = { role: 'owner', via: 'file' }; return CA.db.put('ensembles', e); }
+      }).then(function () {
+        return self.deliver(d, 'chartapp-' + CA.util.safeFile(d.ensembles[0].name) + '-' + CA.util.today() + '.json');
+      });
     });
   },
   deliver: function (data, filename) {
@@ -1269,6 +1357,8 @@ CA.backup = {
           var have = new Set((local.notes || []).map(function (n) { return n.id; }));
           var extra = s.notes.filter(function (n) { return n && n.id && !have.has(n.id); });
           if ((mi.updatedAt || 0) > (ml.updatedAt || 0)) {
+            /* the reader's own view (transpose, capo, layout) stays too */
+            s.view = Object.assign({}, local.view);
             s.notes = (local.notes || []).concat(extra);
             songMap.set(s.id, s); putSongs.push(s);
             ml.updatedAt = mi.updatedAt; putMeta.push(ml); res.updated++;
@@ -1282,9 +1372,18 @@ CA.backup = {
         if (!e || !e.id) return;
         var ids = (Array.isArray(e.songIds) ? e.songIds : []).filter(function (id) { return songMap.has(id); });
         var local = ensMap.get(e.id);
+        var fromInstructor = data.share && data.share.ensembleId === e.id && !(local && local.cloud && local.cloud.role === 'owner');
         if (!local) {
           var ne = { id: e.id, name: String(e.name || t('untitled')), songIds: ids, createdAt: e.createdAt || now, updatedAt: e.updatedAt || now };
+          if (fromInstructor) ne.cloud = { role: 'member', via: 'file' };
+          else if (e.cloud && typeof e.cloud === 'object') ne.cloud = e.cloud; /* restoring your own full backup */
           ensMap.set(ne.id, ne); putEns.push(ne); res.ensAdded++;
+        } else if (fromInstructor) {
+          /* the instructor's ensemble: their name and order win */
+          local.name = String(e.name || local.name);
+          local.songIds = ids;
+          local.cloud = local.cloud || { role: 'member', via: 'file' };
+          putEns.push(local); res.ensMerged++;
         } else {
           ids.forEach(function (id) { if (local.songIds.indexOf(id) < 0) local.songIds.push(id); });
           if ((e.updatedAt || 0) > (local.updatedAt || 0)) { local.name = String(e.name || local.name); local.updatedAt = e.updatedAt; }
@@ -1298,6 +1397,280 @@ CA.backup = {
       }).then(function () { return CA.library.reindex(); }).then(function () { return res; });
     });
   }
+};
+
+/* ---------------- CA.cloud (stage 2: shared ensembles through Firebase) ----------------
+   Plain fetch against the Firebase REST APIs, no SDK. Instructors sign in with email and
+   password; students get an anonymous account when they join with a code.
+   Firestore:  codes/{CODE}                  {ensId, ownerUid}
+               ensembles/{id}                {ownerUid, joinCode, name, data: JSON {songIds}, updatedAt}
+               ensembles/{id}/members/{uid}  {code, joinedAt}
+               ensembles/{id}/songs/{songId} {data: JSON of the shared song fields, updatedAt}
+   Locally an ensemble may carry cloud: {role: 'owner'|'member', via: 'cloud'|'file', code, pushed: {songId: ts}, pushedEns, syncedAt} */
+CA.cloud = {
+  _auth: null, _running: null, _last: 0,
+  ready: function () { var f = CA.config.firebase; return !!(f && f.apiKey && f.projectId); },
+  _err: function (code) { var e = new Error(code); e.code = code; return e; },
+  _json: function (r) {
+    return r.text().then(function (txt) {
+      var j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (x) { /* not json */ }
+      if (!r.ok) {
+        var msg = (j.error && (j.error.message || j.error.status)) || ('HTTP ' + r.status);
+        var e = new Error(msg); e.code = msg; e.status = r.status; throw e;
+      }
+      return j;
+    });
+  },
+  _post: function (url, body, form) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' },
+      body: form ? body : JSON.stringify(body) }).then(this._json);
+  },
+
+  /* ---- auth ---- */
+  loadAuth: function () {
+    var self = this;
+    if (this._auth !== null) return Promise.resolve(this._auth);
+    return CA.settings.get('cloudAuth', null).then(function (a) { self._auth = a || false; return self._auth; });
+  },
+  isInstructor: function () { return !!(this._auth && this._auth.email); },
+  _setAuth: function (j, email) {
+    var a = { uid: j.localId || j.user_id, idToken: j.idToken || j.id_token, refreshToken: j.refreshToken || j.refresh_token,
+      exp: Date.now() + ((+(j.expiresIn || j.expires_in) || 3600) - 120) * 1000,
+      email: email !== undefined ? email : (this._auth && this._auth.email) || null };
+    this._auth = a;
+    return CA.settings.set('cloudAuth', a).then(function () { return a; });
+  },
+  _ak: function (p) { return 'https://identitytoolkit.googleapis.com/v1/accounts:' + p + '?key=' + encodeURIComponent(CA.config.firebase.apiKey); },
+  signInAnon: function () { var self = this; return this._post(this._ak('signUp'), { returnSecureToken: true }).then(function (j) { return self._setAuth(j, null); }); },
+  signIn: function (email, pw) {
+    var self = this;
+    return this._post(this._ak('signInWithPassword'), { email: email, password: pw, returnSecureToken: true }).then(function (j) { return self._setAuth(j, j.email || email); });
+  },
+  signUp: function (email, pw) {
+    var self = this;
+    return this._post(this._ak('signUp'), { email: email, password: pw, returnSecureToken: true }).then(function (j) { return self._setAuth(j, j.email || email); });
+  },
+  resetPassword: function (email) { return this._post(this._ak('sendOobCode'), { requestType: 'PASSWORD_RESET', email: email }); },
+  signOut: function () { this._auth = false; return CA.settings.set('cloudAuth', null); },
+  /* a fresh ID token; with anon, a student gets an anonymous account on first use */
+  token: function (anon) {
+    var self = this;
+    return this.loadAuth().then(function (a) {
+      if (!a) { if (!anon) throw self._err('auth'); return self.signInAnon(); }
+      if (Date.now() < a.exp) return a;
+      return self._post('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(CA.config.firebase.apiKey),
+        'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken), true).then(function (j) { return self._setAuth(j); });
+    });
+  },
+  /* error -> message for the user */
+  message: function (e) {
+    var c = String((e && (e.code || e.message)) || '');
+    if (!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(c)) return t('needNet');
+    if (/EMAIL_EXISTS/.test(c)) return t('authErr_EXISTS');
+    if (/WEAK_PASSWORD/.test(c)) return t('authErr_WEAK');
+    if (/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|USER_DISABLED/.test(c)) return t('authErr_INVALID');
+    if (/OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(c)) return t('authErr_OFF');
+    if (/INVALID_EMAIL|MISSING_EMAIL/.test(c)) return t('authErr_EMAIL');
+    if (/PERMISSION_DENIED|Missing or insufficient/.test(c)) return t('authErr_DENIED');
+    if (c === 'auth') return t('needInstructor');
+    if (c === 'badCode') return t('badCode');
+    if (c === 'gone') return t('ensGone');
+    return t('error') + (c ? ' (' + c + ')' : '');
+  },
+
+  /* ---- Firestore REST: only string and integer fields are used ---- */
+  _base: function () { return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(CA.config.firebase.projectId) + '/databases/(default)/documents'; },
+  _req: function (method, path, body) {
+    var self = this;
+    return this.token(true).then(function (a) {
+      return fetch(self._base() + (path ? '/' + path : ''), { method: method,
+        headers: { Authorization: 'Bearer ' + a.idToken, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    }).then(function (r) { if (r.status === 404 && method === 'GET') return null; return self._json(r); });
+  },
+  _enc: function (o) {
+    var f = {};
+    Object.keys(o).forEach(function (k) { var v = o[k]; f[k] = typeof v === 'number' ? { integerValue: String(Math.round(v)) } : { stringValue: String(v) }; });
+    return { fields: f };
+  },
+  _dec: function (doc) {
+    var o = { id: doc.name.split('/').pop() };
+    Object.keys(doc.fields || {}).forEach(function (k) { var v = doc.fields[k]; o[k] = v.integerValue !== undefined ? +v.integerValue : v.stringValue; });
+    return o;
+  },
+  get: function (path) { var self = this; return this._req('GET', path).then(function (d) { return d ? self._dec(d) : null; }); },
+  put: function (path, obj) { return this._req('PATCH', path, this._enc(obj)); },
+  del: function (path) { return this._req('DELETE', path); },
+  list: function (path) {
+    var self = this, out = [];
+    var page = function (tok) {
+      return self._req('GET', path + '?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '')).then(function (j) {
+        ((j && j.documents) || []).forEach(function (d) { out.push(self._dec(d)); });
+        return j && j.nextPageToken ? page(j.nextPageToken) : out;
+      });
+    };
+    return page(null);
+  },
+  newCode: function () {
+    var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(6)), s = '';
+    for (var i = 0; i < r.length; i++) s += A[r[i] % A.length];
+    return s;
+  },
+  joinLink: function (code) { return location.origin + location.pathname + '#/join/' + code; },
+
+  /* ---- instructor: put an ensemble in the cloud and get its join code ---- */
+  share: function (e) {
+    var self = this, a;
+    return this.token(false).then(function (x) {
+      a = x;
+      if (!a.email) throw self._err('auth');
+      var tryCode = function (n) {
+        var c = self.newCode();
+        return self.get('codes/' + c).then(function (d) { if (d && n < 5) return tryCode(n + 1); if (d) throw self._err('code'); return c; });
+      };
+      return tryCode(0);
+    }).then(function (code) {
+      return self.put('codes/' + code, { ensId: e.id, ownerUid: a.uid }).then(function () {
+        e.cloud = { role: 'owner', via: 'cloud', code: code, pushed: {}, pushedEns: 0, syncedAt: 0 };
+        return CA.db.put('ensembles', e);
+      });
+    }).then(function () { return self.syncOne(e); });
+  },
+
+  /* ---- student (or the instructor on another device): join with a code ---- */
+  join: function (code) {
+    var self = this, a, info;
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!code) return Promise.reject(this._err('badCode'));
+    return this.token(true).then(function (x) { a = x; return self.get('codes/' + code); }).then(function (d) {
+      if (!d || !d.ensId) throw self._err('badCode');
+      info = d;
+      return self.put('ensembles/' + d.ensId + '/members/' + a.uid, { code: code, joinedAt: Date.now() });
+    }).then(function () { return CA.library.ensemble(info.ensId); }).then(function (e) {
+      var now = Date.now(), role = info.ownerUid === a.uid ? 'owner' : 'member';
+      e = e || { id: info.ensId, name: '…', songIds: [], createdAt: now, updatedAt: 0 };
+      e.cloud = Object.assign({ pushed: {}, pushedEns: 0 }, e.cloud || {}, { role: role, via: 'cloud', code: code });
+      return CA.db.put('ensembles', e).then(function () { return self.syncOne(e); }).then(function () { return CA.library.ensemble(e.id); });
+    });
+  },
+  /* instructor on a new device: find every ensemble they share */
+  restoreMine: function () {
+    var self = this;
+    return this.token(false).then(function (a) {
+      if (!a.email) throw self._err('auth');
+      return fetch(self._base() + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + a.idToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'codes' }],
+          where: { fieldFilter: { field: { fieldPath: 'ownerUid' }, op: 'EQUAL', value: { stringValue: a.uid } } } } }) }).then(self._json);
+    }).then(function (rows) {
+      var codes = (rows || []).filter(function (r) { return r.document; }).map(function (r) { return self._dec(r.document).id; });
+      return codes.reduce(function (p, c) { return p.then(function () { return self.join(c); }); }, Promise.resolve()).then(function () { return codes.length; });
+    });
+  },
+  leave: function (e) {
+    var self = this, done = function () { delete e.cloud; return CA.db.put('ensembles', e); };
+    if (!e.cloud || e.cloud.via !== 'cloud' || !this._auth) return done();
+    return this.del('ensembles/' + e.id + '/members/' + this._auth.uid).catch(function () { /* offline: leave locally anyway */ }).then(done);
+  },
+
+  /* ---- sync one ensemble: pull what is newer in the cloud; the owner then pushes what is newer here ---- */
+  syncOne: function (e) {
+    var self = this, owner = e.cloud.role === 'owner', remote = null, docs = [], res = { pulled: 0, pushed: 0, name: e.name };
+    return this.loadAuth().then(function () {
+      if (owner && !self.isInstructor()) throw self._err('auth');
+      return self.get('ensembles/' + e.id);
+    }).catch(function (err) {
+      /* a member whose account changed (e.g. signed in) joins again with the saved code */
+      if (err.status === 403 && !owner && e.cloud.code) return self.join(e.cloud.code).then(function () { return self.get('ensembles/' + e.id); });
+      throw err;
+    }).then(function (r) {
+      remote = r;
+      if (!remote) { if (!owner) throw self._err('gone'); return []; }
+      return self.list('ensembles/' + e.id + '/songs');
+    }).then(function (d) {
+      docs = d;
+      return Promise.all([CA.library.songs(), CA.library.metaMap(), CA.library.ensemble(e.id)]);
+    }).then(function (r) {
+      var songMap = new Map(r[0].map(function (s) { return [s.id, s]; })), meta = r[1];
+      e = r[2] || e;
+      var c = e.cloud; c.pushed = c.pushed || {};
+      var putSongs = [], putMeta = [];
+      docs.forEach(function (d) {
+        var local = songMap.get(d.id), ml = meta.get(d.id) || { id: d.id, favorite: false, updatedAt: 0 };
+        if (!(d.updatedAt > (ml.updatedAt || 0))) return;
+        var data; try { data = JSON.parse(d.data); } catch (x) { return; }
+        data.id = d.id;
+        var s = CA.song.withLocal(data, local);
+        songMap.set(d.id, s); putSongs.push(s);
+        ml.updatedAt = d.updatedAt; meta.set(d.id, ml); putMeta.push(ml);
+        c.pushed[d.id] = d.updatedAt; res.pulled++;
+      });
+      if (remote) {
+        var rd = {}; try { rd = JSON.parse(remote.data || '{}'); } catch (x) { /* keep */ }
+        if (!owner || remote.updatedAt > (e.updatedAt || 0)) {
+          e.name = remote.name || e.name;
+          e.songIds = (rd.songIds || []).filter(function (id) { return songMap.has(id); });
+          e.updatedAt = owner ? remote.updatedAt : e.updatedAt;
+          c.pushedEns = remote.updatedAt;
+        }
+      }
+      res.name = e.name;
+      /* the owner pushes: the ensemble first (the rules check it), then newer songs, then removals */
+      var jobs = [];
+      if (owner) {
+        if (!remote || (e.updatedAt || 0) > (c.pushedEns || 0) || remote.joinCode !== c.code) jobs.push(function () {
+          var ts = e.updatedAt || Date.now();
+          return self.put('ensembles/' + e.id, { ownerUid: self._auth.uid, joinCode: c.code, name: e.name, data: JSON.stringify({ songIds: e.songIds }), updatedAt: ts })
+            .then(function () { c.pushedEns = ts; });
+        });
+        e.songIds.forEach(function (id) {
+          var s = songMap.get(id), m = meta.get(id), ts = (m && m.updatedAt) || 1;
+          if (s && !(c.pushed[id] >= ts)) jobs.push(function () {
+            return self.put('ensembles/' + e.id + '/songs/' + id, { data: JSON.stringify(CA.song.shared(s)), updatedAt: ts })
+              .then(function () { c.pushed[id] = ts; res.pushed++; });
+          });
+        });
+        Object.keys(c.pushed).forEach(function (id) {
+          if (e.songIds.indexOf(id) < 0) jobs.push(function () { return self.del('ensembles/' + e.id + '/songs/' + id).then(function () { delete c.pushed[id]; }); });
+        });
+      }
+      return jobs.reduce(function (p, j) { return p.then(j); }, Promise.resolve()).then(function () {
+        c.syncedAt = Date.now();
+        return CA.db.tx(['songs', 'meta', 'ensembles'], 'readwrite', function (st) {
+          putSongs.forEach(function (s) { st.songs.put(s); });
+          putMeta.forEach(function (m) { st.meta.put(m); });
+          st.ensembles.put(e);
+        });
+      }).then(function () { return CA.library.reindex(); }).then(function () { return res; });
+    });
+  },
+  /* every cloud ensemble, one at a time. Resolves {pulled, pushed, errors} */
+  syncAll: function () {
+    var self = this;
+    if (this._running) return this._running;
+    if (!this.ready()) return Promise.resolve({ pulled: 0, pushed: 0, errors: [] });
+    this._running = CA.library.ensembles().then(function (ens) {
+      var tot = { pulled: 0, pushed: 0, errors: [] };
+      return ens.filter(function (e) { return e.cloud && e.cloud.via === 'cloud'; }).reduce(function (p, e) {
+        return p.then(function () {
+          return self.syncOne(e).then(function (r) { tot.pulled += r.pulled; tot.pushed += r.pushed; },
+            function (err) { console.warn('sync', e.id, err); tot.errors.push(err); });
+        });
+      }, Promise.resolve()).then(function () { return tot; });
+    }).then(function (r) { self._running = null; self._last = Date.now(); return r; }, function (err) { self._running = null; throw err; });
+    return this._running;
+  },
+  /* quiet background sync: on start, when the app comes back, when online, after the owner saves */
+  auto: function (force) {
+    var self = this;
+    if (!this.ready() || !navigator.onLine) return;
+    if (!force && Date.now() - this._last < 30000) return;
+    this.syncAll().then(function (r) {
+      if (r.pulled) {
+        CA.ui.toast(t('synced', r.pulled));
+        if (!CA.views._editSong) CA.views.render();
+      }
+    }).catch(function (e) { console.warn('sync', e); });
+  },
+  soon: CA.util.debounce(function () { CA.cloud.auto(true); }, 4000)
 };
 
 /* ---------------- CA.demo (made-up songs, no real lyrics) ---------------- */
@@ -1817,10 +2190,13 @@ CA.views = {
 
   render: function () {
     var self = this, tok = ++this._tok, p;
-    if (!CA.state.profile) p = Promise.resolve(this.onboarding());
-    else {
-      var r = CA.router.parse(), parts = r.parts;
+    var r = CA.router.parse(), parts = r.parts;
+    if (!CA.state.profile) {
+      if (parts[0] === 'join') this._afterOnboard = CA.router.cur(); /* a join link opened before the first run */
+      p = Promise.resolve(this.onboarding());
+    } else {
       if (parts[0] === 'ens' && parts[1]) p = this.ensemble(parts[1]);
+      else if (parts[0] === 'join') p = this.joinView(parts[1] || '');
       else if (parts[0] === 'song' && parts[1]) p = this.song(parts[1], r.q.get('ens'));
       else if (parts[0] === 'settings') p = this.settings();
       else if (parts[0] === 'import') p = this.importView(r.q);
@@ -1908,13 +2284,24 @@ CA.views = {
     });
   },
   ensembleMenu: function (e, onPage) {
-    var self = this;
+    var self = this, member = !!(e.cloud && e.cloud.role === 'member');
     var items = [];
-    if (onPage) items.push({ value: 'edit', label: self._editEns === e.id ? t('done') : t('editList'), icon: 'list' });
-    items.push({ value: 'rename', label: t('rename'), icon: 'edit' },
-      { value: 'export', label: t('exportEns'), icon: 'share' },
-      { value: 'delete', label: t('del'), icon: 'trash', danger: true });
+    if (member) {
+      /* the instructor's ensemble: only sync and leave */
+      if (e.cloud.via === 'cloud') items.push({ value: 'sync', label: t('syncNow'), icon: 'download' });
+      items.push({ value: 'leave', label: t('leaveEns'), icon: 'x', danger: true });
+    } else {
+      if (onPage) items.push({ value: 'edit', label: self._editEns === e.id ? t('done') : t('editList'), icon: 'list' });
+      items.push({ value: 'share', label: t('shareEns'), icon: 'share' },
+        { value: 'rename', label: t('rename'), icon: 'edit' },
+        { value: 'delete', label: t('del'), icon: 'trash', danger: true });
+    }
     return CA.ui.menu(e.name, items).then(function (v) {
+      if (v === 'share') return self.shareSheet(e);
+      if (v === 'sync') return self.syncEnsemble(e);
+      if (v === 'leave') return CA.ui.confirm(t('leaveQ', e.name), { danger: true, okLabel: t('leaveEns') }).then(function (ok) {
+        if (ok) return CA.cloud.leave(e).then(function () { self.render(); });
+      });
       if (v === 'edit') { self._editEns = self._editEns === e.id ? null : e.id; return self.render(); }
       if (v === 'rename') return CA.ui.prompt(t('rename'), { value: e.name }).then(function (n) { if (n) return CA.library.renameEnsemble(e.id, n).then(function () { self.render(); }); });
       if (v === 'export') return CA.backup.exportEnsemble(e.id);
@@ -1923,6 +2310,102 @@ CA.views = {
         return CA.library.deleteEnsemble(e.id).then(function () { CA.ui.toast(t('deleted')); if (onPage) CA.router.replace('#/'); else self.render(); });
       });
     });
+  },
+
+  syncEnsemble: function (e) {
+    var self = this;
+    if (!navigator.onLine) { CA.ui.toast(t('needNet')); return Promise.resolve(); }
+    return CA.cloud.syncOne(e).then(function (r) { CA.ui.toast(t('synced', r.pulled)); self.render(); },
+      function (err) { CA.ui.toast(CA.cloud.message(err), { ms: 6000 }); });
+  },
+
+  /* ----- sharing an ensemble: join code and link (cloud), or a file ----- */
+  shareSheet: function (e) {
+    var self = this, c = e.cloud && e.cloud.via === 'cloud' ? e.cloud : null;
+    var fileBtn = h('button', { type: 'button', class: 'ca-btn ca-btn-block', onclick: function () { close(); CA.backup.exportEnsemble(e.id); } }, icon('download'), t('shareFile'));
+    var close = function () {};
+    var body;
+    if (c) {
+      var link = CA.cloud.joinLink(c.code), msg = t('shareMsg', e.name, link, c.code);
+      body = h('div', {},
+        h('p', {}, t('shareHow')),
+        h('div', { class: 'ca-code-box' }, h('div', { class: 'ca-field-hint' }, t('joinCode')), h('div', { class: 'ca-code', dir: 'ltr' }, c.code)),
+        h('div', { class: 'ca-btn-col' },
+          h('button', { type: 'button', class: 'ca-btn ca-btn-primary ca-btn-block', onclick: function () {
+            if (navigator.share) navigator.share({ title: e.name, text: msg }).catch(function () {});
+            else window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+          } }, icon('share'), t('shareLink')),
+          h('button', { type: 'button', class: 'ca-btn ca-btn-block', onclick: function () {
+            if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { CA.ui.toast(t('linkCopied')); }, function () {});
+          } }, icon('clipboard'), t('copyLink')),
+          h('button', { type: 'button', class: 'ca-btn ca-btn-block', onclick: function () { close(); self.syncEnsemble(e); } }, icon('download'), t('syncNow'))),
+        h('p', { class: 'ca-field-hint', style: 'margin-top:14px' }, t('shareFileHint')), fileBtn);
+    } else {
+      var make = h('button', { type: 'button', class: 'ca-btn ca-btn-primary ca-btn-block', onclick: function () {
+        var go = function () {
+          if (!navigator.onLine) { CA.ui.toast(t('needNet')); return; }
+          make.disabled = true;
+          CA.cloud.share(e).then(function () { close(); return CA.library.ensemble(e.id); }).then(function (e2) { self.render(); if (e2) self.shareSheet(e2); },
+            function (err) { make.disabled = false; CA.ui.toast(CA.cloud.message(err), { ms: 6000 }); });
+        };
+        CA.cloud.loadAuth().then(function () { if (CA.cloud.isInstructor()) go(); else self.signInSheet().then(function (ok) { if (ok) go(); }); });
+      } }, icon('share'), t('makeCode'));
+      body = h('div', {},
+        CA.cloud.ready() ? h('div', {}, h('p', {}, t('shareHow')), make) : h('p', {}, t('cloudNotReady')),
+        h('p', { class: 'ca-field-hint', style: 'margin-top:14px' }, t('shareFileHint')), fileBtn);
+    }
+    return CA.ui.sheet({ title: t('shareEns') + ' · ' + e.name, body: function (cl) { close = cl; return body; }, actions: [{ label: t('ok'), value: null }] });
+  },
+
+  /* instructor account: email + password. Resolves true when signed in */
+  signInSheet: function () {
+    var email = h('input', { class: 'ca-input', type: 'email', dir: 'ltr', autocomplete: 'username', placeholder: t('email'), 'aria-label': t('email') });
+    var pw = h('input', { class: 'ca-input', type: 'password', dir: 'ltr', autocomplete: 'current-password', placeholder: t('password'), 'aria-label': t('password'), style: 'margin-top:8px' });
+    var err = h('div', { class: 'ca-field-err', role: 'alert' });
+    var busy = false;
+    return CA.ui.sheet({
+      title: t('instructor'),
+      body: function (close) {
+        var run = function (fn) {
+          if (busy) return;
+          if (!email.value.trim() || !pw.value) { err.textContent = t('authErr_INVALID'); return; }
+          busy = true; err.textContent = '';
+          fn(email.value.trim(), pw.value).then(function () { busy = false; close(true); }, function (e) { busy = false; err.textContent = CA.cloud.message(e); });
+        };
+        return h('form', { onsubmit: function (ev) { ev.preventDefault(); run(CA.cloud.signIn.bind(CA.cloud)); } },
+          h('p', {}, t('instructorHint')), email, pw, err,
+          h('div', { class: 'ca-btn-col', style: 'margin-top:12px' },
+            h('button', { type: 'submit', class: 'ca-btn ca-btn-primary ca-btn-block' }, t('signIn')),
+            h('button', { type: 'button', class: 'ca-btn ca-btn-block', onclick: function () { run(CA.cloud.signUp.bind(CA.cloud)); } }, t('signUp')),
+            h('button', { type: 'button', class: 'ca-btn ca-btn-block', onclick: function () {
+              if (!email.value.trim()) { err.textContent = t('authErr_EMAIL'); return; }
+              CA.cloud.resetPassword(email.value.trim()).then(function () { CA.ui.toast(t('resetSent')); }, function (e) { err.textContent = CA.cloud.message(e); });
+            } }, t('forgot'))));
+      },
+      actions: [{ label: t('cancel'), value: false }],
+      onOpen: function () { email.focus(); }
+    }).then(function (v) { return v === true; });
+  },
+
+  /* ----- join an instructor's ensemble with a code (#/join/CODE from a shared link) ----- */
+  joinView: function (code) {
+    var self = this;
+    var input = h('input', { class: 'ca-input ca-code-input', type: 'text', dir: 'ltr', value: code, maxlength: '8', autocapitalize: 'characters',
+      autocomplete: 'off', spellcheck: 'false', placeholder: 'ABC123', 'aria-label': t('joinCode') });
+    var btn = h('button', { type: 'submit', class: 'ca-btn ca-btn-primary ca-btn-block' }, t('joinBtn'));
+    var submit = function (ev) {
+      if (ev) ev.preventDefault();
+      if (!CA.cloud.ready()) { CA.ui.toast(t('cloudNotReady'), { ms: 6000 }); return; }
+      if (!navigator.onLine) { CA.ui.toast(t('needNet')); return; }
+      btn.disabled = true;
+      CA.cloud.join(input.value).then(function (e) {
+        CA.ui.toast(t('joined', e.name));
+        CA.router.replace(CA.router.ensHash(e.id));
+      }, function (err) { btn.disabled = false; CA.ui.toast(CA.cloud.message(err), { ms: 6000 }); });
+    };
+    var body = h('section', { class: 'ca-panel' }, h('p', {}, t('joinHint')),
+      h('form', { onsubmit: submit }, input, h('div', { style: 'margin-top:12px' }, btn)));
+    return { bar: { title: t('join'), back: '#/' }, body: body, onEnter: function () { if (!code) input.focus(); } };
   },
 
   /* ----- onboarding (first run) ----- */
@@ -1935,7 +2418,9 @@ CA.views = {
       self._ob = null;
       Promise.all([CA.settings.set('profile', CA.state.profile), CA.prefs.save()]).then(function () {
         CA.pwa.persist();
-        CA.router.replace('#/');
+        var next = self._afterOnboard || '#/';
+        self._afterOnboard = null;
+        CA.router.replace(next);
       });
     } },
       h('div', { class: 'ca-onboard-top' }, CA.ui.choice([{ value: 'he', label: 'עברית' }, { value: 'en', label: 'English' }], CA.i18n.lang, function (l) { CA.prefs.setLang(l); })),
@@ -1975,7 +2460,9 @@ CA.views = {
         h('div', { class: 'ca-list' }, favs.map(function (s) { return self.songRow(s, meta, 'fav'); })));
 
       lib.append(h('div', { class: 'ca-section-h' }, h('h2', {}, t('ensembles')),
-        h('button', { type: 'button', class: 'ca-btn ca-btn-sm', onclick: function () { self.newEnsemble(); } }, icon('plus'), t('newEnsemble'))));
+        h('span', { class: 'ca-inline-row' },
+          h('a', { class: 'ca-btn ca-btn-sm', href: '#/join' }, icon('share'), t('joinBtn')),
+          h('button', { type: 'button', class: 'ca-btn ca-btn-sm', onclick: function () { self.newEnsemble(); } }, icon('plus'), t('newEnsemble')))));
       var rows = ens.map(function (e) {
         return h('div', { class: 'ca-row' }, h('span', { class: 'ca-row-lead' }, icon('music')),
           h('a', { class: 'ca-row-main', href: CA.router.ensHash(e.id) },
@@ -2003,17 +2490,22 @@ CA.views = {
     return Promise.all([virtual ? null : CA.library.ensemble(id), CA.library.listFor(id), CA.library.metaMap()]).then(function (r) {
       var e = r[0], list = r[1], meta = r[2];
       if (!virtual && !e) { CA.router.replace('#/'); return null; }
-      var editing = !virtual && self._editEns === id;
+      var member = !virtual && !!(e.cloud && e.cloud.role === 'member');
+      var editing = !virtual && !member && self._editEns === id;
       var title = virtual ? (id === 'all' ? t('allSongs') : t('favorites')) : e.name;
-      var body;
+      var body, shareBanner = null;
+      if (member) shareBanner = h('div', { class: 'ca-banner ca-banner-shared' }, icon('share'), h('span', { class: 'ca-banner-text' }, t('fromInstructor')),
+        e.cloud.via === 'cloud' ? iconBtn('download', t('syncNow'), function () { self.syncEnsemble(e); }) : null);
+      else if (!virtual && e.cloud && e.cloud.role === 'owner') shareBanner = h('button', { type: 'button', class: 'ca-banner ca-banner-shared ca-banner-btn', onclick: function () { self.shareSheet(e); } },
+        icon('share'), h('span', { class: 'ca-banner-text' }, e.cloud.via === 'cloud' ? t('sharedByYou', e.cloud.code) : t('sharedByFile')));
       if (!list.length) {
-        body = h('div', {}, h('div', { class: 'ca-empty' }, id === 'all' ? t('emptyAll') : id === 'fav' ? t('emptyFav') : t('emptyEnsemble')),
-          id === 'fav' ? null : h('div', { class: 'ca-btn-row', style: 'margin-top:14px' },
+        body = h('div', {}, shareBanner, h('div', { class: 'ca-empty' }, id === 'all' ? t('emptyAll') : id === 'fav' ? t('emptyFav') : t('emptyEnsemble')),
+          id === 'fav' || member ? null : h('div', { class: 'ca-btn-row', style: 'margin-top:14px' },
             h('a', { class: 'ca-btn ca-btn-primary', href: '#/import' + (virtual ? '' : '?ens=' + encodeURIComponent(id)) }, icon('plus'), t('importNew')),
             h('button', { type: 'button', class: 'ca-btn', onclick: function () { self.newSong(virtual ? null : id, id); } }, icon('edit'), t('newSong')),
             virtual ? null : h('button', { type: 'button', class: 'ca-btn', onclick: function () { self.addSongs(e); } }, icon('music'), t('addFromLibrary'))));
       } else {
-        body = h('div', {},
+        body = h('div', {}, shareBanner,
           editing ? h('div', { class: 'ca-banner' }, icon('list'), h('span', { class: 'ca-banner-text' }, t('editList')),
             h('button', { type: 'button', class: 'ca-btn ca-btn-primary ca-btn-sm', onclick: function () { self._editEns = null; self.render(); } }, t('done'))) : null,
           h('div', { class: 'ca-list' }, list.map(function (s, i) {
@@ -2039,10 +2531,12 @@ CA.views = {
           })));
       }
       var actions = virtual ? (id === 'all' ? [iconBtn('plus', t('addSongMenu'), function () { self.addSongMenu(null, 'all'); })] : []) : [
-        iconBtn('plus', t('addSongs'), function () { self.addSongMenu(e); }),
+        member ? null : iconBtn('plus', t('addSongs'), function () { self.addSongMenu(e); }),
         iconBtn('more', t('more'), function () { self.ensembleMenu(e, true); })
       ];
-      return { bar: { title: title, back: '#/', actions: actions }, body: body, onLeave: function () { if (self._editEns === id) self._editEns = null; } };
+      return { bar: { title: title, back: '#/', actions: actions }, body: body,
+        onEnter: function () { if (e && e.cloud && e.cloud.via === 'cloud') CA.cloud.auto(); },
+        onLeave: function () { if (self._editEns === id) self._editEns = null; } };
     });
   },
   /* the + menu: import, new song, and (in an ensemble) add from library */
@@ -2078,7 +2572,9 @@ CA.views = {
       var s = r[0], list = r[1], meta = r[2], ens = r[3];
       if (!s) { CA.ui.toast(t('notFound')); CA.router.replace('#/'); return null; }
       var m = meta.get(s.id), back = !ctx || ctx === 'fav' ? '#/' : CA.router.ensHash(ctx);
-      if (self._editSong === s.id) return self.songEditor(s, back);
+      var locked = CA.library.isLocked(s.id, ens);
+      if (self._editSong === s.id && !locked) return self.songEditor(s, back);
+      self._editSong = null;
       var idx = list ? list.findIndex(function (x) { return x.id === s.id; }) : -1;
       var footer = null;
       if (list && idx >= 0 && list.length > 1) {
@@ -2097,7 +2593,8 @@ CA.views = {
         s.artist ? h('div', { class: 'ca-song-artist' }, s.artist) : null,
         CA.util.safeUrl(s.source && s.source.url) ? h('a', { class: 'ca-source', href: CA.util.safeUrl(s.source.url), target: '_blank', rel: 'noopener', dir: CA.i18n.lang === 'he' ? 'rtl' : 'ltr' },
           t('source') + ': ', h('bdi', {}, CA.util.sourceName(s.source)), ' ↗') : null,
-        ensTags.length ? h('div', { class: 'ca-tags' }, ensTags) : null);
+        ensTags.length ? h('div', { class: 'ca-tags' }, ensTags) : null,
+        locked ? h('div', { class: 'ca-locked-hint', dir: CA.i18n.lang === 'he' ? 'rtl' : 'ltr' }, t('lockedSong')) : null);
       var chartBox = h('div', {}), wrap = h('div', { class: 'ca-chart-wrap' }, chartBox);
       var notes = self.notesLayer(s, wrap);
       wrap.appendChild(notes.el);
@@ -2106,10 +2603,23 @@ CA.views = {
       draw();
       var body = h('div', {}, tools.banner, head, tools.el, wrap);
       var more = iconBtn('more', t('more'), function () {
-        CA.ui.menu(s.title || t('untitled'), [
+        CA.ui.menu(s.title || t('untitled'), locked ? [
+          { value: 'copy', label: t('privateCopy'), icon: 'edit' }
+        ] : [
           { value: 'ens', label: t('songEnsembles'), icon: 'music' },
           { value: 'delete', label: t('deleteSong'), icon: 'trash', danger: true }
         ]).then(function (v) {
+          if (v === 'copy') {
+            var cp = CA.song.shared(s);
+            delete cp.id;
+            cp.title = (s.title || t('untitled')) + ' (' + t('myCopy') + ')';
+            cp = CA.song.create(Object.assign(cp, { view: Object.assign({}, s.view), notes: s.notes.slice() }));
+            return CA.library.saveSong(cp).then(function () {
+              CA.ui.toast(t('copyMade'));
+              self._editSong = cp.id;
+              CA.router.go(CA.router.songHash(cp.id, null));
+            });
+          }
           if (v === 'ens') return CA.ui.checklist({ title: t('songEnsembles'), items: ens.map(function (e) { return { id: e.id, label: e.name, checked: e.songIds.indexOf(s.id) >= 0 }; }) })
             .then(function (ids) { if (ids) return CA.library.setSongEnsembles(s.id, ids).then(function () { self.render(); }); });
           if (v === 'delete') return CA.ui.confirm(t('deleteSongQ', s.title || t('untitled')), { danger: true, okLabel: t('del') }).then(function (ok) {
@@ -2119,7 +2629,7 @@ CA.views = {
       });
       return {
         bar: { title: s.title || t('untitled'), back: back, actions: [
-          iconBtn('edit', t('edit'), function () { self._editSong = s.id; self.render().then(function () { window.scrollTo(0, 0); }); }),
+          locked ? null : iconBtn('edit', t('edit'), function () { self._editSong = s.id; self.render().then(function () { window.scrollTo(0, 0); }); }),
           iconBtn('type', t('pageSettings'), function () { self.pageSettings(s, draw); }),
           self.starBtn(s.id, m && m.favorite), more] },
         body: body, footer: footer, cls: 'ca-main-wide',
@@ -2784,6 +3294,27 @@ CA.views = {
     return { bar: { title: t('bookmarklet'), back: '#/settings' }, body: body };
   },
 
+  /* instructor account (only for instructors, or when signed in) */
+  instructorPanel: function () {
+    var self = this, a = CA.cloud._auth;
+    if (!(CA.state.profile.role === 'instructor' || (a && a.email))) return null;
+    var box = h('section', { class: 'ca-panel' }, h('h2', {}, t('instructor')));
+    if (!CA.cloud.ready()) { box.append(h('p', {}, t('cloudNotReady'))); return box; }
+    if (a && a.email) {
+      box.append(h('p', { dir: 'auto' }, t('signedInAs', a.email)),
+        h('div', { class: 'ca-btn-row' },
+          h('button', { type: 'button', class: 'ca-btn', onclick: function () {
+            if (!navigator.onLine) { CA.ui.toast(t('needNet')); return; }
+            CA.cloud.restoreMine().then(function (n) { CA.ui.toast(t('restored', n)); }, function (e) { CA.ui.toast(CA.cloud.message(e), { ms: 6000 }); });
+          } }, icon('download'), t('restoreMine')),
+          h('button', { type: 'button', class: 'ca-btn', onclick: function () { CA.cloud.signOut().then(function () { self.render(); }); } }, t('signOut'))));
+    } else {
+      box.append(h('p', {}, t('instructorHint')),
+        h('button', { type: 'button', class: 'ca-btn ca-btn-primary ca-btn-block', onclick: function () { self.signInSheet().then(function (ok) { if (ok) self.render(); }); } }, t('signIn')));
+    }
+    return box;
+  },
+
   /* ----- settings ----- */
   settings: function () {
     var self = this, p = CA.state.profile, prefs = CA.state.prefs;
@@ -2799,6 +3330,7 @@ CA.views = {
         h('div', { class: 'ca-field', style: 'margin-bottom:0' }, h('span', { class: 'ca-field-label' }, t('role')),
           CA.ui.choice(CA.config.roles.map(function (r) { return { value: r, label: t('role_' + r) }; }), p.role, function (v) { p.role = v; saveProfile(); }),
           h('div', { class: 'ca-field-hint' }, t('roleHint')))),
+      self.instructorPanel(),
       h('section', { class: 'ca-panel' }, h('h2', {}, t('appearance')),
         h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, t('language')),
           CA.ui.choice([{ value: 'he', label: 'עברית' }, { value: 'en', label: 'English' }], CA.i18n.lang, function (l) { CA.prefs.setLang(l); })),
@@ -2863,7 +3395,12 @@ CA.boot = function () {
     }
     CA.router.init();
     CA.pwa.init();
-    return CA.views.render();
+    return CA.cloud.loadAuth().then(function () { return CA.views.render(); });
+  }).then(function () {
+    /* shared ensembles: sync on start, when the app comes back to the front, and when back online */
+    CA.cloud.auto(true);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) CA.cloud.auto(); });
+    window.addEventListener('online', function () { CA.cloud.auto(true); });
   }).catch(function (e) {
     console.error(e);
     CA.i18n.lang = (navigator.language || '').indexOf('he') === 0 ? 'he' : 'en';
