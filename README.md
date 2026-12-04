@@ -11,6 +11,7 @@ The full Phase 1 spec is in [SPEC.md](SPEC.md).
 | `manifest.json` | PWA manifest (name, icons, standalone) |
 | `sw.js` | Service worker: cache-first app shell, works offline after the first load |
 | `icons/` | App icons, including the iPhone home-screen icon |
+| `fixtures/` | Short made-up charts for each import format (Hebrew and English chords-over-lyrics, inline `[Am]`, ChordPro, a messy website copy). No real lyrics |
 | `tools/serve.js` | Local dev server only (`node tools/serve.js . 8080`). Not part of the app |
 
 No frameworks, no build step.

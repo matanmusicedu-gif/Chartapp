@@ -1,0 +1,16 @@
+{title: Paper Kite}
+{artist: Demo Duo}
+{key: D}
+# a ChordPro comment line, ignored
+{comment: Intro}
+[D] [A] [Bm] [G]
+
+{start_of_verse: Verse 1}
+[D]Paper kite above the [A]field
+[Bm]String is all I [G]hold
+{end_of_verse}
+
+{start_of_chorus}
+[G]Fly a little [D]higher now
+[Em]Don't let [A7sus4]go [A7]
+{end_of_chorus}

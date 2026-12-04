@@ -183,19 +183,55 @@ body.ca-body-dark{background:#0f131a}
 .ca-songnav .ca-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ca-songnav-pos{flex:none;color:var(--ca-muted);font-variant-numeric:tabular-nums;min-width:3.5em;text-align:center}
 
-/* chart (basic renderer; M2 extends it) */
-.ca-chart{font-size:22px;line-height:1.3}
-.ca-sec{--ca-sec-c:var(--ca-sec-other);margin:0 0 1.1em;padding-inline-start:12px;border-inline-start:4px solid var(--ca-sec-c)}
+/* chart */
+.ca-chart{--ca-fs:22px;font-size:var(--ca-fs);line-height:1.25;margin:0 auto;max-width:900px}
+.ca-chart.ca-cols-2{column-count:2;column-gap:2.4em}
+.ca-sec{--ca-sec-c:var(--ca-sec-other);margin:0 0 1em;padding-inline-start:.55em;border-inline-start:4px solid var(--ca-sec-c);break-inside:avoid}
 .ca-sec-verse{--ca-sec-c:var(--ca-sec-verse)}
 .ca-sec-chorus{--ca-sec-c:var(--ca-sec-chorus)}
 .ca-sec-bridge{--ca-sec-c:var(--ca-sec-bridge)}
-.ca-sec-h{font-weight:800;color:var(--ca-sec-c);font-size:.72em;margin:0 0 .35em;letter-spacing:.02em}
-.ca-line{display:flex;flex-wrap:wrap;align-items:flex-end;margin:0 0 .4em}
-.ca-seg{display:inline-flex;flex-direction:column;min-width:0}
-.ca-seg-c{color:var(--ca-chord);font-weight:700;font-size:.85em;min-height:1.25em;white-space:nowrap;padding-inline-end:.35em}
-.ca-seg-l{white-space:pre-wrap}
-.ca-line-chords .ca-seg-c{padding-inline-end:1.1em}
-.ca-line-plain{white-space:pre-wrap}
+.ca-sec-h{display:inline-block;font-weight:800;font-size:max(.6em,13px);color:#fff;background:var(--ca-sec-c);border-radius:6px;padding:.12em .6em;margin:0 0 .4em;letter-spacing:.02em}
+.ca-line{display:flex;flex-wrap:wrap;align-items:flex-end;margin:0 0 .35em;row-gap:.1em}
+.ca-w{display:inline-flex;align-items:flex-end}
+.ca-seg{display:inline-flex;flex-direction:column}
+.ca-seg-c{color:var(--ca-chord);font-weight:700;font-size:.8em;line-height:1.2;min-height:1.2em;white-space:pre;padding-inline-end:.45em;unicode-bidi:isolate}
+.ca-seg-l{white-space:pre}
+.ca-line-chords{gap:.1em 1.1em;align-items:baseline}
+.ca-line-chords .ca-seg-c{padding:0}
+.ca-line-plain{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.ca-line-inline{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.ca-ic{color:var(--ca-chord);font-weight:700;font-size:.8em;unicode-bidi:isolate;margin-inline-end:.1em}
+.ca-ic::before{content:"[";opacity:.4}
+.ca-ic::after{content:"]";opacity:.4}
+.ca-raw{font-style:italic;opacity:.75}
+
+/* projector mode: fullscreen, huge, high contrast, no chrome */
+body.ca-body-proj{background:#000}
+.ca-root.ca-projector{--ca-bg:#000;--ca-text:#fff;--ca-chord:#ffd54a;--ca-sec-verse:#5b9bff;--ca-sec-chorus:#ff8a3d;--ca-sec-bridge:#c07bff;--ca-sec-other:#9aa6b8;background:#000;color:#fff}
+.ca-projector .ca-topbar,.ca-projector .ca-footer,.ca-projector .ca-song-head{display:none!important}
+.ca-projector .ca-main{max-width:none;padding:3vh 4vw}
+.ca-projector .ca-chart{font-size:calc(var(--ca-fs) * 1.7);max-width:none!important}
+.ca-proj-hint{position:fixed;top:16px;inset-inline:0;margin:0 auto;width:max-content;max-width:90vw;z-index:130;background:rgba(255,255,255,.15);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px;pointer-events:none;animation:ca-fade .3s}
+
+/* import */
+.ca-textarea{display:block;width:100%;min-height:38vh;padding:12px;border-radius:12px;border:1px solid var(--ca-border);background:var(--ca-surface);color:var(--ca-text);
+  font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:15px;line-height:1.35;white-space:pre;overflow:auto;resize:vertical}
+.ca-textarea:focus{outline:2px solid var(--ca-accent);border-color:transparent}
+.ca-import-help{color:var(--ca-muted);font-size:.93em;margin:2px 2px 10px}
+.ca-preview-box{background:var(--ca-surface);border:1px solid var(--ca-border);border-radius:var(--ca-radius);padding:16px 12px;margin-top:12px;overflow:hidden}
+.ca-stats{color:var(--ca-muted);font-size:.88em;margin:8px 2px 0}
+.ca-inline-row{display:flex;align-items:center;gap:6px}
+.ca-inline-row .ca-input{flex:1;min-width:0}
+.ca-footer-actions{display:flex;gap:8px;max-width:760px;margin:0 auto}
+.ca-footer-actions .ca-btn{flex:1}
+
+/* page settings */
+.ca-sheet-light .ca-sheet-backdrop{background:transparent}
+.ca-sheet-light .ca-sheet{max-height:55vh}
+.ca-ctl{display:flex;align-items:center;gap:6px}
+.ca-ctl input[type=range]{flex:1;min-width:0;accent-color:var(--ca-accent);height:32px}
+.ca-ctl-val{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums;color:var(--ca-muted);font-size:.9em}
+.ca-ctl .ca-icon-btn{border:1px solid var(--ca-border)}
 </style>
 </head>
 <body>
@@ -211,7 +247,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.1.1';
+CA.version = '0.2.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -222,6 +258,9 @@ CA.config = {
   sectionTypes: ['verse', 'chorus', 'bridge', 'intro', 'interlude', 'prechorus', 'solo', 'outro', 'other'],
   viewDefaults: { transpose: 0, capo: 0, accidentals: 'sharp', simplify: false,
     fontSize: 22, maxWidth: 900, columns: 1, chordPos: 'above' },
+  fontMin: 12, fontMax: 72,
+  maxWidthMin: 320, maxWidthFull: 1600, /* a max width at maxWidthFull means "no limit" */
+  layoutKeys: ['fontSize', 'maxWidth', 'columns', 'chordPos'], /* what "save as my default" copies */
   backupFormat: 'chartapp-backup',
   backupVersion: 1,
   /* chord-site search pages. {q} is replaced by the encoded query.
@@ -250,6 +289,7 @@ CA.util = {
       .replace(/["'`׳״‘’“”]/g, '')
       .replace(/\s+/g, ' ').trim();
   },
+  debounce: function (fn, ms) { var tm; return function () { var a = arguments, self = this; clearTimeout(tm); tm = setTimeout(function () { fn.apply(self, a); }, ms); }; },
   today: function () { return new Date().toISOString().slice(0, 10); },
   safeFile: function (s) { return (String(s || '').replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40)) || 'ensemble'; }
 };
@@ -272,7 +312,7 @@ CA.i18n = {
       songsCount: function (n) { return n === 1 ? 'שיר אחד' : n + ' שירים'; },
       emptyHome: 'עדיין אין הרכבים. צרו הרכב ראשון, או טענו שירי דוגמה מההגדרות.',
       emptyEnsemble: 'אין עדיין שירים בהרכב הזה.',
-      emptyAll: 'הספרייה ריקה. ייבוא שירים יגיע בשלב הבא. בינתיים אפשר לטעון שירי דוגמה מההגדרות.',
+      emptyAll: 'הספרייה ריקה. הקישו + למעלה כדי לייבא שיר.',
       emptyFav: 'עוד אין מועדפים. הקישו על הכוכב ליד שיר.',
       addSongs: 'הוספת שירים', addSongsTo: function (n) { return 'הוספת שירים ל"' + n + '"'; },
       noSongsToAdd: 'כל השירים בספרייה כבר נמצאים בהרכב הזה.', filterPh: 'סינון…',
@@ -298,6 +338,19 @@ CA.i18n = {
       howTo: 'איך?', dismiss: 'לא עכשיו',
       updated: 'גרסה חדשה מוכנה', reload: 'רענון', version: 'גרסה',
       storageFail: 'לא ניתן לפתוח את האחסון במכשיר. אולי הדפדפן במצב גלישה פרטית?',
+      importSong: 'ייבוא שיר', importNew: 'ייבוא שיר חדש', addFromLibrary: 'הוספה מהספרייה',
+      importHelp: 'העתיקו את השיר מאתר האקורדים, יחד עם שורות האקורדים, והדביקו כאן. אפשר גם אקורדים בתוך המילים כמו [Am], או ChordPro.',
+      pastePh: 'הדביקו כאן את השיר…', paste: 'הדבקה', clear: 'ניקוי', parse: 'ייבוא',
+      clipboardFail: 'לא הצלחתי לקרוא מהלוח. לחיצה ארוכה בתיבה ואז "הדבקה".',
+      nothingParsed: 'לא נמצא טקסט לייבוא', preview: 'תצוגה מקדימה',
+      title: 'שם השיר', artist: 'אמן', swap: 'החלפה בין שם השיר לאמן', direction: 'כיוון', dirRtl: 'ימין לשמאל', dirLtr: 'שמאל לימין',
+      addToEnsembles: 'הוספה להרכבים', noEnsemblesYet: 'אין עדיין הרכבים. השיר יישמר ב"כל השירים".',
+      saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
+      parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
+      pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
+      columns: 'עמודות', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
+      projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
+      saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
       error: 'משהו השתבש', notFound: 'השיר לא נמצא'
     },
     en: {
@@ -314,7 +367,7 @@ CA.i18n = {
       songsCount: function (n) { return n === 1 ? '1 song' : n + ' songs'; },
       emptyHome: 'No ensembles yet. Create your first one, or load demo songs from Settings.',
       emptyEnsemble: 'No songs in this ensemble yet.',
-      emptyAll: 'The library is empty. Importing songs comes in the next milestone. For now you can load demo songs from Settings.',
+      emptyAll: 'The library is empty. Tap + at the top to import a song.',
       emptyFav: 'No favorites yet. Tap the star next to a song.',
       addSongs: 'Add songs', addSongsTo: function (n) { return 'Add songs to “' + n + '”'; },
       noSongsToAdd: 'Every song in the library is already in this ensemble.', filterPh: 'Filter…',
@@ -340,6 +393,19 @@ CA.i18n = {
       howTo: 'How?', dismiss: 'Not now',
       updated: 'A new version is ready', reload: 'Reload', version: 'Version',
       storageFail: 'Can’t open storage on this device. Is the browser in private mode?',
+      importSong: 'Import song', importNew: 'Import a new song', addFromLibrary: 'Add from library',
+      importHelp: 'Copy the song from the chord site, including the chord lines, and paste it here. Inline chords like [Am] and ChordPro work too.',
+      pastePh: 'Paste the song here…', paste: 'Paste', clear: 'Clear', parse: 'Import',
+      clipboardFail: 'Couldn’t read the clipboard. Long-press the box and choose “Paste”.',
+      nothingParsed: 'Nothing to import', preview: 'Preview',
+      title: 'Title', artist: 'Artist', swap: 'Swap title and artist', direction: 'Direction', dirRtl: 'Right to left', dirLtr: 'Left to right',
+      addToEnsembles: 'Add to ensembles', noEnsemblesYet: 'No ensembles yet. The song is saved under “All songs”.',
+      saveSong: 'Save song', songSaved: 'Song saved',
+      parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
+      pageSettings: 'Page settings', fontSize: 'Font size', maxWidth: 'Max line width', noLimit: 'Full',
+      columns: 'Columns', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
+      projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
+      saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
       error: 'Something went wrong', notFound: 'Song not found'
     }
   },
@@ -452,7 +518,8 @@ CA.song = {
       key: s.key || null,
       sections: sections,
       notes: Array.isArray(s.notes) ? s.notes : [],
-      view: Object.assign({}, CA.config.viewDefaults, s.view || {}),
+      /* page settings: the song's own values, else the user's defaults, else the app's */
+      view: Object.assign({}, CA.config.viewDefaults, (CA.state.prefs && CA.state.prefs.defaults) || {}, s.view || {}),
       media: Object.assign({ youtubeId: null, audioKey: null }, s.media || {}),
       ensembles: Array.isArray(s.ensembles) ? s.ensembles.slice() : []
     };
@@ -461,6 +528,280 @@ CA.song = {
   },
   create: function (p) { return this.normalize(Object.assign({ id: CA.util.id('s') }, p || {})); }
 };
+
+/* ---------------- CA.chord (chord model) ---------------- */
+CA.chord = (function () {
+  var ACC = { '#': '#', '♯': '#', 'b': 'b', '♭': 'b' };
+  /* quality prefixes, tried in order at the start of the suffix */
+  var QUAL = [
+    [/^(m7b5|min7b5|-7b5)/, 'ø', []], [/^ø7?/, 'ø', []],
+    [/^(dim7|°7)/, 'dim', ['7']], [/^(dim|°)/, 'dim', []],
+    [/^(aug|\+)/, 'aug', []],
+    [/^(min|mi|m(?!aj)|-)/, 'm', []]
+  ];
+  /* extension tokens: [as written, normalised]. Longest first. 'maj' alone means plain major. */
+  var EXT = [
+    ['maj13', 'maj13'], ['maj11', 'maj11'], ['maj9', 'maj9'], ['maj7', 'maj7'], ['Maj9', 'maj9'], ['Maj7', 'maj7'],
+    ['add13', 'add13'], ['add11', 'add11'], ['add9', 'add9'], ['add4', 'add4'], ['add2', 'add2'],
+    ['sus2', 'sus2'], ['sus4', 'sus4'], ['sus9', 'sus2'], ['M13', 'maj13'], ['M11', 'maj11'], ['M9', 'maj9'], ['M7', 'maj7'],
+    ['maj', 'maj'], ['Maj', 'maj'], ['sus', 'sus4'], ['alt', 'alt'], ['no3', 'no3'], ['no5', 'no5'],
+    ['b13', 'b13'], ['#11', '#11'], ['b9', 'b9'], ['#9', '#9'], ['b5', 'b5'], ['#5', '#5'],
+    ['-13', 'b13'], ['+11', '#11'], ['-9', 'b9'], ['+9', '#9'], ['-5', 'b5'], ['+5', '#5'],
+    ['Δ7', 'maj7'], ['Δ', 'maj7'], ['13', '13'], ['11', '11'], ['69', '6/9'],
+    ['9', '9'], ['7', '7'], ['6', '6'], ['5', '5'], ['4', '4'], ['2', '2'], ['M', 'maj']
+  ];
+  function parseSuffix(s) {
+    s = s.replace(/[()\s,]/g, '').replace(/♭/g, 'b').replace(/♯/g, '#');
+    var quality = '', ext = [], i, j;
+    for (i = 0; i < QUAL.length; i++) {
+      var qm = QUAL[i][0].exec(s);
+      if (qm) { quality = QUAL[i][1]; ext = QUAL[i][2].slice(); s = s.slice(qm[0].length); break; }
+    }
+    while (s.length) {
+      var hit = null;
+      for (j = 0; j < EXT.length; j++) if (s.indexOf(EXT[j][0]) === 0) { hit = EXT[j]; break; }
+      if (!hit) return null;
+      if (hit[1] !== 'maj') ext.push(hit[1]);
+      s = s.slice(hit[0].length);
+    }
+    return { quality: quality, ext: ext };
+  }
+  return {
+    /* "F#m7b5/C#" -> {root:'F', accidental:'#', quality:'ø', extensions:[], bass:{root:'C',accidental:'#'}, suffix:'m7b5'}
+       Returns null when the token is not a chord. */
+    parse: function (str) {
+      if (str === null || str === undefined) return null;
+      var m = /^([A-G])([#b♯♭]?)(.*)$/.exec(String(str).trim());
+      if (!m) return null;
+      var rest = m[3], work = rest.replace(/6\/9/g, '69'), bass = null;
+      var slash = work.lastIndexOf('/');
+      if (slash >= 0) {
+        var bm = /^([A-G])([#b♯♭]?)$/.exec(work.slice(slash + 1));
+        if (!bm) return null;
+        bass = { root: bm[1], accidental: ACC[bm[2]] || '' };
+        work = work.slice(0, slash);
+        rest = rest.slice(0, rest.lastIndexOf('/'));
+      }
+      var q = parseSuffix(work);
+      if (!q) return null;
+      return { root: m[1], accidental: ACC[m[2]] || '', quality: q.quality, extensions: q.ext, bass: bass, suffix: rest };
+    },
+    isChord: function (tok) { return !!this.parse(tok); },
+    /* key name for a chord: root + accidental + "m" for minor-type chords */
+    keyOf: function (tok) {
+      var c = this.parse(tok);
+      if (!c) return null;
+      return c.root + c.accidental + (c.quality === 'm' || c.quality === 'ø' || c.quality === 'dim' ? 'm' : '');
+    },
+    /* the text drawn for a stored chord token. M3 adds transpose, capo,
+       accidentals and simplify here; the stored song never changes. */
+    display: function (tok, view) { return tok; }
+  };
+})();
+
+/* ---------------- CA.importer (paste -> song) ---------------- */
+CA.importer = (function () {
+  var HEADERS = [
+    ['פזמון חוזר', 'chorus'], ['פרה-פזמון', 'prechorus'], ['פרה פזמון', 'prechorus'], ['קדם-פזמון', 'prechorus'], ['קדם פזמון', 'prechorus'],
+    ['פזמון', 'chorus'], ['בית', 'verse'], ['גשר', 'bridge'], ['פתיחה', 'intro'], ['מעבר', 'interlude'], ['סולו', 'solo'],
+    ['סיומת', 'outro'], ['סיום', 'outro'], ['קודה', 'outro'], ['אינטרו', 'intro'], ['אאוטרו', 'outro'], ['מבוא', 'intro'], ['הקדמה', 'intro'],
+    ["חלק ג'", 'bridge'], ['חלק ג', 'bridge'],
+    ['pre-chorus', 'prechorus'], ['pre chorus', 'prechorus'], ['prechorus', 'prechorus'], ['post-chorus', 'other'],
+    ['chorus', 'chorus'], ['refrain', 'chorus'], ['verse', 'verse'], ['bridge', 'bridge'], ['intro', 'intro'],
+    ['interlude', 'interlude'], ['instrumental', 'interlude'], ['solo', 'solo'], ['outro', 'outro'], ['ending', 'outro'],
+    ['coda', 'outro'], ['c part', 'bridge'], ['c-part', 'bridge'], ['part c', 'bridge'], ['breakdown', 'other'],
+    ['break', 'interlude'], ['hook', 'chorus'], ['tag', 'other']
+  ].sort(function (a, b) { return b[0].length - a[0].length; });
+  var TYPE = {};
+  HEADERS.forEach(function (x) { TYPE[x[0].toLowerCase()] = x[1]; });
+  var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\\-]/g, '\\$&'); };
+  var HEADER_RE = new RegExp(
+    '^([\\[({<*]+\\s*)?(' + HEADERS.map(function (x) { return esc(x[0]); }).join('|') + ')' +
+    '(?=$|[\\s\\d:\\])}>.*\\-–#])\\s*' +
+    '(?:#?\\s*(\\d+[a-z]?|[iv]+|[א-י]\'?)(?=$|[\\s:\\])}>.*\\-–]))?\\s*' +
+    '([\\])}>*]+)?\\s*([:：.\\-–]+)?\\s*(.*)$', 'i');
+  var BAR = /^(\|+:?|:?\|+|[-–—_.~*%\/]+)$/;
+  var REPEAT = /^(x\s?\d+|\d+\s?x|×\s?\d+)$/i;
+  var NC = /^n\.?c\.?$/i;
+  var DIRECTIVE = /^\s*\{\s*([a-z_]+)\s*(?::\s*([^}]*))?\}\s*$/i;
+  var FINGERING = /^[A-G]\S*\s*:\s*[xX0-9]{4,6}\s*$/;
+  var URL_ONLY = /^(https?:\/\/|www\.)\S+$/i;
+  var SITES = [['tab4u', 'tab4u'], ['nagnu', 'nagnu'], ['ultimate-guitar', 'ultimate-guitar'], ['chordie', 'chordie'], ['e-chords', 'e-chords']];
+
+  function expandTabs(l) {
+    if (l.indexOf('\t') < 0) return l;
+    var out = '';
+    for (var i = 0; i < l.length; i++) {
+      if (l[i] === '\t') out += '        '.slice(out.length % 8); else out += l[i];
+    }
+    return out;
+  }
+  /* chords (with their columns) in a line, and how many tokens are plain words */
+  function scan(line) {
+    var re = /\S+/g, m, chords = [], nChord = 0, nWord = 0;
+    while ((m = re.exec(line))) {
+      var tok = m[0], lead = /^[(\[]+/.exec(tok);
+      var col = m.index + (lead ? lead[0].length : 0);
+      var clean = tok.replace(/^[(\[]+/, '').replace(/[)\],:;]+$/, '');
+      if (!clean || BAR.test(clean)) continue;
+      if (REPEAT.test(clean)) { chords.push({ col: col, chord: clean }); continue; }
+      if (NC.test(clean)) { nChord++; chords.push({ col: col, chord: 'N.C.' }); continue; }
+      if (CA.chord.parse(clean)) { nChord++; chords.push({ col: col, chord: clean }); continue; }
+      nWord++;
+    }
+    return { chords: chords, nChord: nChord, nWord: nWord };
+  }
+  /* a chord line: most of its tokens are chords */
+  function isChordLine(line) { var r = scan(line); return r.nChord > 0 && r.nChord > r.nWord; }
+  /* section header: "בית 2", "[Verse 1]", "Chorus:", "Intro: Am F C G" */
+  function header(line) {
+    var m = HEADER_RE.exec(line.trim());
+    if (!m) return null;
+    var kw = m[2], num = m[3], closed = !!(m[1] || m[4]), colon = !!m[5], rest = (m[6] || '').trim();
+    var repeat = '';
+    if (REPEAT.test(rest.replace(/[()]/g, ''))) { repeat = rest; rest = ''; }
+    if (rest && !colon && !closed && !isChordLine(rest)) return null;
+    return {
+      type: TYPE[kw.toLowerCase()] || 'other',
+      label: [kw, num, repeat].filter(Boolean).join(' '),
+      rest: rest
+    };
+  }
+  function inline(raw) {
+    var re = /\[([^\]]+)\]/g, out = '', chords = [], last = 0, m, any = false;
+    while ((m = re.exec(raw))) {
+      out += raw.slice(last, m.index);
+      var tok = m[1].trim();
+      if (CA.chord.parse(tok) || NC.test(tok)) { chords.push({ at: out.length, chord: NC.test(tok) ? 'N.C.' : tok }); any = true; }
+      else out += m[0];
+      last = re.lastIndex;
+    }
+    if (!any) return null;
+    out += raw.slice(last);
+    var lead = /^\s*/.exec(out)[0].length;
+    out = out.slice(lead).replace(/\s+$/, '');
+    chords.forEach(function (c) { c.at = Math.max(0, Math.min(c.at - lead, out.length)); });
+    return { lyrics: out, chords: chords };
+  }
+  function siteOf(url) {
+    var u = String(url || '').toLowerCase();
+    for (var i = 0; i < SITES.length; i++) if (u.indexOf(SITES[i][0]) >= 0) return SITES[i][1];
+    return url ? 'web' : null;
+  }
+  /* title / artist from the lines a site puts before the chart */
+  function findMeta(line) {
+    var s = line.trim(), m;
+    if ((m = /^אקורדים\s+(?:לשיר\s+|ל)(.+)\s+של\s+(.+)$/.exec(s))) return { title: m[1], artist: m[2] };
+    if ((m = /^(.+?)\s+(?:ukulele\s+)?(?:chords|tabs?)\s+by\s+(.+)$/i.exec(s))) return { title: m[1], artist: m[2] };
+    if ((m = /^(?:title|שם השיר)\s*:\s*(.+)$/i.exec(s))) return { title: m[1] };
+    if ((m = /^(?:artist|by|מבצע|ביצוע|אמן)\s*:\s*(.+)$/i.exec(s))) return { artist: m[1] };
+    return null;
+  }
+
+  return {
+    isChordLine: isChordLine,
+    header: header,
+    /* text -> song in the SPEC shape */
+    parse: function (text) {
+      var lines = String(text || '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ')
+        .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').split('\n').map(expandTabs);
+      var meta = { title: '', artist: '', key: '', url: '' };
+      var chordPro = lines.some(function (l) { return DIRECTIVE.test(l); });
+      var sections = [], cur = null, seenChord = false, metaCandidates = [];
+      var open = function (type, label) { cur = { id: CA.util.id('v'), type: type, label: label || '', time: null, lines: [] }; sections.push(cur); };
+      var add = function (lyrics, chords) {
+        if (!cur) open('other', '');
+        var ln = { id: CA.util.id('l'), lyrics: lyrics, chords: chords };
+        cur.lines.push(ln);
+        if (chords.length) seenChord = true;
+        return ln;
+      };
+      var chordOnly = function (r) {
+        var base = r.chords.length ? r.chords[0].col : 0;
+        return r.chords.map(function (c) { return { at: c.col - base, chord: c.chord }; });
+      };
+
+      for (var i = 0; i < lines.length; i++) {
+        var raw = lines[i].replace(/\s+$/, ''), tr = raw.trim();
+        if (!tr) { if (cur && cur.lines.length) cur = null; continue; }
+
+        var d = DIRECTIVE.exec(tr);
+        if (d) {
+          var name = d[1].toLowerCase(), val = (d[2] || '').trim();
+          if (name === 'title' || name === 't') meta.title = val;
+          else if (name === 'artist' || ((name === 'subtitle' || name === 'st') && !meta.artist)) meta.artist = val;
+          else if (name === 'key') meta.key = val;
+          else if (name === 'start_of_chorus' || name === 'soc') open('chorus', val);
+          else if (name === 'start_of_verse' || name === 'sov') open('verse', val);
+          else if (name === 'start_of_bridge' || name === 'sob') open('bridge', val);
+          else if (name === 'start_of_tab' || name === 'sot' || name === 'start_of_grid' || name === 'sog') open('other', val);
+          else if (/^end_of_|^eo[cvbtg]$/.test(name)) cur = null;
+          else if (name === 'chorus') { open('chorus', val); cur = null; }
+          else if (name === 'comment' || name === 'c' || name === 'ci' || name === 'cb' || name === 'comment_italic' || name === 'comment_box') {
+            var hc = header(val);
+            if (hc) { open(hc.type, hc.label); if (hc.rest) { var rr = scan(hc.rest); add('', chordOnly(rr)); } }
+            else open('other', val);
+          }
+          continue; /* other directives (capo, tempo, ...) are ignored */
+        }
+        if (chordPro && tr[0] === '#') continue;
+        if (URL_ONLY.test(tr)) { if (!meta.url) meta.url = tr; continue; }
+        if (FINGERING.test(tr)) continue;
+
+        var hd = header(tr);
+        if (hd) {
+          open(hd.type, hd.label);
+          if (hd.rest) {
+            if (isChordLine(hd.rest)) add('', chordOnly(scan(hd.rest)));
+            else add(hd.rest, []);
+          }
+          continue;
+        }
+        if (raw.indexOf('[') >= 0) {
+          var il = inline(raw);
+          if (il) { add(il.lyrics, il.chords); continue; }
+        }
+        if (isChordLine(tr)) {
+          var r = scan(raw), next = lines[i + 1] !== undefined ? lines[i + 1].replace(/\s+$/, '') : '';
+          var nt = next.trim();
+          if (nt && !isChordLine(nt) && !header(nt) && !DIRECTIVE.test(nt) && !URL_ONLY.test(nt) && !FINGERING.test(nt) && !(next.indexOf('[') >= 0 && inline(next))) {
+            var lead = /^\s*/.exec(next)[0].length, lyr = next.slice(lead);
+            add(lyr, r.chords.map(function (c) { return { at: Math.max(0, Math.min(c.col - lead, lyr.length)), chord: c.chord }; }));
+            i++;
+          } else add('', chordOnly(r));
+          continue;
+        }
+        var ln = add(tr, []);
+        if (!seenChord && !chordPro && metaCandidates.length < 12) metaCandidates.push({ sec: cur, line: ln });
+      }
+
+      /* title / artist from site headings before the first chord */
+      metaCandidates.forEach(function (mc) {
+        var f = findMeta(mc.line.lyrics);
+        if (!f) return;
+        if (f.title && !meta.title) meta.title = f.title.trim();
+        if (f.artist && !meta.artist) meta.artist = f.artist.trim();
+        mc.sec.lines = mc.sec.lines.filter(function (l) { return l !== mc.line; });
+      });
+      sections = sections.filter(function (s) { return s.lines.length || s.label; });
+
+      var firstChord = null;
+      sections.some(function (s) { return s.lines.some(function (l) { return l.chords.some(function (c) { if (CA.chord.parse(c.chord)) { firstChord = c.chord; return true; } }); }); });
+      var song = CA.song.normalize({
+        title: meta.title, artist: meta.artist,
+        key: meta.key || (firstChord ? CA.chord.keyOf(firstChord) : null),
+        source: { site: siteOf(meta.url), url: meta.url },
+        sections: sections
+      });
+      return song;
+    },
+    stats: function (song) {
+      var lines = 0, chords = 0;
+      song.sections.forEach(function (s) { lines += s.lines.length; s.lines.forEach(function (l) { chords += l.chords.length; }); });
+      return { sections: song.sections.length, lines: lines, chords: chords };
+    }
+  };
+})();
 
 /* ---------------- CA.library ---------------- */
 CA.library = {
@@ -748,6 +1089,11 @@ var ICONS = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   install: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
   external: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  type: '<path d="M3 19L8 6l5 13M5 14.5h6M14 19l3.5-8 3.5 8M15 17h5"/>',
+  swap: '<path d="M7 4l-3 3 3 3M4 7h12M17 20l3-3-3-3M20 17H8"/>',
+  projector: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+  minus: '<path d="M5 12h14"/>',
+  clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/>',
   allsongs: '<path d="M3 6h12M3 12h12M3 18h8"/><path d="M19 16V5l3 1"/><circle cx="17.5" cy="17" r="2"/>'
 };
 CA.ui = {
@@ -810,7 +1156,7 @@ CA.ui = {
         o.title ? h('h2', { class: 'ca-sheet-title', dir: 'auto' }, o.title) : null,
         body ? h('div', { class: 'ca-sheet-body' }, body) : null,
         acts.length ? h('div', { class: 'ca-sheet-actions' }, acts) : null);
-      wrap = h('div', { class: 'ca-sheet-wrap' }, h('div', { class: 'ca-sheet-backdrop', onclick: function () { close(null); } }), panel);
+      wrap = h('div', { class: 'ca-sheet-wrap' + (o.light ? ' ca-sheet-light' : '') }, h('div', { class: 'ca-sheet-backdrop', onclick: function () { close(null); } }), panel);
       CA.root.querySelector('.ca-overlays').appendChild(wrap);
       document.addEventListener('keydown', onKey);
       if (o.onOpen) setTimeout(function () { o.onOpen(panel); }, 50);
@@ -877,6 +1223,20 @@ CA.ui = {
     });
     return wrap;
   },
+  /* several choices as toggle chips; onChange gets the selected values */
+  multiChoice: function (options, selected, onChange) {
+    var h = CA.ui.h, sel = (selected || []).slice(), wrap = h('div', { class: 'ca-choice', role: 'group' });
+    options.forEach(function (op) {
+      var b = h('button', { type: 'button', class: 'ca-chip', dir: 'auto', 'aria-checked': String(sel.indexOf(op.value) >= 0), 'aria-pressed': String(sel.indexOf(op.value) >= 0), onclick: function () {
+        var i = sel.indexOf(op.value);
+        if (i >= 0) sel.splice(i, 1); else sel.push(op.value);
+        b.setAttribute('aria-checked', String(i < 0)); b.setAttribute('aria-pressed', String(i < 0));
+        onChange(sel.slice());
+      } }, op.label);
+      wrap.appendChild(b);
+    });
+    return wrap;
+  },
   switchRow: function (label, on, onChange) {
     var h = CA.ui.h;
     return h('label', { class: 'ca-switch' }, h('span', {}, label),
@@ -885,30 +1245,93 @@ CA.ui = {
 };
 var h = CA.ui.h, icon = CA.ui.icon, iconBtn = CA.ui.iconBtn;
 
-/* ---------------- CA.render (basic chart renderer; M2 replaces the internals) ---------------- */
+/* ---------------- CA.render (chart renderer) ----------------
+   Each lyric line is a row of word units; a word unit never breaks and holds
+   segments [chord above / lyric chunk below] that start where a chord starts.
+   Rows flow in the song's direction, so RTL and LTR both align, and long
+   lines wrap between words with every chord staying on its own word.
+   Chords pass through CA.chord.display(), so transpose/capo/etc. are applied
+   only when drawing; the stored song never changes. */
 CA.render = {
-  secClass: function (type) { return ['verse', 'chorus', 'bridge'].indexOf(type) >= 0 ? type : 'other'; },
-  line: function (line) {
-    var chords = (line.chords || []).slice().sort(function (a, b) { return a.at - b.at; });
-    var lyr = line.lyrics || '';
-    if (!chords.length) return h('div', { class: 'ca-line ca-line-plain' }, lyr || ' ');
-    var seg = function (c, txt) { return h('span', { class: 'ca-seg' }, h('span', { class: 'ca-seg-c' }, c || ' '), h('span', { class: 'ca-seg-l' }, txt || ' ')); };
-    if (!lyr.trim()) return h('div', { class: 'ca-line ca-line-chords' }, chords.map(function (c) { return seg(c.chord, ''); }));
-    var out = [], first = Math.min(chords[0].at, lyr.length);
-    if (first > 0) out.push(seg('', lyr.slice(0, first)));
-    chords.forEach(function (c, i) {
-      var a = Math.min(c.at, lyr.length), b = i + 1 < chords.length ? Math.min(chords[i + 1].at, lyr.length) : lyr.length;
-      out.push(seg(c.chord, lyr.slice(a, b)));
-    });
-    return h('div', { class: 'ca-line' }, out);
+  LABELS: {
+    he: { verse: 'בית', chorus: 'פזמון', bridge: 'גשר', intro: 'פתיחה', interlude: 'מעבר', prechorus: 'קדם פזמון', solo: 'סולו', outro: 'סיום' },
+    en: { verse: 'Verse', chorus: 'Chorus', bridge: 'Bridge', intro: 'Intro', interlude: 'Interlude', prechorus: 'Pre-Chorus', solo: 'Solo', outro: 'Outro' }
   },
-  song: function (song) {
+  secClass: function (type) { return type === 'verse' || type === 'chorus' || type === 'bridge' ? type : 'other'; },
+  label: function (sec, dir) { return sec.label || this.LABELS[dir === 'rtl' ? 'he' : 'en'][sec.type] || ''; },
+  chordEl: function (tok, view, cls) {
+    var known = !!CA.chord.parse(tok) || tok === 'N.C.';
+    return h('span', { class: cls + (known ? '' : ' ca-raw'), dir: 'ltr' }, CA.chord.display(tok, view));
+  },
+  /* lyric line -> word units with the chords that start inside each */
+  pieces: function (line) {
+    var lyr = line.lyrics || '', len = lyr.length;
+    var chords = (line.chords || []).map(function (c, i) {
+      var at = Math.max(0, Math.min(c.at | 0, len));
+      while (at < len && /\s/.test(lyr[at])) at++; /* a chord over a gap belongs to the next word */
+      return { at: at, chord: c.chord, i: i };
+    }).sort(function (a, b) { return a.at - b.at || a.i - b.i; });
+    var units = [], re = /\S+\s*/g, m, lead = /^\s*/.exec(lyr)[0].length;
+    if (lead) units.push({ start: 0, end: lead, cuts: [] });
+    while ((m = re.exec(lyr))) units.push({ start: m.index, end: m.index + m[0].length, cuts: [] });
+    var trailing = [];
+    chords.forEach(function (c) {
+      var u = null;
+      for (var k = 0; k < units.length; k++) if (c.at >= units[k].start && c.at < units[k].end) { u = units[k]; break; }
+      (u ? u.cuts : trailing).push(c);
+    });
+    return { lyr: lyr, units: units, trailing: trailing, all: chords };
+  },
+  seg: function (chord, text, view) {
+    return h('span', { class: 'ca-seg' },
+      chord ? this.chordEl(chord, view, 'ca-seg-c') : h('span', { class: 'ca-seg-c' }),
+      h('span', { class: 'ca-seg-l' }, text || ' '));
+  },
+  line: function (line, view) {
+    var self = this, lyr = line.lyrics || '', chords = line.chords || [];
+    if (!chords.length) return h('div', { class: 'ca-line ca-line-plain' }, lyr || ' ');
+    if (!lyr.trim()) return h('div', { class: 'ca-line ca-line-chords' }, chords.map(function (c) { return self.chordEl(c.chord, view, 'ca-seg-c'); }));
+    var p = this.pieces(line);
+    if (view && view.chordPos === 'inline') {
+      var out = [], pos = 0;
+      p.all.forEach(function (c) {
+        if (c.at > pos) out.push(p.lyr.slice(pos, c.at));
+        out.push(self.chordEl(c.chord, view, 'ca-ic'));
+        pos = Math.max(pos, c.at);
+      });
+      out.push(p.lyr.slice(pos));
+      return h('div', { class: 'ca-line ca-line-inline' }, out);
+    }
+    var units = p.units.map(function (u) {
+      if (!u.cuts.length) return h('span', { class: 'ca-w' }, self.seg(null, p.lyr.slice(u.start, u.end), view));
+      var segs = [];
+      if (u.cuts[0].at > u.start) segs.push(self.seg(null, p.lyr.slice(u.start, u.cuts[0].at), view));
+      u.cuts.forEach(function (c, i) {
+        var end = i + 1 < u.cuts.length ? u.cuts[i + 1].at : u.end;
+        segs.push(self.seg(c.chord, p.lyr.slice(c.at, end), view));
+      });
+      return h('span', { class: 'ca-w' }, segs);
+    });
+    if (p.trailing.length) units.push(h('span', { class: 'ca-w' }, p.trailing.map(function (c) { return self.seg(c.chord, '', view); })));
+    return h('div', { class: 'ca-line' }, units);
+  },
+  song: function (song, view) {
     var self = this;
-    return h('div', { class: 'ca-chart', dir: song.dir || 'auto' }, (song.sections || []).map(function (sec) {
-      return h('section', { class: 'ca-sec ca-sec-' + self.secClass(sec.type) },
-        sec.label ? h('div', { class: 'ca-sec-h' }, sec.label) : null,
-        (sec.lines || []).map(function (l) { return self.line(l); }));
-    }));
+    view = view || song.view || CA.config.viewDefaults;
+    var el = h('div', { class: 'ca-chart' + (+view.columns === 2 ? ' ca-cols-2' : '') + (view.chordPos === 'inline' ? ' ca-pos-inline' : ''), dir: song.dir || 'auto' },
+      (song.sections || []).map(function (sec) {
+        var label = self.label(sec, song.dir);
+        return h('section', { class: 'ca-sec ca-sec-' + self.secClass(sec.type) },
+          label ? h('div', { class: 'ca-sec-h' }, label) : null,
+          (sec.lines || []).map(function (l) { return self.line(l, view); }));
+      }));
+    this.applyLayout(el, view);
+    return el;
+  },
+  applyLayout: function (el, view) {
+    var w = view.maxWidth || 900;
+    el.style.setProperty('--ca-fs', (view.fontSize || 22) + 'px');
+    el.style.maxWidth = w >= CA.config.maxWidthFull ? 'none' : w + 'px';
   }
 };
 
@@ -1014,6 +1437,7 @@ CA.views = {
       if (parts[0] === 'ens' && parts[1]) p = this.ensemble(parts[1]);
       else if (parts[0] === 'song' && parts[1]) p = this.song(parts[1], r.q.get('ens'));
       else if (parts[0] === 'settings') p = this.settings();
+      else if (parts[0] === 'import') p = this.importView(r.q);
       else p = this.home();
     }
     return Promise.resolve(p).catch(function (e) {
@@ -1173,7 +1597,9 @@ CA.views = {
       lib.append(h('div', { class: 'ca-list', style: ens.length ? null : 'margin-top:12px' }, rows));
       update();
       return {
-        bar: { title: t('appName'), actions: [iconBtn('settings', t('settings'), function () { CA.router.go('#/settings'); })] },
+        bar: { title: t('appName'), actions: [
+          iconBtn('plus', t('importSong'), function () { CA.router.go('#/import'); }),
+          iconBtn('settings', t('settings'), function () { CA.router.go('#/settings'); })] },
         body: h('div', {}, self.installBanner(), h('div', { class: 'ca-search' }, icon('search'), input), results, lib)
       };
     });
@@ -1190,7 +1616,9 @@ CA.views = {
       var body;
       if (!list.length) {
         body = h('div', {}, h('div', { class: 'ca-empty' }, id === 'all' ? t('emptyAll') : id === 'fav' ? t('emptyFav') : t('emptyEnsemble')),
-          virtual ? null : h('div', { style: 'margin-top:14px' }, h('button', { type: 'button', class: 'ca-btn ca-btn-primary ca-btn-block', onclick: function () { self.addSongs(e); } }, icon('plus'), t('addSongs'))));
+          id === 'fav' ? null : h('div', { class: 'ca-btn-row', style: 'margin-top:14px' },
+            h('a', { class: 'ca-btn ca-btn-primary', href: '#/import' + (virtual ? '' : '?ens=' + encodeURIComponent(id)) }, icon('plus'), t('importNew')),
+            virtual ? null : h('button', { type: 'button', class: 'ca-btn', onclick: function () { self.addSongs(e); } }, icon('music'), t('addFromLibrary'))));
       } else {
         body = h('div', {},
           editing ? h('div', { class: 'ca-banner' }, icon('list'), h('span', { class: 'ca-banner-text' }, t('editList')),
@@ -1217,8 +1645,16 @@ CA.views = {
               }));
           })));
       }
-      var actions = virtual ? [] : [
-        iconBtn('plus', t('addSongs'), function () { self.addSongs(e); }),
+      var actions = virtual ? (id === 'all' ? [iconBtn('plus', t('importSong'), function () { CA.router.go('#/import'); })] : []) : [
+        iconBtn('plus', t('addSongs'), function () {
+          CA.ui.menu(t('addSongsTo', e.name), [
+            { value: 'import', label: t('importNew'), icon: 'clipboard' },
+            { value: 'lib', label: t('addFromLibrary'), icon: 'music' }
+          ]).then(function (v) {
+            if (v === 'import') CA.router.go('#/import?ens=' + encodeURIComponent(id));
+            if (v === 'lib') self.addSongs(e);
+          });
+        }),
         iconBtn('more', t('more'), function () { self.ensembleMenu(e, true); })
       ];
       return { bar: { title: title, back: '#/', actions: actions }, body: body, onLeave: function () { if (self._editEns === id) self._editEns = null; } };
@@ -1256,13 +1692,14 @@ CA.views = {
       }
       var ensTags = ens.filter(function (e) { return e.songIds.indexOf(s.id) >= 0; })
         .map(function (e) { return h('a', { class: 'ca-tag', href: CA.router.ensHash(e.id), dir: 'auto' }, e.name); });
-      var body = h('div', {},
-        h('div', { class: 'ca-song-head', dir: s.dir },
-          h('h2', { class: 'ca-song-title' }, s.title || t('untitled')),
-          s.artist ? h('div', { class: 'ca-song-artist' }, s.artist) : null,
-          h('div', { class: 'ca-tags' }, s.key ? h('span', { class: 'ca-tag', dir: 'auto' }, t('key') + ': ' + s.key) : null, ensTags)),
-        h('div', { class: 'ca-notice' }, t('previewNote')),
-        CA.render.song(s));
+      var head = h('div', { class: 'ca-song-head', dir: s.dir },
+        h('h2', { class: 'ca-song-title' }, s.title || t('untitled')),
+        s.artist ? h('div', { class: 'ca-song-artist' }, s.artist) : null,
+        h('div', { class: 'ca-tags' }, s.key ? h('span', { class: 'ca-tag', dir: 'auto' }, t('key') + ': ' + s.key) : null, ensTags));
+      var chartBox = h('div', {});
+      var draw = function () { head.setAttribute('dir', s.dir); chartBox.replaceChildren(CA.render.song(s, s.view)); };
+      draw();
+      var body = h('div', {}, head, chartBox);
       var more = iconBtn('more', t('more'), function () {
         CA.ui.menu(s.title || t('untitled'), [
           { value: 'ens', label: t('songEnsembles'), icon: 'music' },
@@ -1276,10 +1713,172 @@ CA.views = {
         });
       });
       return {
-        bar: { title: s.title || t('untitled'), back: back, actions: [self.starBtn(s.id, m && m.favorite), more] },
-        body: body, footer: footer,
+        bar: { title: s.title || t('untitled'), back: back, actions: [
+          iconBtn('type', t('pageSettings'), function () { self.pageSettings(s, draw); }),
+          self.starBtn(s.id, m && m.favorite), more] },
+        body: body, footer: footer, cls: 'ca-main-wide',
         onEnter: function () { CA.pwa.wake.on(); },
-        onLeave: function () { CA.pwa.wake.off(); }
+        onLeave: function () { CA.pwa.wake.off(); if (self._exitProjector) self._exitProjector(); }
+      };
+    });
+  },
+
+  /* ----- page settings ("הגדרות עמוד"), saved per song ----- */
+  pageSettings: function (s, draw) {
+    var self = this, v = s.view, cfg = CA.config;
+    var saveView = CA.util.debounce(function () { CA.library.saveSong(s, { touch: false }); }, 400);
+    var live = function () { var c = CA.root.querySelector('.ca-main .ca-chart'); if (c) CA.render.applyLayout(c, v); };
+    var fsVal = h('span', { class: 'ca-ctl-val' }), wVal = h('span', { class: 'ca-ctl-val' });
+    var fsRange = h('input', { type: 'range', min: cfg.fontMin, max: cfg.fontMax, step: 1, value: v.fontSize, 'aria-label': t('fontSize') });
+    var wRange = h('input', { type: 'range', min: cfg.maxWidthMin, max: cfg.maxWidthFull, step: 20, value: Math.min(v.maxWidth, cfg.maxWidthFull), 'aria-label': t('maxWidth') });
+    var setFs = function (n) {
+      v.fontSize = Math.max(cfg.fontMin, Math.min(cfg.fontMax, Math.round(n)));
+      fsRange.value = v.fontSize; fsVal.textContent = v.fontSize; live(); saveView();
+    };
+    var setW = function (n) {
+      v.maxWidth = +n; wVal.textContent = v.maxWidth >= cfg.maxWidthFull ? t('noLimit') : v.maxWidth; live(); saveView();
+    };
+    fsRange.addEventListener('input', function () { setFs(+fsRange.value); });
+    wRange.addEventListener('input', function () { setW(+wRange.value); });
+    fsVal.textContent = v.fontSize;
+    wVal.textContent = v.maxWidth >= cfg.maxWidthFull ? t('noLimit') : v.maxWidth;
+    var field = function (label, ctl, last) { return h('div', { class: 'ca-field', style: last ? 'margin-bottom:0' : null }, h('span', { class: 'ca-field-label' }, label), ctl); };
+    return CA.ui.sheet({
+      title: t('pageSettings'), light: true,
+      body: function (close) {
+        return h('div', {},
+          field(t('fontSize'), h('div', { class: 'ca-ctl' },
+            iconBtn('minus', t('smaller'), function () { setFs(v.fontSize - 2); }), fsRange,
+            iconBtn('plus', t('larger'), function () { setFs(v.fontSize + 2); }), fsVal)),
+          field(t('maxWidth'), h('div', { class: 'ca-ctl' }, wRange, wVal)),
+          field(t('columns'), CA.ui.choice([{ value: 1, label: '1' }, { value: 2, label: '2' }], +v.columns || 1, function (n) { v.columns = n; draw(); saveView(); })),
+          field(t('chordPos'), CA.ui.choice([{ value: 'above', label: t('posAbove') }, { value: 'inline', label: t('posInline') }], v.chordPos, function (p) { v.chordPos = p; draw(); saveView(); })),
+          field(t('direction'), CA.ui.choice([{ value: 'rtl', label: t('dirRtl') }, { value: 'ltr', label: t('dirLtr') }], s.dir, function (d) { s.dir = d; draw(); CA.library.saveSong(s); })),
+          h('div', { class: 'ca-field' }, CA.ui.switchRow(t('darkMode'), CA.state.prefs.dark, function (on) { CA.prefs.setDark(on); })),
+          h('div', { class: 'ca-btn-row' },
+            h('button', { type: 'button', class: 'ca-btn', onclick: function () { close(true); self.projector(); } }, icon('projector'), t('projector')),
+            h('button', { type: 'button', class: 'ca-btn', onclick: function () {
+              var d = CA.state.prefs.defaults = Object.assign({}, CA.state.prefs.defaults || {});
+              cfg.layoutKeys.forEach(function (k) { d[k] = v[k]; });
+              CA.prefs.save().then(function () { CA.ui.toast(t('defaultsSaved')); });
+            } }, t('saveDefaults'))));
+      },
+      actions: [{ label: t('done'), kind: 'primary', value: true }]
+    });
+  },
+
+  /* ----- projector: fullscreen, huge, high contrast; tap anywhere to exit ----- */
+  projector: function () {
+    var self = this, root = CA.root;
+    if (root.classList.contains('ca-projector')) return;
+    root.classList.add('ca-projector');
+    document.body.classList.add('ca-body-proj');
+    var hint = h('div', { class: 'ca-proj-hint' }, t('projectorHint'));
+    root.appendChild(hint);
+    setTimeout(function () { hint.remove(); }, 2500);
+    var onClick = function (e) { e.preventDefault(); e.stopPropagation(); exit(); };
+    var onKey = function (e) { if (e.key === 'Escape') exit(); };
+    var onFs = function () { if (!document.fullscreenElement && !document.webkitFullscreenElement) exit(); };
+    var exit = function () {
+      root.classList.remove('ca-projector');
+      document.body.classList.remove('ca-body-proj');
+      root.removeEventListener('click', onClick, true);
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('fullscreenchange', onFs);
+      document.removeEventListener('webkitfullscreenchange', onFs);
+      hint.remove();
+      self._exitProjector = null;
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (e) { /* ignore */ }
+    };
+    self._exitProjector = exit;
+    try {
+      var el = document.documentElement;
+      var pr = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) { /* iPhone Safari has no element fullscreen: the CSS mode still applies */ }
+    setTimeout(function () {
+      if (self._exitProjector !== exit) return;
+      root.addEventListener('click', onClick, true);
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('fullscreenchange', onFs);
+      document.addEventListener('webkitfullscreenchange', onFs);
+    }, 350);
+  },
+
+  /* ----- import by paste ----- */
+  importView: function (q) {
+    var self = this, ctxEns = q.get('ens');
+    var st = this._imp = this._imp || { text: '', song: null, ensIds: null, scroll: false };
+    return CA.library.ensembles().then(function (ens) {
+      if (st.ensIds === null) st.ensIds = ctxEns && ens.some(function (e) { return e.id === ctxEns; }) ? [ctxEns] : [];
+      var ta = h('textarea', { class: 'ca-textarea', dir: 'auto', wrap: 'off', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off',
+        placeholder: t('pastePh'), 'aria-label': t('pastePh'), value: st.text,
+        oninput: function () { st.text = ta.value; } });
+      var doParse = function () {
+        st.text = ta.value;
+        if (!st.text.trim()) { CA.ui.toast(t('nothingParsed')); return; }
+        var song = CA.importer.parse(st.text);
+        if (!song.sections.length) { CA.ui.toast(t('nothingParsed')); return; }
+        st.song = song; st.scroll = true;
+        self.render();
+      };
+      var canPaste = !!(navigator.clipboard && navigator.clipboard.readText);
+      var body = h('div', {},
+        h('p', { class: 'ca-import-help' }, t('importHelp')),
+        ta,
+        h('div', { class: 'ca-btn-row', style: 'margin-top:10px' },
+          canPaste ? h('button', { type: 'button', class: 'ca-btn', onclick: function () {
+            navigator.clipboard.readText().then(function (txt) { ta.value = txt; doParse(); }).catch(function () { CA.ui.toast(t('clipboardFail'), { ms: 5000 }); });
+          } }, icon('clipboard'), t('paste')) : null,
+          h('button', { type: 'button', class: 'ca-btn', onclick: function () { self._imp = null; self.render(); } }, icon('x'), t('clear')),
+          h('button', { type: 'button', class: 'ca-btn ca-btn-primary', onclick: doParse }, t('parse'))));
+
+      var footer = null;
+      if (st.song) {
+        var s = st.song, stats = CA.importer.stats(s);
+        var titleIn = h('input', { class: 'ca-input', id: 'ca-imp-title', type: 'text', dir: 'auto', value: s.title, oninput: function () { s.title = titleIn.value; } });
+        var artistIn = h('input', { class: 'ca-input', id: 'ca-imp-artist', type: 'text', dir: 'auto', value: s.artist, oninput: function () { s.artist = artistIn.value; } });
+        var keyIn = h('input', { class: 'ca-input', id: 'ca-imp-key', type: 'text', dir: 'ltr', value: s.key || '', style: 'max-width:8em', oninput: function () { s.key = keyIn.value.trim() || null; } });
+        var previewBox = h('div', { class: 'ca-preview-box' }, CA.render.song(s, s.view));
+        var redraw = function () { previewBox.replaceChildren(CA.render.song(s, s.view)); };
+        var ensField = ens.length
+          ? CA.ui.multiChoice(ens.map(function (e) { return { value: e.id, label: e.name }; }), st.ensIds, function (ids) { st.ensIds = ids; })
+          : h('div', { class: 'ca-field-hint' }, t('noEnsemblesYet'));
+        body.append(
+          h('div', { class: 'ca-section-h ca-import-anchor' }, h('h2', {}, t('preview'))),
+          h('section', { class: 'ca-panel' },
+            h('div', { class: 'ca-field' }, h('label', { for: 'ca-imp-title' }, t('title')),
+              h('div', { class: 'ca-inline-row' }, titleIn, iconBtn('swap', t('swap'), function () {
+                var tmp = s.title; s.title = s.artist; s.artist = tmp; titleIn.value = s.title; artistIn.value = s.artist;
+              }))),
+            h('div', { class: 'ca-field' }, h('label', { for: 'ca-imp-artist' }, t('artist')), artistIn),
+            h('div', { class: 'ca-field' }, h('label', { for: 'ca-imp-key' }, t('key')), keyIn),
+            h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, t('direction')),
+              CA.ui.choice([{ value: 'rtl', label: t('dirRtl') }, { value: 'ltr', label: t('dirLtr') }], s.dir, function (d) { s.dir = d; redraw(); })),
+            h('div', { class: 'ca-field', style: 'margin-bottom:0' }, h('span', { class: 'ca-field-label' }, t('addToEnsembles')), ensField),
+            h('div', { class: 'ca-stats' }, t('parsedStats', stats.sections, stats.lines, stats.chords))),
+          previewBox);
+        footer = h('div', { class: 'ca-footer-actions' }, h('button', { type: 'button', class: 'ca-btn ca-btn-primary', onclick: function () {
+          s.title = (s.title || '').trim(); s.artist = (s.artist || '').trim();
+          var ids = st.ensIds.slice();
+          CA.library.saveSong(s).then(function () {
+            return ids.reduce(function (p, id) { return p.then(function () { return CA.library.addSongsToEnsemble(id, [s.id]); }); }, Promise.resolve());
+          }).then(function () {
+            self._imp = null;
+            CA.ui.toast(t('songSaved'));
+            CA.router.replace(CA.router.songHash(s.id, ids[0] || null));
+          });
+        } }, t('saveSong')));
+      }
+      return {
+        bar: { title: t('importSong'), back: ctxEns ? CA.router.ensHash(ctxEns) : '#/' },
+        body: body, footer: footer,
+        onEnter: function () {
+          if (st.scroll) { st.scroll = false; var a = CA.root.querySelector('.ca-import-anchor'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        }
       };
     });
   },
