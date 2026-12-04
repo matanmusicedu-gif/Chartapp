@@ -8,7 +8,7 @@ The full Phase 1 spec is in [SPEC.md](SPEC.md).
 | File | What it is |
 |---|---|
 | `index.html` | The whole app: inline CSS and JS, everything under the `CA` namespace |
-| `manifest.json` | PWA manifest (name, icons, standalone) |
+| `manifest.json` | PWA manifest (name, icons, standalone, and the Android Share target) |
 | `sw.js` | Service worker: cache-first app shell, works offline after the first load |
 | `icons/` | App icons, including the iPhone home-screen icon |
 | `tests.html` | Unit tests for `CA.chord` (parse, transpose, simplify, capo, accidentals) and for edit mode (chords following a lyric edit). Open it in the browser; it loads the real `index.html` in a hidden frame and prints pass/fail |
@@ -40,6 +40,17 @@ On every release, bump **both**:
 - `VERSION` in `sw.js`
 
 Open copies of the app then show a “new version ready · Reload” message.
+
+## Getting songs in
+
+1. **Search** (+ → “חיפוש באתרי אקורדים”): choose one of the five sites, type a song or artist, and the site’s own results page opens in a new tab.
+2. **Paste**: copy the song on the site (chord lines included) and paste it on the import screen. Works everywhere; the main path on iPhone.
+3. **Share (Android)**: once the app is installed, browser ⋮ → Share → Chartapp. Selected text is imported straight away. A link alone is kept as the song’s source, and the app asks you to paste the text.
+4. **Bookmarklet (computer)**: Settings → “סימנייה חכמה למחשב”. Drag the button to the bookmarks bar; on a chord site it sends the selection (or the whole page) to `#/import?src=…&text=…`.
+
+The site and URL are saved with the song (`source`) and shown as “מקור: Tab4U ↗” on the song page.
+
+**Fixing a site’s search link:** every search URL lives in `CA.config.searchSites` in `index.html` (`{q}` is replaced by the search text). `domain` is how a pasted or shared URL is recognised. Nagnu takes no query in its URL, so the app copies the query and opens its search page (`copyQuery: true`).
 
 ## Installing
 

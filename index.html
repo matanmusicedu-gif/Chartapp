@@ -43,6 +43,8 @@ body.ca-body-dark{background:#0f131a}
 .ca-root button{touch-action:manipulation;cursor:pointer}
 .ca-root a{color:var(--ca-accent)}
 .ca-root a.ca-row-main,.ca-root a.ca-tag{color:inherit}
+.ca-root a.ca-btn{color:var(--ca-text)}
+.ca-root a.ca-btn-primary{color:var(--ca-accent-text)}
 [dir=rtl] .ca-flip svg{transform:scaleX(-1)}
 .ca-icon svg{display:block}
 
@@ -76,8 +78,8 @@ body.ca-body-dark{background:#0f131a}
 .ca-row-title{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ca-row-sub{font-size:.88em;color:var(--ca-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* text keeps its own direction (dir=auto) but lines up with the UI's start edge */
-.ca-root[dir=ltr] .ca-row-title,.ca-root[dir=ltr] .ca-row-sub,.ca-root[dir=ltr] .ca-topbar-title,.ca-root[dir=ltr] .ca-sheet-title{text-align:left}
-.ca-root[dir=rtl] .ca-row-title,.ca-root[dir=rtl] .ca-row-sub,.ca-root[dir=rtl] .ca-topbar-title,.ca-root[dir=rtl] .ca-sheet-title{text-align:right}
+.ca-root[dir=ltr] .ca-row-title,.ca-root[dir=ltr] .ca-row-sub,.ca-root[dir=ltr] .ca-topbar-title,.ca-root[dir=ltr] .ca-sheet-title,.ca-root[dir=ltr] .ca-site-name{text-align:left}
+.ca-root[dir=rtl] .ca-row-title,.ca-root[dir=rtl] .ca-row-sub,.ca-root[dir=rtl] .ca-topbar-title,.ca-root[dir=rtl] .ca-sheet-title,.ca-root[dir=rtl] .ca-site-name{text-align:right}
 .ca-row-num{flex:none;min-width:2.2em;text-align:center;color:var(--ca-muted);font-variant-numeric:tabular-nums;font-size:.9em}
 .ca-row-lead{flex:none;width:44px;display:grid;place-items:center;color:var(--ca-accent);margin-inline-start:6px}
 .ca-row .ca-icon-btn{color:var(--ca-muted)}
@@ -313,6 +315,20 @@ body.ca-body-proj{background:#000}
 .ca-note-input{min-height:84px;resize:vertical}
 .ca-chip-icon{display:inline-flex;align-items:center;gap:6px}
 .ca-chip-icon svg{width:20px;height:20px}
+/* find (M6) */
+.ca-site-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ca-root .ca-site-card{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 10px;border-radius:var(--ca-radius);border:2px solid var(--ca-border);
+  background:var(--ca-surface);color:var(--ca-text);text-align:start;box-shadow:var(--ca-shadow)}
+.ca-root .ca-site-card[aria-checked=true]{border-color:var(--ca-site);background:color-mix(in srgb,var(--ca-site) 14%,var(--ca-surface))}
+.ca-site-badge{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--ca-site);color:#fff;font-weight:800;font-size:1.1em}
+.ca-site-text{display:flex;flex-direction:column;min-width:0}
+.ca-site-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-site-sub{font-size:.8em;color:var(--ca-muted)}
+.ca-find-form{display:flex;flex-direction:column;gap:10px}
+.ca-btn[aria-disabled=true]{opacity:.55}
+.ca-root a.ca-source{display:inline-block;margin-top:4px;font-size:.9em;color:var(--ca-muted);text-decoration:none;border-bottom:1px dotted currentColor}
+.ca-bm-box{display:flex;justify-content:center;padding:18px;margin:4px 0 14px;border:2px dashed var(--ca-border);border-radius:var(--ca-radius)}
+.ca-bm-link{cursor:grab}
 /* chord picker */
 .ca-chord-input{font-size:22px;font-weight:700;text-align:center}
 .ca-picker{margin-top:10px}
@@ -335,7 +351,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.5.0';
+CA.version = '0.6.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -359,12 +375,13 @@ CA.config = {
      copyQuery: the site takes no query in its URL, so the app copies the
      query to the clipboard and opens the site's search page instead. */
   searchSites: [
-    { id: 'tab4u', name: 'Tab4U', url: 'https://www.tab4u.com/resultsSimple?tab=songs&q={q}' },
-    { id: 'nagnu', name: 'נגנו', nameEn: 'Nagnu', url: 'https://www.nagnu.co.il/%D7%97%D7%99%D7%A4%D7%95%D7%A9', copyQuery: true },
-    { id: 'ug', name: 'Ultimate Guitar', url: 'https://www.ultimate-guitar.com/search.php?search_type=title&value={q}' },
-    { id: 'chordie', name: 'Chordie', url: 'https://www.chordie.com/results.php?q={q}' },
-    { id: 'echords', name: 'E-Chords', url: 'https://www.e-chords.com/search?q={q}&f=all' }
-  ]
+    { id: 'tab4u', name: 'Tab4U', domain: 'tab4u.com', lang: 'he', color: '#1e88e5', url: 'https://www.tab4u.com/resultsSimple?tab=songs&q={q}' },
+    { id: 'nagnu', name: 'נגנו', nameEn: 'Nagnu', domain: 'nagnu.co.il', lang: 'he', color: '#e53935', url: 'https://www.nagnu.co.il/%D7%97%D7%99%D7%A4%D7%95%D7%A9', copyQuery: true },
+    { id: 'ug', name: 'Ultimate Guitar', domain: 'ultimate-guitar.com', lang: 'en', color: '#f9a825', url: 'https://www.ultimate-guitar.com/search.php?search_type=title&value={q}' },
+    { id: 'chordie', name: 'Chordie', domain: 'chordie.com', lang: 'en', color: '#43a047', url: 'https://www.chordie.com/results.php?q={q}' },
+    { id: 'echords', name: 'E-Chords', domain: 'e-chords.com', lang: 'en', color: '#8e24aa', url: 'https://www.e-chords.com/search?q={q}&f=all' }
+  ],
+  siteAliases: { 'ultimate-guitar': 'ug', 'e-chords': 'echords' } /* ids saved by 0.2-0.5 */
 };
 
 /* ---------------- CA.util ---------------- */
@@ -383,6 +400,29 @@ CA.util = {
   },
   debounce: function (fn, ms) { var tm; return function () { var a = arguments, self = this; clearTimeout(tm); tm = setTimeout(function () { fn.apply(self, a); }, ms); }; },
   today: function () { return new Date().toISOString().slice(0, 10); },
+  /* chord sites: config entry by id (old ids too), id from a URL, display name for a song's source */
+  site: function (id) {
+    id = CA.config.siteAliases[id] || id;
+    return CA.config.searchSites.filter(function (x) { return x.id === id; })[0] || null;
+  },
+  siteOf: function (url) {
+    if (!url) return null;
+    var host;
+    try { host = new URL(/^https?:\/\//i.test(url) ? url : 'https://' + url).hostname.toLowerCase(); } catch (e) { return 'web'; }
+    var s = CA.config.searchSites.filter(function (x) { return host === x.domain || host.slice(-x.domain.length - 1) === '.' + x.domain; })[0];
+    return s ? s.id : 'web';
+  },
+  /* only plain web links are ever made clickable */
+  safeUrl: function (u) { u = String(u || '').trim(); return /^https?:\/\/[^\s]+$/i.test(u) ? u : ''; },
+  siteName: function (site) {
+    if (!site) return '';
+    return CA.i18n.lang === 'en' && site.nameEn ? site.nameEn : site.name;
+  },
+  sourceName: function (src) {
+    var s = src && this.site(src.site);
+    if (s) return this.siteName(s);
+    try { return new URL(src.url).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+  },
   safeFile: function (s) { return (String(s || '').replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40)) || 'ensemble'; }
 };
 
@@ -399,7 +439,7 @@ CA.i18n = {
       ensembles: 'הרכבים', newEnsemble: 'הרכב חדש', ensembleName: 'שם ההרכב', ensembleNamePh: 'למשל: להקת י״א',
       create: 'יצירה', rename: 'שינוי שם', del: 'מחיקה', cancel: 'ביטול', save: 'שמירה', ok: 'אישור', done: 'סיום', add: 'הוספה', undo: 'ביטול',
       favorites: 'מועדפים', allSongs: 'כל השירים', search: 'חיפוש', searchPh: 'חיפוש לפי שם שיר או אמן', noResults: 'אין שיר כזה בספרייה שלך עדיין.', inLibrary: 'בספרייה שלך',
-      siteSearch: 'חיפוש באתרי אקורדים', siteSearchHint: 'האתר ייפתח בלשונית חדשה. העתקת השיר לתוך האפליקציה (הדבקה) תגיע בשלב M2.',
+      siteSearch: 'חיפוש באתרי אקורדים', siteSearchHint: 'האתר ייפתח בלשונית חדשה. העתיקו משם את השיר עם האקורדים, וחזרו לכאן ל"ייבוא שיר".',
       queryCopied: 'החיפוש הועתק. הדביקו אותו בשורת החיפוש של נגנו.',
       songsCount: function (n) { return n === 1 ? 'שיר אחד' : n + ' שירים'; },
       emptyHome: 'עדיין אין הרכבים. צרו הרכב ראשון, או טענו שירי דוגמה מההגדרות.',
@@ -459,6 +499,20 @@ CA.i18n = {
       myNotesOnly: 'רק ההערות שלי', noteHidden: 'ההערה נשמרה, אבל מוסתרת כי מוצגות רק ההערות שלך',
       notesPrivate: 'ההערות נשמרות רק במכשיר הזה ולא נשלחות עם ייצוא של הרכב.',
       nrole_vocals: 'שירה', nrole_guitar: 'גיטרה', nrole_bass: 'בס', nrole_keys: 'קלידים', nrole_drums: 'תופים', nrole_everyone: 'כולם',
+      find: 'חיפוש באתרי אקורדים', chooseSite: '1. בחרו אתר', findWhat: '2. שם שיר או אמן', findPh: 'למשל: הנה ימים באים',
+      siteHe: 'שירים בעברית', siteEn: 'שירים באנגלית', searchOn: function (n) { return 'חיפוש ב-' + n; }, chooseSiteFirst: 'בחרו אתר קודם',
+      typeQuery: 'כתבו מה לחפש', findNext: '3. ומשם לאפליקציה',
+      findSteps: ['באתר, פתחו את השיר.', 'סמנו את השיר כולו, יחד עם שורות האקורדים, והעתיקו.', 'חזרו לכאן ולחצו "הדבקת השיר".'],
+      findShare: 'באנדרואיד אפשר גם: בדפדפן ⋮ ← שיתוף ← Chartapp (אחרי שהאפליקציה מותקנת). במחשב: סימנייה חכמה.',
+      pasteChart: 'הדבקת השיר', bookmarklet: 'סימנייה חכמה למחשב',
+      source: 'מקור', sourceUrl: 'קישור למקור',
+      gotLink: function (n) { return 'קיבלנו קישור' + (n ? ' מ-' + n : '') + '. עכשיו העתיקו באתר את השיר עם האקורדים, וחזרו להדביק כאן.'; },
+      openPage: 'פתיחת העמוד',
+      bmIntro: 'במחשב: כפתור בסרגל הסימניות ששולח את השיר מאתר האקורדים ישר למסך הייבוא של Chartapp.',
+      bmSteps: ['הציגו את סרגל הסימניות (Ctrl+Shift+B, ובמק Cmd+Shift+B).', 'גררו את הכפתור הכחול לסרגל הסימניות.', 'באתר אקורדים, סמנו את השיר (או לא לסמן כלום, ואז נשלח כל העמוד) ולחצו על הסימנייה.', 'Chartapp נפתח בלשונית חדשה עם השיר מוכן לייבוא.'],
+      bmButton: 'Chartapp ← ייבוא', bmDrag: 'גררו את הכפתור לסרגל הסימניות. לחיצה כאן לא עושה כלום.',
+      bmCopy: 'העתקת הקוד', bmCopied: 'הקוד הועתק. צרו סימנייה חדשה והדביקו אותו בשדה הכתובת.',
+      bmPhone: 'בטלפון לא צריך סימנייה: באייפון מעתיקים ומדביקים, ובאנדרואיד אפשר גם "שיתוף" ל-Chartapp.',
       error: 'משהו השתבש', notFound: 'השיר לא נמצא'
     },
     en: {
@@ -470,7 +524,7 @@ CA.i18n = {
       ensembles: 'Ensembles', newEnsemble: 'New ensemble', ensembleName: 'Ensemble name', ensembleNamePh: 'e.g. Grade 11 band',
       create: 'Create', rename: 'Rename', del: 'Delete', cancel: 'Cancel', save: 'Save', ok: 'OK', done: 'Done', add: 'Add', undo: 'Undo',
       favorites: 'Favorites', allSongs: 'All songs', search: 'Search', searchPh: 'Search by title or artist', noResults: 'No such song in your library yet.', inLibrary: 'In your library',
-      siteSearch: 'Search chord sites', siteSearchHint: 'The site opens in a new tab. Bringing the song into the app (paste) arrives in M2.',
+      siteSearch: 'Search chord sites', siteSearchHint: 'The site opens in a new tab. Copy the song there with its chords, then come back to “Import song”.',
       queryCopied: 'Search copied. Paste it into Nagnu’s search box.',
       songsCount: function (n) { return n === 1 ? '1 song' : n + ' songs'; },
       emptyHome: 'No ensembles yet. Create your first one, or load demo songs from Settings.',
@@ -530,6 +584,20 @@ CA.i18n = {
       myNotesOnly: 'Only my notes', noteHidden: 'Note saved, but hidden because only your notes are shown',
       notesPrivate: 'Notes stay on this device. They are not sent with an ensemble export.',
       nrole_vocals: 'Vocals', nrole_guitar: 'Guitar', nrole_bass: 'Bass', nrole_keys: 'Keys', nrole_drums: 'Drums', nrole_everyone: 'Everyone',
+      find: 'Search chord sites', chooseSite: '1. Choose a site', findWhat: '2. Song or artist', findPh: 'e.g. Let it be',
+      siteHe: 'Hebrew songs', siteEn: 'English songs', searchOn: function (n) { return 'Search on ' + n; }, chooseSiteFirst: 'Choose a site first',
+      typeQuery: 'Type what to search for', findNext: '3. Then into the app',
+      findSteps: ['On the site, open the song.', 'Select the whole song, chord lines included, and copy.', 'Come back here and tap “Paste the song”.'],
+      findShare: 'On Android you can also: browser ⋮ → Share → Chartapp (once the app is installed). On a computer: the bookmarklet.',
+      pasteChart: 'Paste the song', bookmarklet: 'Bookmarklet for computers',
+      source: 'Source', sourceUrl: 'Source link',
+      gotLink: function (n) { return 'Got the link' + (n ? ' from ' + n : '') + '. Now copy the song with its chords on the site, and come back to paste it here.'; },
+      openPage: 'Open the page',
+      bmIntro: 'On a computer: a bookmarks-bar button that sends the song from a chord site straight to Chartapp’s import screen.',
+      bmSteps: ['Show the bookmarks bar (Ctrl+Shift+B, or Cmd+Shift+B on a Mac).', 'Drag the blue button onto the bookmarks bar.', 'On a chord site, select the song (or select nothing to send the whole page) and click the bookmark.', 'Chartapp opens in a new tab with the song ready to import.'],
+      bmButton: 'Chartapp → Import', bmDrag: 'Drag the button to the bookmarks bar. Clicking it here does nothing.',
+      bmCopy: 'Copy the code', bmCopied: 'Code copied. Make a new bookmark and paste it as the address.',
+      bmPhone: 'Phones don’t need it: copy and paste on iPhone, and on Android you can also Share to Chartapp.',
       error: 'Something went wrong', notFound: 'Song not found'
     }
   },
@@ -823,7 +891,6 @@ CA.importer = (function () {
   var DIRECTIVE = /^\s*\{\s*([a-z_]+)\s*(?::\s*([^}]*))?\}\s*$/i;
   var FINGERING = /^[A-G]\S*\s*:\s*[xX0-9]{4,6}\s*$/;
   var URL_ONLY = /^(https?:\/\/|www\.)\S+$/i;
-  var SITES = [['tab4u', 'tab4u'], ['nagnu', 'nagnu'], ['ultimate-guitar', 'ultimate-guitar'], ['chordie', 'chordie'], ['e-chords', 'e-chords']];
 
   function expandTabs(l) {
     if (l.indexOf('\t') < 0) return l;
@@ -880,11 +947,7 @@ CA.importer = (function () {
     chords.forEach(function (c) { c.at = Math.max(0, Math.min(c.at - lead, out.length)); });
     return { lyrics: out, chords: chords };
   }
-  function siteOf(url) {
-    var u = String(url || '').toLowerCase();
-    for (var i = 0; i < SITES.length; i++) if (u.indexOf(SITES[i][0]) >= 0) return SITES[i][1];
-    return url ? 'web' : null;
-  }
+  function siteOf(url) { return CA.util.siteOf(url); }
   /* title / artist from the lines a site puts before the chart */
   function findMeta(line) {
     var s = line.trim(), m;
@@ -1761,6 +1824,8 @@ CA.views = {
       else if (parts[0] === 'song' && parts[1]) p = this.song(parts[1], r.q.get('ens'));
       else if (parts[0] === 'settings') p = this.settings();
       else if (parts[0] === 'import') p = this.importView(r.q);
+      else if (parts[0] === 'find') p = this.find(r.q);
+      else if (parts[0] === 'bookmarklet') p = this.bookmarklet();
       else p = this.home();
     }
     return Promise.resolve(p).catch(function (e) {
@@ -1826,7 +1891,7 @@ CA.views = {
           CA.ui.toast(t('queryCopied'), { ms: 5000 });
         } : null }, h('span', { dir: 'auto' }, label), icon('external', 'ca-flip'));
       })),
-      h('div', { class: 'ca-field-hint' }, t('siteSearchHint')));
+      h('div', { class: 'ca-field-hint' }, t('siteSearchHint'), ' ', h('a', { href: '#/find?q=' + encodeURIComponent(q) }, t('find'))));
   },
   installBanner: function () {
     if (!CA.pwa.canInstall() || CA.state.prefs.installDismissed) return null;
@@ -1983,10 +2048,12 @@ CA.views = {
   /* the + menu: import, new song, and (in an ensemble) add from library */
   addSongMenu: function (e, ctx) {
     var self = this, items = [
+      { value: 'find', label: t('find'), icon: 'search' },
       { value: 'import', label: t('importNew'), icon: 'clipboard' },
       { value: 'new', label: t('newSong'), icon: 'edit' }];
     if (e) items.push({ value: 'lib', label: t('addFromLibrary'), icon: 'music' });
     return CA.ui.menu(e ? t('addSongsTo', e.name) : t('addSongMenu'), items).then(function (v) {
+      if (v === 'find') CA.router.go('#/find');
       if (v === 'import') CA.router.go('#/import' + (e ? '?ens=' + encodeURIComponent(e.id) : ''));
       if (v === 'new') self.newSong(e ? e.id : null, ctx || (e ? e.id : null));
       if (v === 'lib') self.addSongs(e);
@@ -2028,6 +2095,8 @@ CA.views = {
       var head = h('div', { class: 'ca-song-head', dir: s.dir },
         h('h2', { class: 'ca-song-title' }, s.title || t('untitled')),
         s.artist ? h('div', { class: 'ca-song-artist' }, s.artist) : null,
+        CA.util.safeUrl(s.source && s.source.url) ? h('a', { class: 'ca-source', href: CA.util.safeUrl(s.source.url), target: '_blank', rel: 'noopener', dir: CA.i18n.lang === 'he' ? 'rtl' : 'ltr' },
+          t('source') + ': ', h('bdi', {}, CA.util.sourceName(s.source)), ' ↗') : null,
         ensTags.length ? h('div', { class: 'ca-tags' }, ensTags) : null);
       var chartBox = h('div', {}), wrap = h('div', { class: 'ca-chart-wrap' }, chartBox);
       var notes = self.notesLayer(s, wrap);
@@ -2102,12 +2171,14 @@ CA.views = {
     var artistIn = h('input', { class: 'ca-input', type: 'text', dir: 'auto', value: s.artist, oninput: function () { s.artist = artistIn.value; paintSum(); change(); } });
     var keyIn = h('input', { class: 'ca-input', type: 'text', dir: 'ltr', value: s.key || '', placeholder: 'Am', autocapitalize: 'off', spellcheck: 'false',
       oninput: function () { s.key = keyIn.value.trim() || null; paintSum(); change(); } });
+    var srcIn = h('input', { class: 'ca-input', type: 'url', dir: 'ltr', value: (s.source && s.source.url) || '', placeholder: 'https://', autocapitalize: 'off', spellcheck: 'false',
+      oninput: function () { var u = srcIn.value.trim(); s.source = { site: CA.util.siteOf(u), url: u }; change(); } });
     paintSum();
     /* collapsed for an existing song, open for a new one */
     var details = h('details', { class: 'ca-panel ca-ed-details', open: !s.title.trim() },
       h('summary', {}, h('span', {}, t('songDetails')), sum, icon('down')),
       h('div', { class: 'ca-ed-details-body' },
-        field(t('title'), titleIn), field(t('artist'), artistIn), field(t('key'), keyIn),
+        field(t('title'), titleIn), field(t('artist'), artistIn), field(t('key'), keyIn), field(t('sourceUrl'), srcIn),
         h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, t('direction')),
           CA.ui.choice([{ value: 'rtl', label: t('dirRtl') }, { value: 'ltr', label: t('dirLtr') }], s.dir, function (d) { s.dir = d; change(); redraw(); }))));
 
@@ -2549,7 +2620,13 @@ CA.views = {
   /* ----- import by paste ----- */
   importView: function (q) {
     var self = this, ctxEns = q.get('ens');
-    var st = this._imp = this._imp || { text: '', song: null, ensIds: null, scroll: false };
+    /* from the bookmarklet: #/import?src=<page>&text=<selection or page text> */
+    if (q.has('text') || q.has('src')) {
+      this.takeShared({ text: q.get('text') || '', url: q.get('src') || '' });
+      CA.router.replace('#/import' + (ctxEns ? '?ens=' + encodeURIComponent(ctxEns) : ''));
+      return Promise.resolve(null);
+    }
+    var st = this._imp = this._imp || { text: '', song: null, ensIds: null, scroll: false, src: '' };
     return CA.library.ensembles().then(function (ens) {
       if (st.ensIds === null) st.ensIds = ctxEns && ens.some(function (e) { return e.id === ctxEns; }) ? [ctxEns] : [];
       var ta = h('textarea', { class: 'ca-textarea', dir: 'auto', wrap: 'off', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off',
@@ -2560,11 +2637,16 @@ CA.views = {
         if (!st.text.trim()) { CA.ui.toast(t('nothingParsed')); return; }
         var song = CA.importer.parse(st.text);
         if (!song.sections.length) { CA.ui.toast(t('nothingParsed')); return; }
+        if (st.src && !song.source.url) song.source = { site: CA.util.siteOf(st.src), url: st.src };
         st.song = song; st.scroll = true;
         self.render();
       };
       var canPaste = !!(navigator.clipboard && navigator.clipboard.readText);
+      var srcName = st.src ? CA.util.sourceName({ site: CA.util.siteOf(st.src), url: st.src }) : '';
       var body = h('div', {},
+        /* a shared link with no chart text: ask for the text */
+        st.src && !st.text.trim() ? h('div', { class: 'ca-banner' }, icon('share'), h('span', { class: 'ca-banner-text', dir: 'auto' }, t('gotLink', srcName)),
+          CA.util.safeUrl(st.src) ? h('a', { class: 'ca-btn ca-btn-sm', href: CA.util.safeUrl(st.src), target: '_blank', rel: 'noopener' }, t('openPage')) : null) : null,
         h('p', { class: 'ca-import-help' }, t('importHelp')),
         ta,
         h('div', { class: 'ca-btn-row', style: 'margin-top:10px' },
@@ -2621,6 +2703,87 @@ CA.views = {
     });
   },
 
+  /* text and / or a page URL from Android "Share" or the bookmarklet -> the import screen.
+     A URL alone (or a short page title) is not a chart: keep the URL as the source and ask for the text. */
+  takeShared: function (o) {
+    var text = String(o.text || '').replace(/\r\n?/g, '\n'), url = String(o.url || '').trim();
+    var m = /https?:\/\/\S+/.exec(text);
+    if (!url && m) url = m[0];
+    if (text.split('\n').filter(function (l) { return l.trim(); }).length < 3) text = '';
+    var st = this._imp = { text: text, song: null, ensIds: null, scroll: false, src: url };
+    if (text) {
+      var song = CA.importer.parse(text);
+      if (song.sections.length) {
+        if (url && !song.source.url) song.source = { site: CA.util.siteOf(url), url: url };
+        st.song = song; st.scroll = true;
+      }
+    }
+  },
+
+  /* ----- M6: find a song on a chord site (the site gets a real visit) ----- */
+  find: function (q) {
+    var self = this, prefs = CA.state.prefs, sites = CA.config.searchSites;
+    var cur = CA.util.site(prefs.findSite) ? prefs.findSite : null;
+    var input = h('input', { class: 'ca-input', type: 'search', value: q.get('q') || self._q || '', placeholder: t('findPh'),
+      'aria-label': t('findWhat'), enterkeyhint: 'search', autocomplete: 'off' });
+    var cards = h('div', { class: 'ca-site-cards', role: 'radiogroup', 'aria-label': t('chooseSite') });
+    var go = h('a', { class: 'ca-btn ca-btn-primary ca-btn-block', target: '_blank', rel: 'noopener' });
+    var paint = function () {
+      var site = CA.util.site(cur), qv = input.value.trim();
+      cards.replaceChildren.apply(cards, sites.map(function (s) {
+        return h('button', { type: 'button', role: 'radio', class: 'ca-site-card', 'aria-checked': String(s.id === cur), style: '--ca-site:' + s.color,
+          onclick: function () { cur = s.id; prefs.findSite = cur; CA.prefs.save(); paint(); input.focus(); } },
+          h('span', { class: 'ca-site-badge', 'aria-hidden': 'true' }, CA.util.siteName(s).charAt(0)),
+          h('span', { class: 'ca-site-text' }, h('span', { class: 'ca-site-name', dir: 'auto' }, CA.util.siteName(s)),
+            h('span', { class: 'ca-site-sub' }, s.lang === 'he' ? t('siteHe') : t('siteEn'))));
+      }));
+      go.replaceChildren(site ? t('searchOn', CA.util.siteName(site)) : t('chooseSiteFirst'), site ? icon('external', 'ca-flip') : null);
+      go.setAttribute('aria-disabled', String(!site || !qv));
+      if (site && qv) go.href = site.url.replace('{q}', encodeURIComponent(qv)); else go.removeAttribute('href');
+    };
+    go.addEventListener('click', function (e) {
+      var site = CA.util.site(cur), qv = input.value.trim();
+      if (!site) { e.preventDefault(); CA.ui.toast(t('chooseSiteFirst')); return; }
+      if (!qv) { e.preventDefault(); CA.ui.toast(t('typeQuery')); input.focus(); return; }
+      self._q = qv;
+      if (site.copyQuery) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(qv).catch(function () {});
+        CA.ui.toast(t('queryCopied'), { ms: 5000 });
+      }
+    });
+    input.addEventListener('input', paint);
+    paint();
+    var body = h('div', {},
+      h('div', { class: 'ca-section-h' }, h('h2', {}, t('chooseSite'))), cards,
+      h('div', { class: 'ca-section-h' }, h('h2', {}, t('findWhat'))),
+      h('form', { class: 'ca-find-form', onsubmit: function (e) { e.preventDefault(); input.blur(); go.click(); } }, input, go),
+      h('div', { class: 'ca-section-h' }, h('h2', {}, t('findNext'))),
+      h('section', { class: 'ca-panel' },
+        h('ol', { class: 'ca-steps' }, t('findSteps').map(function (x) { return h('li', {}, x); })),
+        h('a', { class: 'ca-btn ca-btn-block', href: '#/import' }, icon('clipboard'), t('pasteChart')),
+        h('p', { class: 'ca-field-hint', style: 'margin-top:12px' }, t('findShare'), ' ', h('a', { href: '#/bookmarklet' }, t('bookmarklet')))));
+    return { bar: { title: t('find'), back: '#/' }, body: body,
+      onEnter: function () { if (cur && !input.value) input.focus(); } };
+  },
+
+  /* ----- M6: bookmarklet for desktop browsers ----- */
+  bookmarklet: function () {
+    var app = location.origin + location.pathname;
+    var code = "javascript:(function(){var t=String(window.getSelection()||'').trim();if(!t)t=document.body.innerText;" +
+      "window.open('" + app + "#/import?src='+encodeURIComponent(location.href)+'&text='+encodeURIComponent(t.slice(0,30000)),'_blank');})();";
+    var link = h('a', { class: 'ca-btn ca-btn-primary ca-bm-link', href: code, onclick: function (e) { e.preventDefault(); CA.ui.toast(t('bmDrag'), { ms: 5000 }); } },
+      icon('music'), t('bmButton'));
+    var body = h('div', {},
+      h('section', { class: 'ca-panel' }, h('p', {}, t('bmIntro')),
+        h('div', { class: 'ca-bm-box' }, link),
+        h('ol', { class: 'ca-steps' }, t('bmSteps').map(function (x) { return h('li', {}, x); })),
+        h('button', { type: 'button', class: 'ca-btn ca-btn-block', onclick: function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { CA.ui.toast(t('bmCopied'), { ms: 6000 }); }, function () { CA.ui.toast(t('error')); });
+        } }, icon('clipboard'), t('bmCopy')),
+        h('p', { class: 'ca-field-hint', style: 'margin-top:12px' }, t('bmPhone'))));
+    return { bar: { title: t('bookmarklet'), back: '#/settings' }, body: body };
+  },
+
   /* ----- settings ----- */
   settings: function () {
     var self = this, p = CA.state.profile, prefs = CA.state.prefs;
@@ -2645,6 +2808,8 @@ CA.views = {
           h('button', { type: 'button', class: 'ca-btn', onclick: function () { CA.backup.exportAll(); } }, icon('download'), t('exportAll')),
           h('button', { type: 'button', class: 'ca-btn', onclick: function () { CA.backup.pickFile(); } }, icon('upload'), t('importFile')))),
       h('section', { class: 'ca-panel' }, h('h2', {}, t('install')), install),
+      h('section', { class: 'ca-panel' }, h('h2', {}, t('bookmarklet')), h('p', {}, t('bmIntro')),
+        h('a', { class: 'ca-btn ca-btn-block', href: '#/bookmarklet' }, icon('external', 'ca-flip'), t('bookmarklet'))),
       h('section', { class: 'ca-panel' }, h('h2', {}, t('demo')), h('p', {}, t('demoHint')),
         h('button', { type: 'button', class: 'ca-btn ca-btn-block', onclick: function () {
           CA.demo.load().then(function () { CA.ui.toast(t('demoLoaded')); });
@@ -2690,6 +2855,12 @@ CA.boot = function () {
   }).then(function () {
     CA.i18n.set(CA.state.prefs.lang);
     CA.applyTheme();
+    /* Web Share Target (Android): the manifest sends ?title=&text=&url= to the app */
+    var sp = new URLSearchParams(location.search);
+    if (sp.has('text') || sp.has('url') || sp.has('title')) {
+      CA.views.takeShared({ text: sp.get('text'), url: sp.get('url') });
+      history.replaceState(null, '', location.pathname + '#/import');
+    }
     CA.router.init();
     CA.pwa.init();
     return CA.views.render();

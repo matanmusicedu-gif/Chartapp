@@ -150,6 +150,15 @@
     check('picker split / compose round trip', CE.compose(CE.split('F#m7/C#')), 'F#m7/C#');
     check('picker split of a non-chord is empty', CE.split('hello').root, '');
 
+    group('sources (M6)');
+    var U = CA.util;
+    check('site of a Tab4U link', U.siteOf('https://www.tab4u.com/tabs/songs/1_x.html'), 'tab4u');
+    check('site of a link without https', U.siteOf('www.ultimate-guitar.com/tab/x'), 'ug');
+    check('unknown site is "web"', U.siteOf('https://example.com/song'), 'web');
+    check('look-alike domain is not the site', U.siteOf('https://nottab4u.com/x'), 'web');
+    check('old saved id still names the site', U.site('e-chords').id, 'echords');
+    check('only http(s) links are clickable', [U.safeUrl('javascript:alert(1)'), U.safeUrl('https://a.b/c')], ['', 'https://a.b/c']);
+
     var sum = document.getElementById('sum');
     sum.textContent = (fail ? '✗ ' : '✓ ') + pass + ' passed, ' + fail + ' failed';
     sum.className = 'sum ' + (fail ? 'bad' : 'ok');
