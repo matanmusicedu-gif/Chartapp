@@ -122,6 +122,12 @@ body.ca-body-dark{background:#0f131a}
 .ca-btn-row .ca-btn{flex:1 1 200px}
 .ca-version{text-align:center;color:var(--ca-muted);font-size:.85em;margin:18px 0 6px}
 
+/* chord-site search buttons */
+.ca-sites{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ca-root a.ca-site{color:var(--ca-text);justify-content:space-between}
+.ca-site .ca-icon{color:var(--ca-muted)}
+.ca-site .ca-icon svg{width:18px;height:18px}
+
 /* banner */
 .ca-banner{display:flex;align-items:center;gap:10px;background:var(--ca-surface-2);border:1px solid var(--ca-border);border-inline-start:4px solid var(--ca-accent);
   border-radius:var(--ca-radius);padding:10px 12px;margin:0 0 12px}
@@ -205,7 +211,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.1.0';
+CA.version = '0.1.1';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -217,7 +223,17 @@ CA.config = {
   viewDefaults: { transpose: 0, capo: 0, accidentals: 'sharp', simplify: false,
     fontSize: 22, maxWidth: 900, columns: 1, chordPos: 'above' },
   backupFormat: 'chartapp-backup',
-  backupVersion: 1
+  backupVersion: 1,
+  /* chord-site search pages. {q} is replaced by the encoded query.
+     copyQuery: the site takes no query in its URL, so the app copies the
+     query to the clipboard and opens the site's search page instead. */
+  searchSites: [
+    { id: 'tab4u', name: 'Tab4U', url: 'https://www.tab4u.com/resultsSimple?tab=songs&q={q}' },
+    { id: 'nagnu', name: 'נגנו', nameEn: 'Nagnu', url: 'https://www.nagnu.co.il/%D7%97%D7%99%D7%A4%D7%95%D7%A9', copyQuery: true },
+    { id: 'ug', name: 'Ultimate Guitar', url: 'https://www.ultimate-guitar.com/search.php?search_type=title&value={q}' },
+    { id: 'chordie', name: 'Chordie', url: 'https://www.chordie.com/results.php?q={q}' },
+    { id: 'echords', name: 'E-Chords', url: 'https://www.e-chords.com/search?q={q}&f=all' }
+  ]
 };
 
 /* ---------------- CA.util ---------------- */
@@ -244,14 +260,15 @@ CA.i18n = {
   dict: {
     he: {
       appName: 'Chartapp', welcome: 'ברוכים הבאים ל-Chartapp', welcomeSub: 'אקורדים גדולים ונקיים לחזרות, גם בלי אינטרנט. כמה פרטים קצרים ונתחיל.',
-      name: 'שם', namePh: 'השם שלך', nameRequired: 'נא למלא שם',
       instrument: 'כלי נגינה', role: 'תפקיד', roleHint: 'התפקיד נשמר לשלבים הבאים. כרגע אין לו השפעה.',
       inst_guitar: 'גיטרה', inst_bass: 'בס', inst_keys: 'פסנתר / קלידים', inst_vocals: 'שירה', inst_drums: 'תופים', inst_other: 'אחר',
       role_student: 'תלמיד/ה', role_instructor: 'מורה / מנחה',
       start: 'בואו נתחיל', language: 'שפה',
       ensembles: 'הרכבים', newEnsemble: 'הרכב חדש', ensembleName: 'שם ההרכב', ensembleNamePh: 'למשל: להקת י״א',
       create: 'יצירה', rename: 'שינוי שם', del: 'מחיקה', cancel: 'ביטול', save: 'שמירה', ok: 'אישור', done: 'סיום', add: 'הוספה', undo: 'ביטול',
-      favorites: 'מועדפים', allSongs: 'כל השירים', search: 'חיפוש', searchPh: 'חיפוש לפי שם שיר או אמן', noResults: 'לא נמצאו שירים',
+      favorites: 'מועדפים', allSongs: 'כל השירים', search: 'חיפוש', searchPh: 'חיפוש לפי שם שיר או אמן', noResults: 'אין שיר כזה בספרייה שלך עדיין.', inLibrary: 'בספרייה שלך',
+      siteSearch: 'חיפוש באתרי אקורדים', siteSearchHint: 'האתר ייפתח בלשונית חדשה. העתקת השיר לתוך האפליקציה (הדבקה) תגיע בשלב M2.',
+      queryCopied: 'החיפוש הועתק. הדביקו אותו בשורת החיפוש של נגנו.',
       songsCount: function (n) { return n === 1 ? 'שיר אחד' : n + ' שירים'; },
       emptyHome: 'עדיין אין הרכבים. צרו הרכב ראשון, או טענו שירי דוגמה מההגדרות.',
       emptyEnsemble: 'אין עדיין שירים בהרכב הזה.',
@@ -285,14 +302,15 @@ CA.i18n = {
     },
     en: {
       appName: 'Chartapp', welcome: 'Welcome to Chartapp', welcomeSub: 'Big, clean chord charts for rehearsal, even offline. A few quick details and we’re set.',
-      name: 'Name', namePh: 'Your name', nameRequired: 'Please enter a name',
       instrument: 'Instrument', role: 'Role', roleHint: 'Your role is saved for later phases. It changes nothing yet.',
       inst_guitar: 'Guitar', inst_bass: 'Bass', inst_keys: 'Piano / Keys', inst_vocals: 'Vocals', inst_drums: 'Drums', inst_other: 'Other',
       role_student: 'Student', role_instructor: 'Instructor',
       start: 'Get started', language: 'Language',
       ensembles: 'Ensembles', newEnsemble: 'New ensemble', ensembleName: 'Ensemble name', ensembleNamePh: 'e.g. Grade 11 band',
       create: 'Create', rename: 'Rename', del: 'Delete', cancel: 'Cancel', save: 'Save', ok: 'OK', done: 'Done', add: 'Add', undo: 'Undo',
-      favorites: 'Favorites', allSongs: 'All songs', search: 'Search', searchPh: 'Search by title or artist', noResults: 'No songs found',
+      favorites: 'Favorites', allSongs: 'All songs', search: 'Search', searchPh: 'Search by title or artist', noResults: 'No such song in your library yet.', inLibrary: 'In your library',
+      siteSearch: 'Search chord sites', siteSearchHint: 'The site opens in a new tab. Bringing the song into the app (paste) arrives in M2.',
+      queryCopied: 'Search copied. Paste it into Nagnu’s search box.',
       songsCount: function (n) { return n === 1 ? '1 song' : n + ' songs'; },
       emptyHome: 'No ensembles yet. Create your first one, or load demo songs from Settings.',
       emptyEnsemble: 'No songs in this ensemble yet.',
@@ -729,6 +747,7 @@ var ICONS = {
   list: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   install: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
   allsongs: '<path d="M3 6h12M3 12h12M3 18h8"/><path d="M19 16V5l3 1"/><circle cx="17.5" cy="17" r="2"/>'
 };
 CA.ui = {
@@ -1043,6 +1062,21 @@ CA.views = {
         s.artist ? h('span', { class: 'ca-row-sub', dir: 'auto' }, s.artist) : null),
       this.starBtn(s.id, m && m.favorite));
   },
+  /* buttons that open each chord site's own search results in a new tab */
+  siteSearch: function (q) {
+    var en = CA.i18n.lang === 'en';
+    return h('div', {},
+      h('div', { class: 'ca-section-h' }, h('h2', {}, t('siteSearch'))),
+      h('div', { class: 'ca-sites' }, CA.config.searchSites.map(function (site) {
+        var label = en && site.nameEn ? site.nameEn : site.name;
+        var href = site.url.replace('{q}', encodeURIComponent(q));
+        return h('a', { class: 'ca-btn ca-site', href: href, target: '_blank', rel: 'noopener', onclick: site.copyQuery ? function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(q).catch(function () {});
+          CA.ui.toast(t('queryCopied'), { ms: 5000 });
+        } : null }, h('span', { dir: 'auto' }, label), icon('external', 'ca-flip'));
+      })),
+      h('div', { class: 'ca-field-hint' }, t('siteSearchHint')));
+  },
   installBanner: function () {
     if (!CA.pwa.canInstall() || CA.state.prefs.installDismissed) return null;
     var dismiss = function () { CA.state.prefs.installDismissed = true; CA.prefs.save(); CA.views.render(); };
@@ -1078,15 +1112,10 @@ CA.views = {
   /* ----- onboarding (first run) ----- */
   onboarding: function () {
     var self = this;
-    var st = this._ob = this._ob || { name: '', instrument: 'guitar', role: 'student' };
-    var nameIn = h('input', { class: 'ca-input', id: 'ca-ob-name', type: 'text', value: st.name, placeholder: t('namePh'), autocomplete: 'name', dir: 'auto', maxlength: '60',
-      oninput: function () { st.name = nameIn.value; err.hidden = true; } });
-    var err = h('div', { class: 'ca-field-err', hidden: true }, t('nameRequired'));
+    var st = this._ob = this._ob || { instrument: 'guitar', role: 'student' };
     var form = h('form', { class: 'ca-onboard', novalidate: true, onsubmit: function (e) {
       e.preventDefault();
-      var n = nameIn.value.trim();
-      if (!n) { err.hidden = false; nameIn.focus(); return; }
-      CA.state.profile = { name: n, instrument: st.instrument, role: st.role, createdAt: Date.now() };
+      CA.state.profile = { name: '', instrument: st.instrument, role: st.role, createdAt: Date.now() };
       self._ob = null;
       Promise.all([CA.settings.set('profile', CA.state.profile), CA.prefs.save()]).then(function () {
         CA.pwa.persist();
@@ -1097,7 +1126,6 @@ CA.views = {
       h('div', { class: 'ca-onboard-logo' }, h('img', { src: 'icons/icon-192.png', alt: '' })),
       h('h1', {}, t('welcome')),
       h('p', { class: 'ca-onboard-sub' }, t('welcomeSub')),
-      h('div', { class: 'ca-field' }, h('label', { for: 'ca-ob-name' }, t('name')), nameIn, err),
       h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, t('instrument')),
         CA.ui.choice(CA.config.instruments.map(function (i) { return { value: i, label: t('inst_' + i) }; }), st.instrument, function (v) { st.instrument = v; })),
       h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, t('role')),
@@ -1120,8 +1148,9 @@ CA.views = {
         var found = CA.library.search(songs, input.value);
         var active = !!input.value.trim();
         lib.hidden = active; results.hidden = !active;
-        if (active) results.replaceChildren(h('div', { class: 'ca-section-h' }, h('h2', {}, t('search'))),
-          found.length ? h('div', { class: 'ca-list' }, found.map(function (s) { return self.songRow(s, meta, null); })) : h('div', { class: 'ca-empty' }, t('noResults')));
+        if (active) results.replaceChildren(h('div', { class: 'ca-section-h' }, h('h2', {}, t('inLibrary'))),
+          found.length ? h('div', { class: 'ca-list' }, found.map(function (s) { return self.songRow(s, meta, null); })) : h('div', { class: 'ca-empty' }, t('noResults')),
+          self.siteSearch(input.value.trim()));
       };
       input.addEventListener('input', update);
 
@@ -1259,15 +1288,12 @@ CA.views = {
   settings: function () {
     var self = this, p = CA.state.profile, prefs = CA.state.prefs;
     var saveProfile = function () { return CA.settings.set('profile', p); };
-    var nameIn = h('input', { class: 'ca-input', id: 'ca-set-name', type: 'text', value: p.name, dir: 'auto', maxlength: '60', autocomplete: 'name',
-      onchange: function () { var v = nameIn.value.trim(); if (v) { p.name = v; saveProfile(); } else nameIn.value = p.name; } });
     var install;
     if (CA.pwa.isStandalone()) install = h('p', {}, t('installed'));
     else install = h('div', {}, h('p', {}, t('installHint')),
       h('button', { type: 'button', class: 'ca-btn ca-btn-primary ca-btn-block', onclick: function () { CA.pwa.promptInstall(); } }, icon('install'), t('installApp')));
     var body = h('div', {},
       h('section', { class: 'ca-panel' }, h('h2', {}, t('profile')),
-        h('div', { class: 'ca-field' }, h('label', { for: 'ca-set-name' }, t('name')), nameIn),
         h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, t('instrument')),
           CA.ui.choice(CA.config.instruments.map(function (i) { return { value: i, label: t('inst_' + i) }; }), p.instrument, function (v) { p.instrument = v; saveProfile(); })),
         h('div', { class: 'ca-field', style: 'margin-bottom:0' }, h('span', { class: 'ca-field-label' }, t('role')),
