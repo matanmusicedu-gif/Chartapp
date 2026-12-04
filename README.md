@@ -64,3 +64,9 @@ Import merges and never deletes:
 - New songs and ensembles are added.
 - An existing song is replaced only if the incoming copy is newer.
 - An existing ensemble gets the union of both song lists.
+
+**Notes are private** (Phase 1): they live only on the device.
+- An ensemble export sends songs without notes. The full library backup keeps them, so you can restore your own notes.
+- When an import replaces a song, the notes already on the device stay. Notes from the file are only added.
+- Adding or moving a note doesn't mark the song as changed, so it never makes your copy "newer" than the teacher's.
+- A note is anchored to a line (`lineId`) plus an offset (`dx`, `dy`) in pixels at chart font size 22, so it follows its line when the font size or width changes.

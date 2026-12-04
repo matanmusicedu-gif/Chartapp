@@ -290,6 +290,29 @@ body.ca-body-proj{background:#000}
 .ca-ed-addline{margin-top:8px}
 .ca-ed-addsec{margin-bottom:24px;border-style:dashed}
 .ca-ghost{position:fixed;z-index:140;pointer-events:none;opacity:.9;transform:scale(1.15);box-shadow:0 6px 18px rgba(0,0,0,.35);margin:0}
+/* notes (M5): sticky notes over the chart, a color per role */
+.ca-chart-wrap{position:relative}
+.ca-notes{position:absolute;inset:0;pointer-events:none;z-index:5}
+.ca-root .ca-note{position:absolute;pointer-events:auto;max-width:min(16em,70%);display:flex;flex-direction:column;align-items:flex-start;
+  padding:3px 10px 5px;border:0;border-inline-start:4px solid var(--ca-role);border-radius:8px;background:color-mix(in srgb,var(--ca-role) 18%,var(--ca-surface));
+  color:var(--ca-text);font-size:15px;line-height:1.3;text-align:start;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:grab;user-select:none;-webkit-user-select:none}
+.ca-note-role{font-size:11px;font-weight:800;color:var(--ca-role);letter-spacing:.03em}
+.ca-note-text{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+.ca-root .ca-note.ca-note-drag{z-index:6;opacity:.9;box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:grabbing}
+.ca-root .ca-role-vocals{--ca-role:#d6336c}
+.ca-root .ca-role-guitar{--ca-role:#e8590c}
+.ca-root .ca-role-bass{--ca-role:#2b8a3e}
+.ca-root .ca-role-keys{--ca-role:#0c8599}
+.ca-root .ca-role-drums{--ca-role:#a0522d}
+.ca-root .ca-role-everyone{--ca-role:#7048e8}
+.ca-dark .ca-role-vocals{--ca-role:#f06595}
+.ca-dark .ca-role-bass{--ca-role:#51cf66}
+.ca-dark .ca-role-keys{--ca-role:#3bc9db}
+.ca-dark .ca-role-drums{--ca-role:#d08c60}
+.ca-dark .ca-role-everyone{--ca-role:#9775fa}
+.ca-note-input{min-height:84px;resize:vertical}
+.ca-chip-icon{display:inline-flex;align-items:center;gap:6px}
+.ca-chip-icon svg{width:20px;height:20px}
 /* chord picker */
 .ca-chord-input{font-size:22px;font-weight:700;text-align:center}
 .ca-picker{margin-top:10px}
@@ -312,7 +335,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.4.0';
+CA.version = '0.5.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -321,6 +344,9 @@ CA.config = {
   instruments: ['guitar', 'bass', 'keys', 'vocals', 'drums', 'other'],
   roles: ['student', 'instructor'],
   sectionTypes: ['verse', 'chorus', 'bridge', 'intro', 'interlude', 'prechorus', 'solo', 'outro', 'other'],
+  /* note roles. A note's dx / dy are pixels at chart font size noteFs, so notes scale with the chart */
+  noteRoles: ['vocals', 'guitar', 'bass', 'keys', 'drums', 'everyone'],
+  noteFs: 22,
   /* accidentals: 'auto' (keep the original spelling until transposed), 'sharp' or 'flat' */
   viewDefaults: { transpose: 0, capo: 0, accidentals: 'auto', simplify: false,
     fontSize: 22, maxWidth: 900, columns: 1, chordPos: 'above' },
@@ -429,6 +455,10 @@ CA.i18n = {
       chord: 'אקורד', chordPh: 'למשל Am7 או D/F#', quality: 'סוג', bass: 'בס', noBass: 'בלי', natural: '♮',
       unknownChord: 'לא מזהה את האקורד הזה. הוא יישמר כטקסט ולא יעבור טרנספוזיציה.',
       noSections: 'אין עדיין חלקים בשיר.',
+      addNote: 'הוספת הערה', editNote: 'הערה', notePh: 'למשל: כאן נכנסים יחד', noteFor: 'בשביל מי',
+      myNotesOnly: 'רק ההערות שלי', noteHidden: 'ההערה נשמרה, אבל מוסתרת כי מוצגות רק ההערות שלך',
+      notesPrivate: 'ההערות נשמרות רק במכשיר הזה ולא נשלחות עם ייצוא של הרכב.',
+      nrole_vocals: 'שירה', nrole_guitar: 'גיטרה', nrole_bass: 'בס', nrole_keys: 'קלידים', nrole_drums: 'תופים', nrole_everyone: 'כולם',
       error: 'משהו השתבש', notFound: 'השיר לא נמצא'
     },
     en: {
@@ -496,6 +526,10 @@ CA.i18n = {
       chord: 'Chord', chordPh: 'e.g. Am7 or D/F#', quality: 'Quality', bass: 'Bass', noBass: 'None', natural: '♮',
       unknownChord: 'Not a chord I know. It is kept as text and never transposed.',
       noSections: 'This song has no sections yet.',
+      addNote: 'Add note', editNote: 'Note', notePh: 'e.g. everyone comes in together here', noteFor: 'For',
+      myNotesOnly: 'Only my notes', noteHidden: 'Note saved, but hidden because only your notes are shown',
+      notesPrivate: 'Notes stay on this device. They are not sent with an ensemble export.',
+      nrole_vocals: 'Vocals', nrole_guitar: 'Guitar', nrole_bass: 'Bass', nrole_keys: 'Keys', nrole_drums: 'Drums', nrole_everyone: 'Everyone',
       error: 'Something went wrong', notFound: 'Song not found'
     }
   },
@@ -607,7 +641,10 @@ CA.song = {
       source: { site: (s.source && s.source.site) || null, url: (s.source && s.source.url) || '' },
       key: s.key || null,
       sections: sections,
-      notes: Array.isArray(s.notes) ? s.notes : [],
+      notes: Array.isArray(s.notes) ? s.notes.filter(function (n) { return n && n.text; }).map(function (n) {
+        return { id: n.id || CA.util.id('n'), lineId: String(n.lineId || ''), dx: +n.dx || 0, dy: +n.dy || 0,
+          role: CA.config.noteRoles.indexOf(n.role) >= 0 ? n.role : 'everyone', text: String(n.text) };
+      }) : [],
       /* page settings: the song's own values, else the user's defaults, else the app's */
       view: Object.assign({}, CA.config.viewDefaults, (CA.state.prefs && CA.state.prefs.defaults) || {}, s.view || {}),
       media: Object.assign({ youtubeId: null, audioKey: null }, s.media || {}),
@@ -1080,7 +1117,7 @@ CA.backup = {
         if (!e) throw new Error('no ensemble');
         var byId = new Map(songs.map(function (s) { return [s.id, s]; }));
         songs = e.songIds.map(function (id) { return byId.get(id); }).filter(Boolean)
-          .map(function (s) { return Object.assign({}, s, { ensembles: [e.id] }); });
+          .map(function (s) { return Object.assign({}, s, { ensembles: [e.id], notes: [] }); }); /* notes are private */
         ens = [e]; kind = 'ensemble';
       }
       return {
@@ -1165,10 +1202,17 @@ CA.backup = {
           metaMap.set(s.id, m); putMeta.push(m); res.added++;
         } else {
           var ml = metaMap.get(s.id) || { id: s.id, favorite: false, updatedAt: 0 };
+          /* notes are private: the local ones always stay; notes from the file are only added */
+          var have = new Set((local.notes || []).map(function (n) { return n.id; }));
+          var extra = s.notes.filter(function (n) { return n && n.id && !have.has(n.id); });
           if ((mi.updatedAt || 0) > (ml.updatedAt || 0)) {
+            s.notes = (local.notes || []).concat(extra);
             songMap.set(s.id, s); putSongs.push(s);
             ml.updatedAt = mi.updatedAt; putMeta.push(ml); res.updated++;
-          } else res.skipped++;
+          } else {
+            if (extra.length) { local.notes = (local.notes || []).concat(extra); putSongs.push(local); }
+            res.skipped++;
+          }
         }
       });
       (data.ensembles || []).forEach(function (e) {
@@ -1253,6 +1297,7 @@ var ICONS = {
   swap: '<path d="M7 4l-3 3 3 3M4 7h12M17 20l3-3-3-3M20 17H8"/>',
   projector: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
   minus: '<path d="M5 12h14"/>',
+  note: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/>',
   clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/>',
   allsongs: '<path d="M3 6h12M3 12h12M3 18h8"/><path d="M19 16V5l3 1"/><circle cx="17.5" cy="17" r="2"/>'
 };
@@ -1526,7 +1571,7 @@ CA.render = {
         var label = self.label(sec, song.dir);
         return h('section', { class: 'ca-sec ca-sec-' + self.secClass(sec.type) },
           label ? h('div', { class: 'ca-sec-h' }, label) : null,
-          (sec.lines || []).map(function (l) { return self.line(l, view); }));
+          (sec.lines || []).map(function (l) { var el = self.line(l, view); if (l.id) el.setAttribute('data-lid', l.id); return el; }));
       }));
     this.applyLayout(el, view);
     return el;
@@ -1984,11 +2029,13 @@ CA.views = {
         h('h2', { class: 'ca-song-title' }, s.title || t('untitled')),
         s.artist ? h('div', { class: 'ca-song-artist' }, s.artist) : null,
         ensTags.length ? h('div', { class: 'ca-tags' }, ensTags) : null);
-      var chartBox = h('div', {});
-      var draw = function () { head.setAttribute('dir', s.dir); chartBox.replaceChildren(CA.render.song(s, s.view)); };
-      var tools = self.songTools(s, draw);
+      var chartBox = h('div', {}), wrap = h('div', { class: 'ca-chart-wrap' }, chartBox);
+      var notes = self.notesLayer(s, wrap);
+      wrap.appendChild(notes.el);
+      var draw = function () { head.setAttribute('dir', s.dir); chartBox.replaceChildren(CA.render.song(s, s.view)); notes.place(); };
+      var tools = self.songTools(s, draw, notes);
       draw();
-      var body = h('div', {}, tools.banner, head, tools.el, chartBox);
+      var body = h('div', {}, tools.banner, head, tools.el, wrap);
       var more = iconBtn('more', t('more'), function () {
         CA.ui.menu(s.title || t('untitled'), [
           { value: 'ens', label: t('songEnsembles'), icon: 'music' },
@@ -2007,8 +2054,8 @@ CA.views = {
           iconBtn('type', t('pageSettings'), function () { self.pageSettings(s, draw); }),
           self.starBtn(s.id, m && m.favorite), more] },
         body: body, footer: footer, cls: 'ca-main-wide',
-        onEnter: function () { CA.pwa.wake.on(); },
-        onLeave: function () { CA.pwa.wake.off(); if (self._exitProjector) self._exitProjector(); }
+        onEnter: function () { CA.pwa.wake.on(); notes.start(); },
+        onLeave: function () { CA.pwa.wake.off(); notes.stop(); if (self._exitProjector) self._exitProjector(); }
       };
     });
   },
@@ -2252,7 +2299,7 @@ CA.views = {
   },
 
   /* ----- musical tools: transpose, sharps/flats, simplify, capo (guitar only) ----- */
-  songTools: function (s, draw) {
+  songTools: function (s, draw, notes) {
     var v = s.view, el = h('div', { class: 'ca-tools' }), banner = h('div', { class: 'ca-capo-banner', role: 'status', hidden: true });
     var guitar = !!CA.state.profile && CA.state.profile.instrument === 'guitar';
     var saveView = CA.util.debounce(function () { CA.library.saveSong(s, { touch: false }); }, 400);
@@ -2281,13 +2328,137 @@ CA.views = {
         h('div', { class: 'ca-tools-row' },
           CA.ui.choice([{ value: 'auto', label: t('accAuto') }, { value: 'sharp', label: '♯' }, { value: 'flat', label: '♭' }],
             v.accidentals === 'sharp' || v.accidentals === 'flat' ? v.accidentals : 'auto', function (a) { v.accidentals = a; update(); }),
-          simp, capoSel));
+          simp, capoSel),
+        notes ? h('div', { class: 'ca-tools-row' },
+          h('button', { type: 'button', class: 'ca-chip ca-chip-icon', onclick: function () { notes.add(); } }, icon('note'), t('addNote')),
+          s.notes.length ? h('button', { type: 'button', class: 'ca-chip', 'aria-pressed': String(!!CA.state.prefs.myNotesOnly),
+            onclick: function () { CA.state.prefs.myNotesOnly = !CA.state.prefs.myNotesOnly; CA.prefs.save(); paint(); notes.place(); } }, t('myNotesOnly')) : null) : null);
       var capo = ki.o.capo;
       banner.hidden = !capo;
       banner.textContent = capo ? t('capoBanner', capo, ki.shapes) : '';
     };
     paint();
+    if (notes) notes.onCount = paint;
     return { el: el, banner: banner };
+  },
+
+  /* ----- M5: private sticky notes, dragged freely over the chart ----- */
+  myRole: function () {
+    var i = CA.state.profile && CA.state.profile.instrument;
+    return CA.config.noteRoles.indexOf(i) >= 0 ? i : 'everyone';
+  },
+  notesLayer: function (s, wrap) {
+    var self = this, api = {}, layer = h('div', { class: 'ca-notes' }), ro = null, raf = 0;
+    var save = CA.util.debounce(function () { CA.library.saveSong(s, { touch: false }); }, 300);
+    var rtl = function () { return s.dir === 'rtl'; };
+    /* notes keep their offsets in px at noteFs, so they follow the chart's real font size */
+    var scale = function () {
+      var c = wrap.querySelector('.ca-chart');
+      return c ? (parseFloat(getComputedStyle(c).fontSize) || CA.config.noteFs) / CA.config.noteFs : 1;
+    };
+    var visible = function (n) { return !CA.state.prefs.myNotesOnly || n.role === 'everyone' || n.role === self.myRole(); };
+    var lines = function () { return Array.prototype.slice.call(wrap.querySelectorAll('.ca-line[data-lid]')); };
+    var lineFor = function (n) {
+      return lines().filter(function (l) { return l.getAttribute('data-lid') === n.lineId; })[0] || lines()[0] || null;
+    };
+    /* nearest line to a point: vertical distance first, then horizontal (two columns) */
+    var nearest = function (x, y) {
+      var best = null, bd = Infinity;
+      lines().forEach(function (l) {
+        var r = l.getBoundingClientRect();
+        var dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+        var dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+        var d = dy + dx * 2;
+        if (d < bd) { bd = d; best = { el: l, r: r }; }
+      });
+      return best;
+    };
+    var anchor = function (n, rect) {
+      var b = nearest(rtl() ? rect.right - 1 : rect.left + 1, rect.top);
+      if (!b) return;
+      var k = scale();
+      n.lineId = b.el.getAttribute('data-lid');
+      n.dx = Math.round(Math.max(0, rtl() ? b.r.right - rect.right : rect.left - b.r.left) / k);
+      n.dy = Math.round((rect.top - b.r.top) / k);
+    };
+    var noteEl = function (n) {
+      var el = h('button', { type: 'button', class: 'ca-note ca-role-' + n.role, 'aria-label': t('editNote') + ': ' + n.text },
+        h('span', { class: 'ca-note-role' }, t('nrole_' + n.role)),
+        h('span', { class: 'ca-note-text', dir: 'auto' }, n.text));
+      var sy = 0;
+      CA.ui.drag(el, {
+        ghost: false,
+        onTap: function () { edit(n); },
+        onStart: function () { sy = window.scrollY; el.classList.add('ca-note-drag'); },
+        onMove: function (x, y, dx, dy) { el.style.transform = 'translate(' + dx + 'px,' + (dy + window.scrollY - sy) + 'px)'; },
+        onEnd: function (x, y, dx, dy, cancelled) {
+          el.classList.remove('ca-note-drag');
+          if (!cancelled) { anchor(n, el.getBoundingClientRect()); save(); }
+          el.style.transform = '';
+          api.place();
+        }
+      });
+      return el;
+    };
+    var edit = function (n) {
+      var isNew = !n, role = n ? n.role : self.myRole();
+      var ta = h('textarea', { class: 'ca-input ca-note-input', rows: '3', dir: 'auto', maxlength: '200', placeholder: t('notePh'), 'aria-label': t('editNote') });
+      ta.value = n ? n.text : '';
+      var roles = CA.ui.choice(CA.config.noteRoles.map(function (r) { return { value: r, label: t('nrole_' + r) }; }), role, function (v) { role = v; });
+      roles.classList.add('ca-note-roles');
+      var get = function () { var v = ta.value.trim(); if (!v) { ta.focus(); return undefined; } return { text: v, role: role }; };
+      var acts = [{ label: t('cancel'), value: null }, { label: t('save'), kind: 'primary', get: get }];
+      if (!isNew) acts.unshift({ label: t('del'), kind: 'danger', value: { del: true } });
+      CA.ui.sheet({
+        title: isNew ? t('addNote') : t('editNote'),
+        body: h('div', {}, ta, h('div', { class: 'ca-field-label', style: 'margin-top:14px' }, t('noteFor')), roles,
+          h('p', { class: 'ca-field-hint' }, t('notesPrivate'))),
+        actions: acts,
+        onOpen: function () { ta.focus(); }
+      }).then(function (r) {
+        if (!r) return;
+        if (r.del) {
+          var i = s.notes.indexOf(n);
+          s.notes.splice(i, 1);
+          CA.ui.toast(t('deleted'), { action: t('undo'), onAction: function () { s.notes.splice(i, 0, n); save(); api.place(); if (api.onCount) api.onCount(); } });
+        } else if (isNew) {
+          /* start on the first line visible under the top bar; the user drags it from there */
+          var top = 56 + 70, first = lines().filter(function (l) { return l.getBoundingClientRect().bottom > top; })[0] || lines()[0];
+          s.notes.push({ id: CA.util.id('n'), lineId: first ? first.getAttribute('data-lid') : '', dx: 0, dy: 0, role: r.role, text: r.text });
+          if (!visible(s.notes[s.notes.length - 1])) CA.ui.toast(t('noteHidden'));
+        } else { n.text = r.text; n.role = r.role; }
+        save(); api.place();
+        if (api.onCount) api.onCount();
+      });
+    };
+    api.el = layer;
+    api.add = function () { edit(null); };
+    api.place = function () {
+      layer.replaceChildren();
+      if (!wrap.isConnected) return;
+      var box = wrap.getBoundingClientRect(), k = scale();
+      s.notes.forEach(function (n) {
+        if (!visible(n)) return;
+        var line = lineFor(n);
+        if (!line) return;
+        var lr = line.getBoundingClientRect(), el = noteEl(n);
+        layer.appendChild(el);
+        var dx = Math.max(0, Math.min(n.dx * k, lr.width - el.offsetWidth));
+        if (rtl()) el.style.right = (box.right - lr.right + dx) + 'px';
+        else el.style.left = (lr.left - box.left + dx) + 'px';
+        el.style.top = (lr.top - box.top + n.dy * k) + 'px';
+      });
+    };
+    /* re-place when the chart changes size (font, width, columns, rotation) */
+    api.start = function () {
+      api.place();
+      if (window.ResizeObserver && !ro) {
+        ro = new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(api.place); });
+        ro.observe(wrap);
+      }
+    };
+    api.stop = function () { if (ro) ro.disconnect(); ro = null; };
+    return api;
   },
 
   /* ----- page settings ("הגדרות עמוד"), saved per song ----- */
