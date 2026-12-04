@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chartapp · CA.chord tests</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0;padding:16px;background:#f6f7fb;color:#1b1f2a;line-height:1.45}
+  h1{font-size:1.3rem;margin:0 0 4px}
+  .sum{font-weight:800;font-size:1.1rem;padding:10px 14px;border-radius:10px;margin:12px 0}
+  .ok{background:#d9f5e1;color:#0f6b2f}.bad{background:#fde2e2;color:#a01414}
+  h2{font-size:1rem;margin:20px 0 6px;color:#5d6475}
+  ol{margin:0;padding-inline-start:1.6em}
+  li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;padding:2px 0}
+  li.fail{color:#a01414;font-weight:700}
+  li .m{color:#5d6475;font-weight:400}
+  iframe{display:none}
+</style>
+</head>
+<body>
+<h1>CA.chord tests</h1>
+<div>Runs against the real <code>index.html</code>, loaded in a hidden frame.</div>
+<div id="sum" class="sum">Running…</div>
+<div id="out"></div>
+<iframe id="app" src="index.html#/tests"></iframe>
+<script>
+(function () {
+  'use strict';
+  var out = document.getElementById('out'), pass = 0, fail = 0, list = null;
+  function group(name) { var h = document.createElement('h2'); h.textContent = name; out.appendChild(h); list = document.createElement('ol'); out.appendChild(list); }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function check(name, actual, expected) {
+    var ok = same(actual, expected), li = document.createElement('li');
+    li.className = ok ? 'pass' : 'fail';
+    li.textContent = (ok ? '✓ ' : '✗ ') + name;
+    if (!ok) { var m = document.createElement('span'); m.className = 'm'; m.textContent = '  → got ' + JSON.stringify(actual) + ', expected ' + JSON.stringify(expected); li.appendChild(m); }
+    list.appendChild(li);
+    if (ok) pass++; else fail++;
+  }
+
+  function run(CA) {
+    var C = CA.chord;
+    var P = function (s) { var p = C.parse(s); return p && { root: p.root, accidental: p.accidental, quality: p.quality, extensions: p.extensions, bass: p.bass }; };
+
+    group('parse');
+    check('C', P('C'), { root: 'C', accidental: '', quality: '', extensions: [], bass: null });
+    check('Am7', P('Am7'), { root: 'A', accidental: '', quality: 'm', extensions: ['7'], bass: null });
+    check('F#m7b5', P('F#m7b5'), { root: 'F', accidental: '#', quality: 'ø', extensions: [], bass: null });
+    check('Cø', P('Cø').quality, 'ø');
+    check('Bbmaj7', P('Bbmaj7'), { root: 'B', accidental: 'b', quality: '', extensions: ['maj7'], bass: null });
+    check('CM7 is maj7', P('CM7').extensions, ['maj7']);
+    check('Cmaj is plain major', P('Cmaj').extensions, []);
+    check('Am(maj7)', P('Am(maj7)'), { root: 'A', accidental: '', quality: 'm', extensions: ['maj7'], bass: null });
+    check('Cmin', P('Cmin').quality, 'm');
+    check('Cdim', P('Cdim').quality, 'dim');
+    check('C° ', P('C°').quality, 'dim');
+    check('Cdim7', P('Cdim7').extensions, ['7']);
+    check('Caug', P('Caug').quality, 'aug');
+    check('C+', P('C+').quality, 'aug');
+    check('C7#5', P('C7#5').extensions, ['7', '#5']);
+    check('Csus2', P('Csus2').extensions, ['sus2']);
+    check('Csus4', P('Csus4').extensions, ['sus4']);
+    check('G7sus4', P('G7sus4').extensions, ['7', 'sus4']);
+    check('C6', P('C6').extensions, ['6']);
+    check('C9 / C11 / C13', [P('C9').extensions, P('C11').extensions, P('C13').extensions], [['9'], ['11'], ['13']]);
+    check('Cadd9', P('Cadd9').extensions, ['add9']);
+    check('C7b5', P('C7b5').extensions, ['7', 'b5']);
+    check('C7b9#9', P('C7b9#9').extensions, ['7', 'b9', '#9']);
+    check('C7#11b13', P('C7#11b13').extensions, ['7', '#11', 'b13']);
+    check('C6/9 is not a slash chord', P('C6/9'), { root: 'C', accidental: '', quality: '', extensions: ['6/9'], bass: null });
+    check('C/G bass', P('C/G').bass, { root: 'G', accidental: '' });
+    check('D/F# bass', P('D/F#').bass, { root: 'F', accidental: '#' });
+    check('Cmaj7/E', P('Cmaj7/E'), { root: 'C', accidental: '', quality: '', extensions: ['maj7'], bass: { root: 'E', accidental: '' } });
+    check('suffix kept as written', C.parse('Am7').suffix, 'm7');
+    check('not chords: H, hello, Am7x, C/H, empty', [C.parse('H'), C.parse('hello'), C.parse('Am7x'), C.parse('C/H'), C.parse('')], [null, null, null, null, null]);
+
+    group('transpose');
+    check('C +2 = D', C.transpose('C', 2), 'D');
+    check('Am +3 = Cm', C.transpose('Am', 3), 'Cm');
+    check('B +1 = C', C.transpose('B', 1), 'C');
+    check('C -1 = B', C.transpose('C', -1), 'B');
+    check('E +1 = F', C.transpose('E', 1), 'F');
+    check('F# +1 = G', C.transpose('F#', 1), 'G');
+    check('C +1 sharp = C#', C.transpose('C', 1, 'sharp'), 'C#');
+    check('C +1 flat = Db', C.transpose('C', 1, 'flat'), 'Db');
+    check('Bb +2 keeps flats = C', C.transpose('Bb', 2), 'C');
+    check('Bb +1 keeps flats = B', C.transpose('Bb', 1), 'B');
+    check('Eb +2 keeps flats = F', C.transpose('Eb', 2), 'F');
+    check('Am7 +2 = Bm7 (suffix kept)', C.transpose('Am7', 2), 'Bm7');
+    check('slash bass moves: C/G +2 = D/A', C.transpose('C/G', 2), 'D/A');
+    check('Cmaj7/E -2 flat = Bbmaj7/D', C.transpose('Cmaj7/E', -2, 'flat'), 'Bbmaj7/D');
+    check('D/F# +1 = D#/G', C.transpose('D/F#', 1, 'sharp'), 'D#/G');
+    check('+12 and -12 are no change', [C.transpose('G7', 12), C.transpose('G7', -12)], ['G7', 'G7']);
+    check('0 changes nothing', C.transpose('Bbm7b5/Ab', 0), 'Bbm7b5/Ab');
+    check('unknown tokens never move', [C.transpose('N.C.', 3), C.transpose('x2', 3), C.transpose('hello', 3)], ['N.C.', 'x2', 'hello']);
+    check('transposeKey Am +3 = Cm', C.transposeKey('Am', 3), 'Cm');
+    check('transposeKey C +3 = Eb (flat key)', C.transposeKey('C', 3), 'Eb');
+    check('transposeKey C +6 = F#', C.transposeKey('C', 6), 'F#');
+    check('transposeKey Em +3 = Gm', C.transposeKey('Em', 3), 'Gm');
+
+    group('accidentals (sharps / flats)');
+    check('A# shown as flat = Bb', C.display('A#', { shift: 0, spell: 'flat' }), 'Bb');
+    check('Bb shown as sharp = A#', C.display('Bb', { shift: 0, spell: 'sharp' }), 'A#');
+    check('naturals unchanged', C.display('G7', { shift: 0, spell: 'flat' }), 'G7');
+    check('bass respelled too: C/Bb sharp = C/A#', C.display('C/Bb', { shift: 0, spell: 'sharp' }), 'C/A#');
+    check('spellFor: F, Bb, Dm, Cm are flat', [C.spellFor('F'), C.spellFor('Bb'), C.spellFor('Dm'), C.spellFor('Cm')], ['flat', 'flat', 'flat', 'flat']);
+    check('spellFor: G, E, Em, F#m are sharp', [C.spellFor('G'), C.spellFor('E'), C.spellFor('Em'), C.spellFor('F#m')], ['sharp', 'sharp', 'sharp', 'sharp']);
+    var song = { key: 'C' };
+    var o = C.opts(song, { transpose: 3, capo: 0, accidentals: 'auto' }, { instrument: 'keys' });
+    check('auto: key C +3 spells with flats (G -> Bb)', C.display('G', o), 'Bb');
+    check('auto: untransposed keeps original spelling', C.display('Bb', C.opts(song, { transpose: 0, accidentals: 'auto' }, null)), 'Bb');
+    check('forced sharp wins over auto', C.display('G', C.opts(song, { transpose: 3, accidentals: 'sharp' }, null)), 'A#');
+
+    group('simplify');
+    var S = function (tok) { return C.display(tok, { shift: 0, spell: null, simplify: true }); };
+    check('C7 Cmaj7 C6 C9 Cadd9 C11 C13 -> C', ['C7', 'Cmaj7', 'C6', 'C9', 'Cadd9', 'C11', 'C13'].map(S), ['C', 'C', 'C', 'C', 'C', 'C', 'C']);
+    check('Am7 Am9 Am6 Am(maj7) Am11 -> Am', ['Am7', 'Am9', 'Am6', 'Am(maj7)', 'Am11'].map(S), ['Am', 'Am', 'Am', 'Am', 'Am']);
+    check('Csus2 Csus4 Cdim Caug unchanged', ['Csus2', 'Csus4', 'Cdim', 'Caug'].map(S), ['Csus2', 'Csus4', 'Cdim', 'Caug']);
+    check('Cm7b5 and Cø -> Cø', ['Cm7b5', 'Cø'].map(S), ['Cø', 'Cø']);
+    check('C/G stays C/G, Cmaj7/E -> C/E', ['C/G', 'Cmaj7/E'].map(S), ['C/G', 'C/E']);
+    check('simplify + transpose: Am7 +2 -> Bm', C.display('Am7', { shift: 2, spell: null, simplify: true }), 'Bm');
+    check('simplify off keeps chord', C.display('Cmaj7', { shift: 0, spell: null, simplify: false }), 'Cmaj7');
+
+    group('capo');
+    var aSong = { key: 'A' };
+    var guitar = { instrument: 'guitar' }, keys = { instrument: 'keys' };
+    var g = C.opts(aSong, { transpose: 0, capo: 2, accidentals: 'auto' }, guitar);
+    check('guitar, capo 2: shift is -2', g.shift, -2);
+    check('guitar, capo 2: A sounds, play G shape', C.display('A', g), 'G');
+    check('guitar, capo 2: E/G# -> D/F#', C.display('E/G#', g), 'D/F#');
+    check('guitar, capo 2: F#m -> Em', C.display('F#m', g), 'Em');
+    check('non-guitarists ignore capo', C.display('A', C.opts(aSong, { transpose: 0, capo: 2 }, keys)), 'A');
+    var ki = C.keyInfo(aSong, { transpose: 0, capo: 2, accidentals: 'auto' }, guitar);
+    check('banner key: capo 2 on A -> G shapes', ki.shapes, 'G');
+    var ki2 = C.keyInfo({ key: 'Am' }, { transpose: 3, capo: 3, accidentals: 'auto' }, guitar);
+    check('Am +3 sounds Cm; capo 3 -> Am shapes', [ki2.sounding, ki2.shapes], ['Cm', 'Am']);
+    check('capo 3 on transposed Am +3: Am sounds Cm, plays Am', C.display('Am', ki2.o), 'Am');
+    check('capo is clamped to 0..11', C.opts(aSong, { capo: 15 }, guitar).capo, 11);
+
+    var sum = document.getElementById('sum');
+    sum.textContent = (fail ? '✗ ' : '✓ ') + pass + ' passed, ' + fail + ' failed';
+    sum.className = 'sum ' + (fail ? 'bad' : 'ok');
+    document.title = (fail ? '✗ ' : '✓ ') + 'Chartapp tests: ' + pass + '/' + (pass + fail);
+  }
+
+  var frame = document.getElementById('app');
+  frame.addEventListener('load', function () {
+    var CA = frame.contentWindow.CA;
+    if (!CA || !CA.chord) { document.getElementById('sum').textContent = 'Could not load CA from index.html'; return; }
+    try { run(CA); } catch (e) { document.getElementById('sum').textContent = 'Test runner crashed: ' + e.message; document.getElementById('sum').className = 'sum bad'; }
+  });
+})();
+</script>
+</body>
+</html>

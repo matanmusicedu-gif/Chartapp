@@ -225,6 +225,18 @@ body.ca-body-proj{background:#000}
 .ca-footer-actions{display:flex;gap:8px;max-width:760px;margin:0 auto}
 .ca-footer-actions .ca-btn{flex:1}
 
+/* musical tools */
+.ca-tools{display:flex;flex-direction:column;gap:8px;max-width:760px;margin:0 auto 16px;background:var(--ca-surface);border:1px solid var(--ca-border);border-radius:var(--ca-radius);padding:8px;box-shadow:var(--ca-shadow)}
+.ca-tools-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.ca-tools .ca-icon-btn{border:1px solid var(--ca-border);color:var(--ca-text)}
+.ca-key{flex:1;min-width:0;min-height:var(--ca-tap);border:0;border-radius:12px;background:var(--ca-surface-2);color:var(--ca-text);font-weight:800;font-size:1.08em;padding:0 10px}
+.ca-key-label{color:var(--ca-muted);font-weight:600;font-size:.82em}
+.ca-select{min-height:44px;border-radius:999px;border:1px solid var(--ca-border);background:var(--ca-surface);color:var(--ca-text);padding:0 14px;font-weight:600}
+.ca-capo-banner{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:14;max-width:760px;margin:0 auto 12px;background:#ffb703;color:#1b1f2a;
+  font-weight:800;font-size:1.08rem;text-align:center;padding:9px 14px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ca-projector .ca-tools{display:none!important}
+.ca-projector .ca-capo-banner{top:0}
+
 /* page settings */
 .ca-sheet-light .ca-sheet-backdrop{background:transparent}
 .ca-sheet-light .ca-sheet{max-height:55vh}
@@ -247,7 +259,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.2.0';
+CA.version = '0.3.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -256,7 +268,8 @@ CA.config = {
   instruments: ['guitar', 'bass', 'keys', 'vocals', 'drums', 'other'],
   roles: ['student', 'instructor'],
   sectionTypes: ['verse', 'chorus', 'bridge', 'intro', 'interlude', 'prechorus', 'solo', 'outro', 'other'],
-  viewDefaults: { transpose: 0, capo: 0, accidentals: 'sharp', simplify: false,
+  /* accidentals: 'auto' (keep the original spelling until transposed), 'sharp' or 'flat' */
+  viewDefaults: { transpose: 0, capo: 0, accidentals: 'auto', simplify: false,
     fontSize: 22, maxWidth: 900, columns: 1, chordPos: 'above' },
   fontMin: 12, fontMax: 72,
   maxWidthMin: 320, maxWidthFull: 1600, /* a max width at maxWidthFull means "no limit" */
@@ -351,6 +364,9 @@ CA.i18n = {
       columns: 'עמודות', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
+      transpose: 'טרנספוזיציה', transposeDown: 'חצי טון למטה', transposeUp: 'חצי טון למעלה', resetTranspose: 'חזרה לסולם המקורי',
+      accAuto: 'אוטומטי', simplify: 'פישוט אקורדים', capo: 'קאפו', noCapo: 'בלי קאפו', capoN: function (n) { return 'קאפו ' + n; },
+      capoBanner: function (n, k) { return 'קאפו ' + n + ' · ' + (k ? 'מנגנים צורות של ' + k : 'האקורדים הם הצורות לנגינה'); },
       error: 'משהו השתבש', notFound: 'השיר לא נמצא'
     },
     en: {
@@ -406,6 +422,9 @@ CA.i18n = {
       columns: 'Columns', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
+      transpose: 'Transpose', transposeDown: 'Down a semitone', transposeUp: 'Up a semitone', resetTranspose: 'Back to the original key',
+      accAuto: 'Auto', simplify: 'Simplify chords', capo: 'Capo', noCapo: 'No capo', capoN: function (n) { return 'Capo ' + n; },
+      capoBanner: function (n, k) { return 'Capo ' + n + ' · ' + (k ? 'play ' + k + ' shapes' : 'chords shown are the shapes to play'); },
       error: 'Something went wrong', notFound: 'Song not found'
     }
   },
@@ -566,6 +585,26 @@ CA.chord = (function () {
     }
     return { quality: quality, ext: ext };
   }
+  var SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  var FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  var BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  /* keys written with flats: major F Bb Eb Ab Db; minor Dm Gm Cm Fm Bbm Ebm (by pitch class) */
+  var FLAT_MAJOR = [5, 10, 3, 8, 1], FLAT_MINOR = [2, 7, 0, 5, 10, 3];
+  function pcOf(root, acc) { return (BASE[root] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0) + 12) % 12; }
+  function nameOf(pc, spell) { return (spell === 'flat' ? FLAT : SHARP)[((pc % 12) + 12) % 12]; }
+  function spellForPc(pc, minor) { return (minor ? FLAT_MINOR : FLAT_MAJOR).indexOf(((pc % 12) + 12) % 12) >= 0 ? 'flat' : 'sharp'; }
+  /* one note: unchanged when nothing applies, else moved by shift and spelled */
+  function noteOut(root, acc, shift, spell) {
+    if (!shift && !spell) return root + acc;
+    return nameOf(pcOf(root, acc) + shift, spell || (acc === 'b' ? 'flat' : 'sharp'));
+  }
+  /* simplify level 1: C7/Cmaj7/C6/C9/Cadd9/C11/C13 -> C; Am7/Am9/Am6/Am(maj7)/Am11 -> Am;
+     sus/dim/aug unchanged; m7b5 and ø shown as ø; the bass is kept */
+  function simpleSuffix(p) {
+    if (p.quality === 'ø') return 'ø';
+    if (p.quality === 'dim' || p.quality === 'aug' || p.extensions.some(function (e) { return /^sus/.test(e); })) return p.suffix;
+    return p.quality === 'm' ? 'm' : '';
+  }
   return {
     /* "F#m7b5/C#" -> {root:'F', accidental:'#', quality:'ø', extensions:[], bass:{root:'C',accidental:'#'}, suffix:'m7b5'}
        Returns null when the token is not a chord. */
@@ -593,9 +632,59 @@ CA.chord = (function () {
       if (!c) return null;
       return c.root + c.accidental + (c.quality === 'm' || c.quality === 'ø' || c.quality === 'dim' ? 'm' : '');
     },
-    /* the text drawn for a stored chord token. M3 adds transpose, capo,
-       accidentals and simplify here; the stored song never changes. */
-    display: function (tok, view) { return tok; }
+    /* parsed chord -> text. o: {shift (semitones), spell ('sharp'|'flat'|null = keep), simplify} */
+    format: function (p, o) {
+      o = o || {};
+      return noteOut(p.root, p.accidental, o.shift | 0, o.spell) +
+        (o.simplify ? simpleSuffix(p) : p.suffix) +
+        (p.bass ? '/' + noteOut(p.bass.root, p.bass.accidental, o.shift | 0, o.spell) : '');
+    },
+    /* 'sharp' or 'flat' for writing chords in a key such as "Eb" or "Dm" */
+    spellFor: function (key) {
+      var p = this.parse(key);
+      return p ? spellForPc(pcOf(p.root, p.accidental), p.quality === 'm') : 'sharp';
+    },
+    /* "Am", +3 -> "Cm". spell null picks the usual spelling for the new key. */
+    transposeKey: function (key, shift, spell) {
+      var p = this.parse(key);
+      if (!p || (!(shift % 12) && !spell)) return key;
+      var minor = p.quality === 'm', pc = pcOf(p.root, p.accidental) + shift;
+      return nameOf(pc, spell || spellForPc(pc, minor)) + (minor ? 'm' : '');
+    },
+    /* render options for a song: transpose and capo combine into one shift.
+       Capo applies only to guitarists: they see the shapes to play
+       (sounding chord moved down by the capo fret). Everyone else sees sounding chords.
+       accidentals 'auto' keeps the original spelling until the song is moved,
+       then spells by the new key; 'sharp' / 'flat' force one spelling. */
+    opts: function (song, view, profile) {
+      view = view || {};
+      var tr = view.transpose | 0;
+      var capo = profile && profile.instrument === 'guitar' ? Math.max(0, Math.min(11, view.capo | 0)) : 0;
+      var shift = tr - capo, spell = null;
+      if (view.accidentals === 'sharp' || view.accidentals === 'flat') spell = view.accidentals;
+      else if (shift % 12 && song && song.key && this.parse(song.key)) spell = this.spellFor(this.transposeKey(song.key, shift, null));
+      return { shift: shift, spell: spell, simplify: !!view.simplify, transpose: tr, capo: capo };
+    },
+    /* keys for the song page: original, sounding (after transpose), shapes (after capo) */
+    keyInfo: function (song, view, profile) {
+      var o = this.opts(song, view, profile), key = song.key;
+      if (!key || !this.parse(key)) return { orig: key || null, sounding: key || null, shapes: null, o: o };
+      var forced = view.accidentals === 'sharp' || view.accidentals === 'flat' ? view.accidentals : null;
+      return {
+        orig: key,
+        sounding: this.transposeKey(key, o.transpose, forced),
+        shapes: o.capo ? this.transposeKey(key, o.shift, forced) : null,
+        o: o
+      };
+    },
+    /* the text drawn for a stored chord token. Transpose, capo, accidentals and
+       simplify happen only here, at render time: the stored song never changes. */
+    display: function (tok, o) {
+      if (!o || (!o.shift && !o.spell && !o.simplify)) return tok;
+      var p = this.parse(tok);
+      return p ? this.format(p, o) : tok;
+    },
+    transpose: function (tok, shift, spell) { return this.display(tok, { shift: shift, spell: spell || null }); }
   };
 })();
 
@@ -1317,7 +1406,8 @@ CA.render = {
   },
   song: function (song, view) {
     var self = this;
-    view = view || song.view || CA.config.viewDefaults;
+    view = Object.assign({}, view || song.view || CA.config.viewDefaults);
+    Object.assign(view, CA.chord.opts(song, view, CA.state.profile));
     var el = h('div', { class: 'ca-chart' + (+view.columns === 2 ? ' ca-cols-2' : '') + (view.chordPos === 'inline' ? ' ca-pos-inline' : ''), dir: song.dir || 'auto' },
       (song.sections || []).map(function (sec) {
         var label = self.label(sec, song.dir);
@@ -1695,11 +1785,12 @@ CA.views = {
       var head = h('div', { class: 'ca-song-head', dir: s.dir },
         h('h2', { class: 'ca-song-title' }, s.title || t('untitled')),
         s.artist ? h('div', { class: 'ca-song-artist' }, s.artist) : null,
-        h('div', { class: 'ca-tags' }, s.key ? h('span', { class: 'ca-tag', dir: 'auto' }, t('key') + ': ' + s.key) : null, ensTags));
+        ensTags.length ? h('div', { class: 'ca-tags' }, ensTags) : null);
       var chartBox = h('div', {});
       var draw = function () { head.setAttribute('dir', s.dir); chartBox.replaceChildren(CA.render.song(s, s.view)); };
+      var tools = self.songTools(s, draw);
       draw();
-      var body = h('div', {}, head, chartBox);
+      var body = h('div', {}, tools.banner, head, tools.el, chartBox);
       var more = iconBtn('more', t('more'), function () {
         CA.ui.menu(s.title || t('untitled'), [
           { value: 'ens', label: t('songEnsembles'), icon: 'music' },
@@ -1721,6 +1812,45 @@ CA.views = {
         onLeave: function () { CA.pwa.wake.off(); if (self._exitProjector) self._exitProjector(); }
       };
     });
+  },
+
+  /* ----- musical tools: transpose, sharps/flats, simplify, capo (guitar only) ----- */
+  songTools: function (s, draw) {
+    var v = s.view, el = h('div', { class: 'ca-tools' }), banner = h('div', { class: 'ca-capo-banner', role: 'status', hidden: true });
+    var guitar = !!CA.state.profile && CA.state.profile.instrument === 'guitar';
+    var saveView = CA.util.debounce(function () { CA.library.saveSong(s, { touch: false }); }, 400);
+    var update = function () { paint(); draw(); saveView(); };
+    var setTr = function (n) { if (n > 11) n -= 12; if (n < -11) n += 12; v.transpose = n; update(); };
+    var paint = function () {
+      var ki = CA.chord.keyInfo(s, v, CA.state.profile), tr = v.transpose | 0;
+      var keyText = ki.orig ? (tr ? ki.orig + ' → ' + ki.sounding : ki.orig) : '';
+      var shift = tr ? ' (' + (tr > 0 ? '+' : '') + tr + ')' : '';
+      var simp = h('button', { type: 'button', class: 'ca-chip', 'aria-checked': String(!!v.simplify), 'aria-pressed': String(!!v.simplify),
+        onclick: function () { v.simplify = !v.simplify; update(); } }, t('simplify'));
+      var capoSel = null;
+      if (guitar) {
+        capoSel = h('select', { class: 'ca-select', 'aria-label': t('capo'), onchange: function () { v.capo = +capoSel.value; update(); } },
+          Array.apply(null, Array(12)).map(function (_, i) { return h('option', { value: String(i) }, i ? t('capoN', i) : t('noCapo')); }));
+        capoSel.value = String(Math.max(0, Math.min(11, v.capo | 0)));
+      }
+      el.replaceChildren(
+        h('div', { class: 'ca-tools-row' },
+          CA.ui.iconBtn('minus', t('transposeDown'), function () { setTr((v.transpose | 0) - 1); }),
+          h('button', { type: 'button', class: 'ca-key', title: tr ? t('resetTranspose') : t('transpose'), 'aria-label': tr ? t('resetTranspose') : t('transpose'),
+            onclick: function () { if (v.transpose) setTr(0); } },
+            h('span', { class: 'ca-key-label' }, t('key')), ' ',
+            h('span', { dir: 'ltr' }, (keyText || '—') + shift)),
+          CA.ui.iconBtn('plus', t('transposeUp'), function () { setTr((v.transpose | 0) + 1); })),
+        h('div', { class: 'ca-tools-row' },
+          CA.ui.choice([{ value: 'auto', label: t('accAuto') }, { value: 'sharp', label: '♯' }, { value: 'flat', label: '♭' }],
+            v.accidentals === 'sharp' || v.accidentals === 'flat' ? v.accidentals : 'auto', function (a) { v.accidentals = a; update(); }),
+          simp, capoSel));
+      var capo = ki.o.capo;
+      banner.hidden = !capo;
+      banner.textContent = capo ? t('capoBanner', capo, ki.shapes) : '';
+    };
+    paint();
+    return { el: el, banner: banner };
   },
 
   /* ----- page settings ("הגדרות עמוד"), saved per song ----- */
@@ -1916,6 +2046,24 @@ CA.views = {
   }
 };
 
+/* ---------------- data migrations ---------------- */
+CA.migrate = function () {
+  var prefs = CA.state.prefs;
+  if ((prefs.schema | 0) >= 2) return Promise.resolve();
+  /* 0.2.x: user defaults held the whole view, and songs were saved with
+     accidentals 'sharp' before 'auto' existed. Keep only layout defaults,
+     and let those songs keep their original spelling. */
+  var d = {};
+  CA.config.layoutKeys.forEach(function (k) { if (prefs.defaults && prefs.defaults[k] !== undefined) d[k] = prefs.defaults[k]; });
+  prefs.defaults = d;
+  prefs.schema = 2;
+  return CA.library.songs().then(function (songs) {
+    var changed = songs.filter(function (s) { return s.view && s.view.accidentals === 'sharp'; });
+    changed.forEach(function (s) { s.view.accidentals = 'auto'; });
+    if (changed.length) return CA.db.tx('songs', 'readwrite', function (st) { changed.forEach(function (s) { st.songs.put(s); }); });
+  }).then(function () { return CA.prefs.save(); });
+};
+
 /* ---------------- boot ---------------- */
 CA.boot = function () {
   CA.root = document.getElementById('ca-app');
@@ -1927,8 +2075,11 @@ CA.boot = function () {
       lang: 'he',
       dark: !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches),
       installDismissed: false,
-      defaults: Object.assign({}, CA.config.viewDefaults)
+      defaults: {},
+      schema: r[1] ? 1 : 2 /* saved prefs from before schema 2 still need migrating */
     }, r[1] || {});
+    return CA.migrate();
+  }).then(function () {
     CA.i18n.set(CA.state.prefs.lang);
     CA.applyTheme();
     CA.router.init();
