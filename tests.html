@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<h1>CA.chord tests</h1>
+<h1>Chartapp tests</h1>
 <div>Runs against the real <code>index.html</code>, loaded in a hidden frame.</div>
 <div id="sum" class="sum">Running…</div>
 <div id="out"></div>
@@ -136,6 +136,19 @@
     check('Am +3 sounds Cm; capo 3 -> Am shapes', [ki2.sounding, ki2.shapes], ['Cm', 'Am']);
     check('capo 3 on transposed Am +3: Am sounds Cm, plays Am', C.display('Am', ki2.o), 'Am');
     check('capo is clamped to 0..11', C.opts(aSong, { capo: 15 }, guitar).capo, 11);
+
+    group('edit mode: chords follow a lyric edit (CA.editor.remap)');
+    var R = function (a, b, ats) { return CA.editor.remap(a, b, ats.map(function (at) { return { at: at, chord: 'C' }; })).map(function (c) { return c.at; }); };
+    check('typing before a chord moves it along', R('sun rises', 'the sun rises', [0, 4]), [4, 8]);
+    check('typing after a chord leaves it', R('sun rises', 'sun rises high', [0, 4]), [0, 4]);
+    check('replacing the last word keeps earlier chords', R('on the hill', 'on the mountain', [0, 3, 7]), [0, 3, 7]);
+    check('deleting a word pulls later chords back', R('a big red boat', 'a red boat', [0, 2, 6, 10]), [0, 2, 2, 6]);
+    check('chord at the end stays at the end', R('la la', 'la la la', [5]), [8]);
+    check('Hebrew: change the last word', R('השמש עולה על הגבעה', 'השמש עולה על ההר', [0, 10, 13]), [0, 10, 13]);
+    check('clearing the line puts chords at 0', R('hello', '', [0, 3]), [0, 0]);
+    var CE = CA.editor;
+    check('picker split / compose round trip', CE.compose(CE.split('F#m7/C#')), 'F#m7/C#');
+    check('picker split of a non-chord is empty', CE.split('hello').root, '');
 
     var sum = document.getElementById('sum');
     sum.textContent = (fail ? '✗ ' : '✓ ') + pass + ' passed, ' + fail + ' failed';

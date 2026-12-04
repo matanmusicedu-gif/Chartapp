@@ -244,6 +244,59 @@ body.ca-body-proj{background:#000}
 .ca-ctl input[type=range]{flex:1;min-width:0;accent-color:var(--ca-accent);height:32px}
 .ca-ctl-val{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums;color:var(--ca-muted);font-size:.9em}
 .ca-ctl .ca-icon-btn{border:1px solid var(--ca-border)}
+
+/* edit mode: tinted page, gently pulsing amber frame, amber top bar. Impossible to miss. */
+.ca-root.ca-editing{--ca-bg:#fff4d6;--ca-edit:#e89a00}
+.ca-root.ca-dark.ca-editing{--ca-bg:#2a2210;--ca-edit:#ffb703}
+.ca-root.ca-editing::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;border:5px solid var(--ca-edit);animation:ca-pulse 2.4s ease-in-out infinite}
+@keyframes ca-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.ca-root.ca-editing::after{animation:none}}
+.ca-topbar.ca-topbar-edit{background:var(--ca-edit,#e89a00);color:#1b1f2a}
+.ca-topbar .ca-ed-done{background:#1b1f2a;color:#fff;border-color:transparent;min-width:84px;margin-inline-end:4px}
+.ca-ed-details{padding:0}
+.ca-ed-details > summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:var(--ca-tap);padding:6px 14px;font-weight:700;cursor:pointer}
+.ca-ed-details > summary::-webkit-details-marker{display:none}
+.ca-ed-details > summary .ca-ed-sum{flex:1;min-width:0;color:var(--ca-muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-ed-details[open] > summary .ca-icon{transform:rotate(180deg)}
+.ca-ed-details-body{padding:4px 14px 6px}
+.ca-main.ca-main-edit{max-width:900px}
+.ca-ed-hint{border-inline-start-color:var(--ca-edit)}
+.ca-ed-details .ca-field label .ca-input{margin-top:8px}
+.ca-ed-sec{--ca-sec-c:var(--ca-sec-other);background:var(--ca-surface);border:1px solid var(--ca-border);border-inline-start:5px solid var(--ca-sec-c);
+  border-radius:var(--ca-radius);padding:10px;margin:0 0 14px;box-shadow:var(--ca-shadow)}
+.ca-ed-sec-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.ca-ed-sec-h .ca-select{flex:none}
+.ca-ed-label{flex:1 1 80px;width:auto;min-width:0;min-height:44px}
+.ca-ed-sec-h{flex-wrap:nowrap}
+.ca-ed-sec-h > .ca-icon-btn{color:var(--ca-muted)}
+.ca-ed-line{display:flex;align-items:flex-end;gap:4px;padding:6px 0;border-bottom:1px dashed var(--ca-border)}
+.ca-ed-line > .ca-icon-btn{color:var(--ca-muted);flex:none}
+.ca-ed-words{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:8px;font-size:20px}
+.ca-ed-slot{display:inline-flex;flex-direction:column;align-items:stretch;border-radius:8px}
+.ca-ed-slot.ca-drop{background:color-mix(in srgb,var(--ca-accent) 22%,transparent);outline:2px dashed var(--ca-accent)}
+.ca-ed-zone{min-height:36px;display:flex;align-items:flex-end;gap:3px;padding:0 2px 3px;cursor:pointer}
+.ca-ed-zone-empty{background:linear-gradient(currentColor,currentColor) bottom 6px left 3px/calc(100% - 10px) 2px no-repeat;color:color-mix(in srgb,var(--ca-muted) 45%,transparent)}
+.ca-ed-zone-end{min-width:36px;justify-content:center;color:var(--ca-muted);font-weight:700}
+.ca-ed-zone-end.ca-ed-zone-empty{background:none;border:1px dashed var(--ca-border);border-radius:8px;align-items:center;margin-bottom:2px}
+.ca-ed-zone-row{flex-wrap:wrap;gap:6px;padding:2px 0 6px}
+.ca-root .ca-ed-chip{min-height:32px;min-width:32px;padding:2px 9px;border:0;border-radius:8px;background:var(--ca-chord);color:var(--ca-surface);font-weight:700;font-size:16px;
+  unicode-bidi:isolate;cursor:grab;user-select:none;-webkit-user-select:none}
+.ca-ed-chip.ca-raw{background:var(--ca-muted)}
+.ca-ed-chip.ca-dragging{opacity:.35}
+.ca-root .ca-ed-add{background:transparent;color:var(--ca-chord);border:1px dashed var(--ca-chord)}
+.ca-ed-word{white-space:pre;cursor:text;padding:2px 0;min-height:32px;line-height:28px}
+.ca-root .ca-ed-empty{border:0;background:transparent;color:var(--ca-muted);font-style:italic;text-align:start;padding:2px 4px;font-size:16px}
+.ca-ed-text{font-size:20px}
+.ca-ed-addline{margin-top:8px}
+.ca-ed-addsec{margin-bottom:24px;border-style:dashed}
+.ca-ghost{position:fixed;z-index:140;pointer-events:none;opacity:.9;transform:scale(1.15);box-shadow:0 6px 18px rgba(0,0,0,.35);margin:0}
+/* chord picker */
+.ca-chord-input{font-size:22px;font-weight:700;text-align:center}
+.ca-picker{margin-top:10px}
+.ca-picker .ca-field-label{margin:12px 2px 6px}
+.ca-picker-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ca-chip-sm{min-height:40px;min-width:40px;padding:0 9px}
+.ca-chip[aria-pressed=true]{background:var(--ca-accent);color:var(--ca-accent-text);border-color:transparent}
 </style>
 </head>
 <body>
@@ -259,7 +312,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.3.0';
+CA.version = '0.4.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -367,6 +420,15 @@ CA.i18n = {
       transpose: 'טרנספוזיציה', transposeDown: 'חצי טון למטה', transposeUp: 'חצי טון למעלה', resetTranspose: 'חזרה לסולם המקורי',
       accAuto: 'אוטומטי', simplify: 'פישוט אקורדים', capo: 'קאפו', noCapo: 'בלי קאפו', capoN: function (n) { return 'קאפו ' + n; },
       capoBanner: function (n, k) { return 'קאפו ' + n + ' · ' + (k ? 'מנגנים צורות של ' + k : 'האקורדים הם הצורות לנגינה'); },
+      edit: 'עריכה', editMode: 'מצב עריכה', newSong: 'שיר חדש', addSongMenu: 'הוספת שיר',
+      editHint: 'הקישו על אקורד כדי לשנות או למחוק. הקישו על הקו המקווקו שמעל מילה כדי להוסיף אקורד. גררו אקורד למילה אחרת. הקישו על המילים כדי לערוך אותן.',
+      songDetails: 'פרטי השיר', sectionType: 'סוג החלק', sectionLabel: 'כותרת', sec_other: 'אחר',
+      addLine: 'שורה', addSection: 'חלק חדש', lineMenu: 'פעולות לשורה', insertBelow: 'שורה חדשה מתחת',
+      deleteLine: 'מחיקת השורה', deleteSection: 'מחיקת החלק', deleteSectionQ: function (n) { return 'למחוק את החלק "' + n + '" וכל השורות שבו?'; },
+      emptyLine: 'שורה ריקה · הקישו כדי לכתוב', lyricsPh: 'מילים…',
+      chord: 'אקורד', chordPh: 'למשל Am7 או D/F#', quality: 'סוג', bass: 'בס', noBass: 'בלי', natural: '♮',
+      unknownChord: 'לא מזהה את האקורד הזה. הוא יישמר כטקסט ולא יעבור טרנספוזיציה.',
+      noSections: 'אין עדיין חלקים בשיר.',
       error: 'משהו השתבש', notFound: 'השיר לא נמצא'
     },
     en: {
@@ -425,6 +487,15 @@ CA.i18n = {
       transpose: 'Transpose', transposeDown: 'Down a semitone', transposeUp: 'Up a semitone', resetTranspose: 'Back to the original key',
       accAuto: 'Auto', simplify: 'Simplify chords', capo: 'Capo', noCapo: 'No capo', capoN: function (n) { return 'Capo ' + n; },
       capoBanner: function (n, k) { return 'Capo ' + n + ' · ' + (k ? 'play ' + k + ' shapes' : 'chords shown are the shapes to play'); },
+      edit: 'Edit', editMode: 'Edit mode', newSong: 'New song', addSongMenu: 'Add a song',
+      editHint: 'Tap a chord to change or delete it. Tap the dotted line above a word to add a chord. Drag a chord to another word. Tap the words to edit them.',
+      songDetails: 'Song details', sectionType: 'Section type', sectionLabel: 'Label', sec_other: 'Other',
+      addLine: 'Line', addSection: 'New section', lineMenu: 'Line actions', insertBelow: 'New line below',
+      deleteLine: 'Delete line', deleteSection: 'Delete section', deleteSectionQ: function (n) { return 'Delete the section “' + n + '” and all its lines?'; },
+      emptyLine: 'Empty line · tap to type', lyricsPh: 'Lyrics…',
+      chord: 'Chord', chordPh: 'e.g. Am7 or D/F#', quality: 'Quality', bass: 'Bass', noBass: 'None', natural: '♮',
+      unknownChord: 'Not a chord I know. It is kept as text and never transposed.',
+      noSections: 'This song has no sections yet.',
       error: 'Something went wrong', notFound: 'Song not found'
     }
   },
@@ -1312,6 +1383,48 @@ CA.ui = {
     });
     return wrap;
   },
+  /* pointer drag with a tap fallback. o: {onTap, onStart, onMove(x,y,dx,dy), onEnd(x,y,dx,dy), ghost:true}
+     A press that moves less than 6px is a tap. Near the screen edges the page scrolls. */
+  drag: function (el, o) {
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      var sx = e.clientX, sy = e.clientY, dragging = false, ghost = null, id = e.pointerId;
+      try { el.setPointerCapture(id); } catch (err) { /* ignore */ }
+      var move = function (ev) {
+        if (ev.pointerId !== id) return;
+        var dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!dragging && Math.abs(dx) + Math.abs(dy) > 6) {
+          dragging = true;
+          if (o.ghost !== false) {
+            ghost = el.cloneNode(true);
+            ghost.classList.add('ca-ghost');
+            CA.root.querySelector('.ca-overlays').appendChild(ghost);
+          }
+          if (o.onStart) o.onStart();
+        }
+        if (!dragging) return;
+        ev.preventDefault();
+        if (ghost) { ghost.style.left = (ev.clientX - el.offsetWidth / 2) + 'px'; ghost.style.top = (ev.clientY - el.offsetHeight / 2) + 'px'; }
+        if (ev.clientY < 90) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+        if (o.onMove) o.onMove(ev.clientX, ev.clientY, dx, dy);
+      };
+      var up = function (ev) {
+        if (ev.pointerId !== id) return;
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        if (ghost) ghost.remove();
+        if (dragging) { if (o.onEnd) o.onEnd(ev.clientX, ev.clientY, ev.clientX - sx, ev.clientY - sy, ev.type === 'pointercancel'); }
+        else if (ev.type === 'pointerup' && o.onTap) o.onTap();
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+    /* keyboard activation (Enter / Space) arrives as a click with detail 0 */
+    el.addEventListener('click', function (e) { if (e.detail === 0 && o.onTap) o.onTap(); });
+  },
   /* several choices as toggle chips; onChange gets the selected values */
   multiChoice: function (options, selected, onChange) {
     var h = CA.ui.h, sel = (selected || []).slice(), wrap = h('div', { class: 'ca-choice', role: 'group' });
@@ -1422,6 +1535,81 @@ CA.render = {
     var w = view.maxWidth || 900;
     el.style.setProperty('--ca-fs', (view.fontSize || 22) + 'px');
     el.style.maxWidth = w >= CA.config.maxWidthFull ? 'none' : w + 'px';
+  }
+};
+
+/* ---------------- CA.editor (M4: helpers for edit mode) ---------------- */
+CA.editor = {
+  ROOTS: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+  QUALS: ['', 'm', '7', 'm7', 'maj7', 'sus4', 'sus2', '6', '9', 'add9', 'dim', 'aug', 'm7b5'],
+  /* chords after a lyric edit: chords before and after the changed span keep their place,
+     chords inside it move to the start of the change */
+  remap: function (oldText, newText, chords) {
+    var a = oldText.length, b = newText.length, p = 0, sfx = 0;
+    while (p < a && p < b && oldText[p] === newText[p]) p++;
+    while (sfx < a - p && sfx < b - p && oldText[a - 1 - sfx] === newText[b - 1 - sfx]) sfx++;
+    return chords.map(function (c) {
+      var at = c.at | 0;
+      if (at >= a - sfx && at >= p) at += b - a;
+      else if (at >= p) at = p;
+      return { at: Math.max(0, Math.min(at, b)), chord: c.chord };
+    });
+  },
+  split: function (tok) {
+    var p = CA.chord.parse(tok);
+    if (!p) return { root: '', acc: '', suf: '', bass: '', bassAcc: '' };
+    return { root: p.root, acc: p.accidental, suf: p.suffix, bass: p.bass ? p.bass.root : '', bassAcc: p.bass ? p.bass.accidental : '' };
+  },
+  compose: function (st) { return st.root ? st.root + st.acc + st.suf + (st.bass ? '/' + st.bass + st.bassAcc : '') : ''; },
+  /* chord picker sheet. Resolves {chord}, {del:true} or null (cancel). */
+  pick: function (tok) {
+    var self = this, st = this.split(tok || '');
+    var inp = h('input', { class: 'ca-input ca-chord-input', type: 'text', dir: 'ltr', value: tok || '', placeholder: t('chordPh'), 'aria-label': t('chord'),
+      autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done' });
+    var warn = h('div', { class: 'ca-field-hint' }, t('unknownChord'));
+    var rows = h('div', { class: 'ca-picker' });
+    var isRaw = function (v) { return !!v && !CA.chord.parse(v) && v !== 'N.C.'; };
+    var chips = function (items, cur, onPick) {
+      return h('div', { class: 'ca-picker-row', dir: 'ltr' }, items.map(function (it) {
+        return h('button', { type: 'button', class: 'ca-chip ca-chip-sm', 'aria-pressed': String(it.v === cur), onclick: function () { onPick(it.v); } }, it.l);
+      }));
+    };
+    var ACCS = [{ v: '', l: t('natural') }, { v: '#', l: '♯' }, { v: 'b', l: '♭' }];
+    var roots = this.ROOTS.map(function (r) { return { v: r, l: r }; });
+    var sync = function () { inp.value = self.compose(st); warn.hidden = true; paint(); };
+    var paint = function () {
+      var base = (st.root || 'C') + st.acc;
+      rows.replaceChildren();
+      rows.append(
+        chips(roots, st.root, function (v) { st.root = v; sync(); }),
+        chips(ACCS, st.acc, function (v) { st.acc = v; if (!st.root) st.root = 'C'; sync(); }),
+        h('div', { class: 'ca-field-label' }, t('quality')),
+        chips(self.QUALS.map(function (q) { return { v: q, l: base + q }; }), st.root ? st.suf : null, function (v) { st.suf = v; if (!st.root) st.root = 'C'; sync(); }),
+        h('div', { class: 'ca-field-label' }, t('bass')),
+        chips([{ v: '', l: t('noBass') }].concat(roots), st.bass, function (v) { st.bass = v; if (!v) st.bassAcc = ''; if (!st.root) st.root = 'C'; sync(); }));
+      if (st.bass) rows.append(chips(ACCS, st.bassAcc, function (v) { st.bassAcc = v; sync(); }));
+    };
+    inp.addEventListener('input', function () {
+      var v = inp.value.replace(/\s+/g, '');
+      if (CA.chord.parse(v)) { st = self.split(v); paint(); }
+      warn.hidden = !isRaw(v);
+    });
+    warn.hidden = !isRaw(tok);
+    paint();
+    var get = function () {
+      var v = inp.value.replace(/\s+/g, '');
+      if (!v) { if (tok) return { del: true }; inp.focus(); return undefined; }
+      return { chord: v };
+    };
+    var acts = [{ label: t('cancel'), value: null }, { label: t('save'), kind: 'primary', get: get }];
+    if (tok) acts.unshift({ label: t('del'), kind: 'danger', value: { del: true } });
+    return CA.ui.sheet({
+      title: t('chord'),
+      body: function (close) {
+        return h('form', { onsubmit: function (e) { e.preventDefault(); var v = get(); if (v !== undefined) close(v); } }, inp, warn, rows);
+      },
+      actions: acts
+    });
   }
 };
 
@@ -1543,10 +1731,14 @@ CA.views = {
     this._leave = v.onLeave || null;
     var bar = CA.root.querySelector('.ca-topbar'), main = CA.root.querySelector('.ca-main'), foot = CA.root.querySelector('.ca-footer');
     bar.hidden = !v.bar;
+    bar.className = 'ca-topbar' + (v.bar && v.bar.cls ? ' ' + v.bar.cls : '');
+    if (this._rootCls) CA.root.classList.remove(this._rootCls);
+    this._rootCls = v.rootCls || null;
+    if (v.rootCls) CA.root.classList.add(v.rootCls);
     if (v.bar) {
       bar.replaceChildren(
         v.bar.back ? iconBtn('back', t('back'), function () { CA.router.back(v.bar.back); }, 'ca-flip')
-          : h('span', { class: 'ca-topbar-logo' }, h('img', { src: 'icons/icon-192.png', alt: '' })),
+          : v.bar.lead || h('span', { class: 'ca-topbar-logo' }, h('img', { src: 'icons/icon-192.png', alt: '' })),
         h('h1', { class: 'ca-topbar-title', dir: 'auto' }, v.bar.title || ''));
       (v.bar.actions || []).forEach(function (a) { if (a) bar.appendChild(a); });
     }
@@ -1688,7 +1880,7 @@ CA.views = {
       update();
       return {
         bar: { title: t('appName'), actions: [
-          iconBtn('plus', t('importSong'), function () { CA.router.go('#/import'); }),
+          iconBtn('plus', t('addSongMenu'), function () { self.addSongMenu(null); }),
           iconBtn('settings', t('settings'), function () { CA.router.go('#/settings'); })] },
         body: h('div', {}, self.installBanner(), h('div', { class: 'ca-search' }, icon('search'), input), results, lib)
       };
@@ -1708,6 +1900,7 @@ CA.views = {
         body = h('div', {}, h('div', { class: 'ca-empty' }, id === 'all' ? t('emptyAll') : id === 'fav' ? t('emptyFav') : t('emptyEnsemble')),
           id === 'fav' ? null : h('div', { class: 'ca-btn-row', style: 'margin-top:14px' },
             h('a', { class: 'ca-btn ca-btn-primary', href: '#/import' + (virtual ? '' : '?ens=' + encodeURIComponent(id)) }, icon('plus'), t('importNew')),
+            h('button', { type: 'button', class: 'ca-btn', onclick: function () { self.newSong(virtual ? null : id, id); } }, icon('edit'), t('newSong')),
             virtual ? null : h('button', { type: 'button', class: 'ca-btn', onclick: function () { self.addSongs(e); } }, icon('music'), t('addFromLibrary'))));
       } else {
         body = h('div', {},
@@ -1735,19 +1928,23 @@ CA.views = {
               }));
           })));
       }
-      var actions = virtual ? (id === 'all' ? [iconBtn('plus', t('importSong'), function () { CA.router.go('#/import'); })] : []) : [
-        iconBtn('plus', t('addSongs'), function () {
-          CA.ui.menu(t('addSongsTo', e.name), [
-            { value: 'import', label: t('importNew'), icon: 'clipboard' },
-            { value: 'lib', label: t('addFromLibrary'), icon: 'music' }
-          ]).then(function (v) {
-            if (v === 'import') CA.router.go('#/import?ens=' + encodeURIComponent(id));
-            if (v === 'lib') self.addSongs(e);
-          });
-        }),
+      var actions = virtual ? (id === 'all' ? [iconBtn('plus', t('addSongMenu'), function () { self.addSongMenu(null, 'all'); })] : []) : [
+        iconBtn('plus', t('addSongs'), function () { self.addSongMenu(e); }),
         iconBtn('more', t('more'), function () { self.ensembleMenu(e, true); })
       ];
       return { bar: { title: title, back: '#/', actions: actions }, body: body, onLeave: function () { if (self._editEns === id) self._editEns = null; } };
+    });
+  },
+  /* the + menu: import, new song, and (in an ensemble) add from library */
+  addSongMenu: function (e, ctx) {
+    var self = this, items = [
+      { value: 'import', label: t('importNew'), icon: 'clipboard' },
+      { value: 'new', label: t('newSong'), icon: 'edit' }];
+    if (e) items.push({ value: 'lib', label: t('addFromLibrary'), icon: 'music' });
+    return CA.ui.menu(e ? t('addSongsTo', e.name) : t('addSongMenu'), items).then(function (v) {
+      if (v === 'import') CA.router.go('#/import' + (e ? '?ens=' + encodeURIComponent(e.id) : ''));
+      if (v === 'new') self.newSong(e ? e.id : null, ctx || (e ? e.id : null));
+      if (v === 'lib') self.addSongs(e);
     });
   },
   addSongs: function (e) {
@@ -1769,6 +1966,7 @@ CA.views = {
       var s = r[0], list = r[1], meta = r[2], ens = r[3];
       if (!s) { CA.ui.toast(t('notFound')); CA.router.replace('#/'); return null; }
       var m = meta.get(s.id), back = !ctx || ctx === 'fav' ? '#/' : CA.router.ensHash(ctx);
+      if (self._editSong === s.id) return self.songEditor(s, back);
       var idx = list ? list.findIndex(function (x) { return x.id === s.id; }) : -1;
       var footer = null;
       if (list && idx >= 0 && list.length > 1) {
@@ -1805,6 +2003,7 @@ CA.views = {
       });
       return {
         bar: { title: s.title || t('untitled'), back: back, actions: [
+          iconBtn('edit', t('edit'), function () { self._editSong = s.id; self.render().then(function () { window.scrollTo(0, 0); }); }),
           iconBtn('type', t('pageSettings'), function () { self.pageSettings(s, draw); }),
           self.starBtn(s.id, m && m.favorite), more] },
         body: body, footer: footer, cls: 'ca-main-wide',
@@ -1812,6 +2011,244 @@ CA.views = {
         onLeave: function () { CA.pwa.wake.off(); if (self._exitProjector) self._exitProjector(); }
       };
     });
+  },
+
+  /* ----- edit mode (M4). Shows the stored chords (no transpose), saves as you go ----- */
+  songEditor: function (s, back) {
+    var self = this, E = CA.editor;
+    var dirty = false, timer = null, focusLine = null, hoverSlot = null;
+    var slots = new Map(), chipChord = new WeakMap();
+    var isEmpty = function () {
+      return !s.title.trim() && !s.artist.trim() && s.sections.every(function (sec) {
+        return sec.lines.every(function (l) { return !l.lyrics.trim() && !l.chords.length; });
+      });
+    };
+    var flush = function () {
+      clearTimeout(timer);
+      if (!dirty) return Promise.resolve();
+      dirty = false;
+      return CA.library.saveSong(s);
+    };
+    var change = function () { dirty = true; clearTimeout(timer); timer = setTimeout(flush, 600); };
+    /* a brand-new song left completely empty is removed instead of kept as "Untitled" */
+    var leave = function (goBack) {
+      if (self._editSong === s.id) self._editSong = null;
+      self._flushEdit = null;
+      if (isEmpty()) return CA.library.deleteSong(s.id).then(function () { if (goBack) CA.router.replace(back); else self.render(); });
+      return flush().then(function () { if (goBack !== null) self.render(); });
+    };
+    self._flushEdit = flush;
+    if (!self._visHooked) {
+      self._visHooked = true;
+      document.addEventListener('visibilitychange', function () { if (document.hidden && self._flushEdit) self._flushEdit(); });
+    }
+    var newLine = function () { return { id: CA.util.id('l'), lyrics: '', chords: [] }; };
+    var newSection = function () { return { id: CA.util.id('v'), type: 'verse', label: '', time: null, lines: [newLine()] }; };
+    var labels = CA.render.LABELS[CA.i18n.lang === 'he' ? 'he' : 'en'];
+    var swap = function (arr, i, j) { if (j < 0 || j >= arr.length) return false; var x = arr[i]; arr[i] = arr[j]; arr[j] = x; return true; };
+
+    /* ---- song details ---- */
+    var field = function (label, ctl) { return h('div', { class: 'ca-field' }, h('label', {}, label, ctl)); };
+    var sum = h('span', { class: 'ca-ed-sum', dir: 'auto' });
+    var paintSum = function () { sum.textContent = [s.title || t('untitled'), s.artist, s.key].filter(Boolean).join(' · '); };
+    var titleIn = h('input', { class: 'ca-input', type: 'text', dir: 'auto', value: s.title, placeholder: t('untitled'), oninput: function () { s.title = titleIn.value; paintSum(); change(); } });
+    var artistIn = h('input', { class: 'ca-input', type: 'text', dir: 'auto', value: s.artist, oninput: function () { s.artist = artistIn.value; paintSum(); change(); } });
+    var keyIn = h('input', { class: 'ca-input', type: 'text', dir: 'ltr', value: s.key || '', placeholder: 'Am', autocapitalize: 'off', spellcheck: 'false',
+      oninput: function () { s.key = keyIn.value.trim() || null; paintSum(); change(); } });
+    paintSum();
+    /* collapsed for an existing song, open for a new one */
+    var details = h('details', { class: 'ca-panel ca-ed-details', open: !s.title.trim() },
+      h('summary', {}, h('span', {}, t('songDetails')), sum, icon('down')),
+      h('div', { class: 'ca-ed-details-body' },
+        field(t('title'), titleIn), field(t('artist'), artistIn), field(t('key'), keyIn),
+        h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, t('direction')),
+          CA.ui.choice([{ value: 'rtl', label: t('dirRtl') }, { value: 'ltr', label: t('dirLtr') }], s.dir, function (d) { s.dir = d; change(); redraw(); }))));
+
+    /* ---- drag targets ---- */
+    var slotAt = function (x, y) {
+      var el = document.elementFromPoint(x, y), slot = el && el.closest('.ca-ed-slot');
+      if (!slot || !slots.has(slot)) return null;
+      var tgt = slots.get(slot), chip = el.closest('.ca-ed-chip');
+      return { slot: slot, line: tgt.line, at: tgt.at, row: tgt.row, before: chip ? chipChord.get(chip) : null };
+    };
+    var hover = function (x, y) {
+      var tg = x === null ? null : slotAt(x, y);
+      var el = tg ? tg.slot : null;
+      if (el === hoverSlot) return;
+      if (hoverSlot) hoverSlot.classList.remove('ca-drop');
+      hoverSlot = el;
+      if (el) el.classList.add('ca-drop');
+    };
+    var chipEl = function (l, c) {
+      var known = !!CA.chord.parse(c.chord) || c.chord === 'N.C.';
+      var b = h('button', { type: 'button', class: 'ca-ed-chip' + (known ? '' : ' ca-raw'), dir: 'ltr', 'aria-label': t('chord') + ' ' + c.chord }, c.chord);
+      chipChord.set(b, c);
+      CA.ui.drag(b, {
+        onTap: function () {
+          E.pick(c.chord).then(function (r) {
+            if (!r) return;
+            if (r.del) l.chords.splice(l.chords.indexOf(c), 1); else c.chord = r.chord;
+            change(); redraw();
+          });
+        },
+        onStart: function () { b.classList.add('ca-dragging'); },
+        onMove: function (x, y) { hover(x, y); },
+        onEnd: function (x, y, dx, dy, cancelled) {
+          hover(null);
+          b.classList.remove('ca-dragging');
+          var tg = cancelled ? null : slotAt(x, y);
+          if (!tg || (tg.before === c)) return;
+          l.chords.splice(l.chords.indexOf(c), 1);
+          var moved = { at: tg.at, chord: c.chord }, list = tg.line.chords;
+          var bi = tg.row && tg.before ? list.indexOf(tg.before) : -1;
+          if (bi >= 0) list.splice(bi, 0, moved); else list.push(moved);
+          change(); redraw();
+        }
+      });
+      return b;
+    };
+    var addChord = function (l, at) {
+      E.pick('').then(function (r) { if (r && r.chord) { l.chords.push({ at: at, chord: r.chord }); change(); redraw(); } });
+    };
+
+    /* ---- one line: a slot per word (chord zone over the word), plus an end slot ---- */
+    var lineEl = function (sec, l, li) {
+      var words = h('div', { class: 'ca-ed-words' });
+      var editText = function (caret) {
+        var inp = h('input', { class: 'ca-input ca-ed-text', type: 'text', dir: s.dir, value: l.lyrics, placeholder: t('lyricsPh'), enterkeyhint: 'done', 'aria-label': t('lyricsPh') });
+        var done = false;
+        var commit = function (keep) {
+          if (done) return; done = true;
+          if (keep && inp.value !== l.lyrics) { l.chords = E.remap(l.lyrics, inp.value, l.chords); l.lyrics = inp.value; change(); }
+          paint();
+        };
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); commit(true); }
+          else if (e.key === 'Escape') { e.preventDefault(); commit(false); }
+        });
+        inp.addEventListener('blur', function () { commit(true); });
+        words.replaceChildren(inp);
+        inp.focus();
+        if (caret !== undefined) { try { inp.setSelectionRange(caret, caret); } catch (e) { /* ignore */ } }
+      };
+      var paint = function () {
+        var lyr = l.lyrics || '';
+        if (!lyr.trim()) {
+          /* chord-only or empty line: a row of chips, a + chip, and a way to type words */
+          var zone = h('div', { class: 'ca-ed-zone ca-ed-zone-row' },
+            l.chords.map(function (c) { return chipEl(l, c); }),
+            h('button', { type: 'button', class: 'ca-ed-chip ca-ed-add', 'aria-label': t('chord'), onclick: function () { addChord(l, 0); } }, '+'));
+          var slot = h('div', { class: 'ca-ed-slot ca-ed-slot-row' }, zone,
+            h('button', { type: 'button', class: 'ca-ed-word ca-ed-empty', onclick: function () { editText(); } },
+              l.chords.length ? icon('edit') : t('emptyLine')));
+          slots.set(slot, { line: l, at: 0, row: true });
+          words.replaceChildren(slot);
+          return;
+        }
+        var p = CA.render.pieces(l), out = [];
+        p.units.forEach(function (u) {
+          var text = lyr.slice(u.start, u.end);
+          var zone = h('div', { class: 'ca-ed-zone' + (u.cuts.length ? '' : ' ca-ed-zone-empty'), onclick: function (e) {
+            if (e.target.closest('.ca-ed-chip') || u.cuts.length) return;
+            addChord(l, u.start);
+          } }, u.cuts.map(function (c) { return chipEl(l, l.chords[c.i]); }));
+          var word = h('span', { class: 'ca-ed-word', onclick: function () { editText(u.start + text.replace(/\s+$/, '').length); } }, text);
+          var slot = h('div', { class: 'ca-ed-slot' }, zone, word);
+          slots.set(slot, { line: l, at: u.start });
+          out.push(slot);
+        });
+        var endZone = h('div', { class: 'ca-ed-zone ca-ed-zone-end' + (p.trailing.length ? '' : ' ca-ed-zone-empty'), onclick: function (e) {
+          if (e.target.closest('.ca-ed-chip')) return;
+          addChord(l, lyr.length);
+        } }, p.trailing.map(function (c) { return chipEl(l, l.chords[c.i]); }), p.trailing.length ? null : '+');
+        var endSlot = h('div', { class: 'ca-ed-slot ca-ed-slot-end' }, endZone, h('span', { class: 'ca-ed-word' }, ' '));
+        slots.set(endSlot, { line: l, at: lyr.length });
+        out.push(endSlot);
+        words.replaceChildren.apply(words, out);
+      };
+      paint();
+      if (focusLine === l.id) { focusLine = null; setTimeout(function () { editText(); }, 0); }
+      var menu = iconBtn('more', t('lineMenu'), function () {
+        var items = [{ value: 'ins', label: t('insertBelow'), icon: 'plus' }];
+        if (li > 0) items.push({ value: 'up', label: t('moveUp'), icon: 'up' });
+        if (li < sec.lines.length - 1) items.push({ value: 'down', label: t('moveDown'), icon: 'down' });
+        items.push({ value: 'del', label: t('deleteLine'), icon: 'trash', danger: true });
+        CA.ui.menu(l.lyrics.trim() || t('lineMenu'), items).then(function (v) {
+          if (v === 'ins') { var nl = newLine(); sec.lines.splice(li + 1, 0, nl); focusLine = nl.id; }
+          else if (v === 'up') swap(sec.lines, li, li - 1);
+          else if (v === 'down') swap(sec.lines, li, li + 1);
+          else if (v === 'del') {
+            sec.lines.splice(li, 1);
+            CA.ui.toast(t('deleted'), { action: t('undo'), onAction: function () { sec.lines.splice(li, 0, l); change(); redraw(); } });
+          } else return;
+          change(); redraw();
+        });
+      });
+      return h('div', { class: 'ca-ed-line' }, words, menu);
+    };
+
+    /* ---- one section: type, label, move, delete; its lines; add line ---- */
+    var secEl = function (sec, si) {
+      var types = CA.config.sectionTypes;
+      var sel = h('select', { class: 'ca-select', 'aria-label': t('sectionType'), onchange: function () { sec.type = sel.value; change(); redraw(); } },
+        types.map(function (ty) { return h('option', { value: ty }, labels[ty] || t('sec_other')); }));
+      sel.value = types.indexOf(sec.type) >= 0 ? sec.type : 'other';
+      var lab = h('input', { class: 'ca-input ca-ed-label', type: 'text', dir: 'auto', value: sec.label, 'aria-label': t('sectionLabel'),
+        placeholder: CA.render.label({ type: sec.type, label: '' }, s.dir) || t('sectionLabel'),
+        oninput: function () { sec.label = lab.value; change(); } });
+      var more = iconBtn('more', t('more'), function () {
+        var items = [];
+        if (si > 0) items.push({ value: 'up', label: t('moveUp'), icon: 'up' });
+        if (si < s.sections.length - 1) items.push({ value: 'down', label: t('moveDown'), icon: 'down' });
+        items.push({ value: 'del', label: t('deleteSection'), icon: 'trash', danger: true });
+        CA.ui.menu(CA.render.label(sec, s.dir) || t('sectionType'), items).then(function (v) {
+          if (v === 'up') swap(s.sections, si, si - 1);
+          else if (v === 'down') swap(s.sections, si, si + 1);
+          else if (v === 'del') {
+            s.sections.splice(si, 1);
+            CA.ui.toast(t('deleted'), { action: t('undo'), onAction: function () { s.sections.splice(si, 0, sec); change(); redraw(); } });
+          } else return;
+          change(); redraw();
+        });
+      });
+      return h('section', { class: 'ca-ed-sec ca-sec-' + CA.render.secClass(sec.type) },
+        h('div', { class: 'ca-ed-sec-h' }, sel, lab, more),
+        sec.lines.map(function (l, li) { return lineEl(sec, l, li); }),
+        h('button', { type: 'button', class: 'ca-btn ca-btn-sm ca-ed-addline', onclick: function () {
+          var nl = newLine(); sec.lines.push(nl); focusLine = nl.id; change(); redraw();
+        } }, icon('plus'), t('addLine')));
+    };
+
+    var box = h('div', { class: 'ca-ed-sections' });
+    var redraw = function () {
+      slots = new Map();
+      box.setAttribute('dir', s.dir);
+      box.replaceChildren.apply(box, s.sections.length ? s.sections.map(secEl) : [h('div', { class: 'ca-empty' }, t('noSections'))]);
+    };
+    redraw();
+    var body = h('div', { class: 'ca-editor' },
+      h('div', { class: 'ca-banner ca-ed-hint' }, icon('edit'), h('span', { class: 'ca-banner-text' }, t('editHint'))),
+      details, box,
+      h('button', { type: 'button', class: 'ca-btn ca-btn-block ca-ed-addsec', onclick: function () {
+        s.sections.push(newSection()); focusLine = s.sections[s.sections.length - 1].lines[0].id; change(); redraw();
+      } }, icon('plus'), t('addSection')));
+    return {
+      bar: { title: t('editMode'), cls: 'ca-topbar-edit', lead: h('span', { class: 'ca-topbar-logo' }, icon('edit')), actions: [
+        h('button', { type: 'button', class: 'ca-btn ca-btn-sm ca-ed-done', onclick: function () { leave(isEmpty()); } }, t('done'))] },
+      body: body, cls: 'ca-main-edit', rootCls: 'ca-editing',
+      onEnter: function () { if (details.open && !s.title) titleIn.focus(); },
+      onLeave: function () { if (self._flushEdit === flush) leave(null); }
+    };
+  },
+
+  /* new empty song that opens straight in edit mode (for original songs) */
+  newSong: function (ensId, ctx) {
+    var self = this;
+    var s = CA.song.create({ title: '', dir: CA.i18n.lang === 'he' ? 'rtl' : 'ltr',
+      sections: [{ type: 'verse', label: '', lines: [{ lyrics: '', chords: [] }] }] });
+    return CA.library.saveSong(s)
+      .then(function () { return ensId ? CA.library.addSongsToEnsemble(ensId, [s.id]) : null; })
+      .then(function () { self._editSong = s.id; CA.router.go(CA.router.songHash(s.id, ctx || ensId || null)); });
   },
 
   /* ----- musical tools: transpose, sharps/flats, simplify, capo (guitar only) ----- */
