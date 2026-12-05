@@ -15,6 +15,13 @@
 <meta name="apple-mobile-web-app-title" content="Chartapp">
 <style>
 /* ============ Chartapp styles. Every class is prefixed ca-; theme lives in variables on .ca-root ============ */
+/* fonts: bundled in fonts/ (SIL Open Font License), cached by sw.js for offline */
+@font-face{font-family:"CA Latin";src:url(fonts/figtree-latin.woff2) format("woff2");font-weight:400 800;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"CA Hebrew";src:url(fonts/noto-sans-hebrew.woff2) format("woff2");font-weight:400 800;font-display:swap;
+  unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"CA Soft";src:url(fonts/nunito-latin.woff2) format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:"CA Round";src:url(fonts/fredoka-latin.woff2) format("woff2");font-weight:500 700;font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:#f6f7fb}
@@ -29,7 +36,7 @@ body.ca-body-dark{background:#0f131a}
   --ca-sec-verse:#2f6fde; --ca-sec-chorus:#e8590c; --ca-sec-bridge:#8e44d6; --ca-sec-other:#6b7a90;
   min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
   background:var(--ca-bg); color:var(--ca-text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;
+  font-family:"CA Latin","CA Hebrew",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;
   font-size:17px; line-height:1.45; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
 }
 .ca-root.ca-dark{
@@ -202,6 +209,13 @@ body.ca-body-dark{background:#0f131a}
 .ca-line-chords .ca-seg-c{padding:0}
 .ca-line-plain{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
 .ca-line-inline{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.ca-root.ca-chf-soft{--ca-chord-font:"CA Soft","CA Latin",sans-serif}
+.ca-root.ca-chf-round{--ca-chord-font:"CA Round","CA Latin",sans-serif}
+.ca-seg-c,.ca-ic,.ca-root .ca-ed-chip,.ca-chord-input{font-family:var(--ca-chord-font)}
+.ca-root.ca-chf-round .ca-seg-c,.ca-root.ca-chf-round .ca-ic{font-weight:600}
+.ca-root .ca-chf-opt{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 2px}
+.ca-root .ca-chf-sample{font-size:21px;font-weight:700;min-width:60px;text-align:center}
+.ca-root .ca-chf-name{font-size:12px;font-weight:500;opacity:.75}
 .ca-ic{color:var(--ca-chord);font-weight:700;font-size:.8em;unicode-bidi:isolate;margin-inline-end:.1em}
 .ca-ic::before{content:"[";opacity:.4}
 .ca-ic::after{content:"]";opacity:.4}
@@ -361,7 +375,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.7.1';
+CA.version = '0.8.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -378,6 +392,7 @@ CA.config = {
     fontSize: 22, maxWidth: 900, columns: 1, chordPos: 'above' },
   fontMin: 12, fontMax: 72,
   maxWidthMin: 320, maxWidthFull: 1600, /* a max width at maxWidthFull means "no limit" */
+  chordFonts: ['basic', 'soft', 'round'], /* CSS class ca-chf-<id>; 'basic' = the app font */
   layoutKeys: ['fontSize', 'maxWidth', 'columns', 'chordPos'], /* what "save as my default" copies */
   backupFormat: 'chartapp-backup',
   backupVersion: 1,
@@ -492,7 +507,7 @@ CA.i18n = {
       addToEnsembles: 'הוספה להרכבים', noEnsemblesYet: 'אין עדיין הרכבים. השיר יישמר ב"כל השירים".',
       saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
       parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
-      pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
+      pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
       columns: 'עמודות', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
@@ -600,7 +615,7 @@ CA.i18n = {
       addToEnsembles: 'Add to ensembles', noEnsemblesYet: 'No ensembles yet. The song is saved under “All songs”.',
       saveSong: 'Save song', songSaved: 'Song saved',
       parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
-      pageSettings: 'Page settings', fontSize: 'Font size', maxWidth: 'Max line width', noLimit: 'Full',
+      pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', maxWidth: 'Max line width', noLimit: 'Full',
       columns: 'Columns', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
@@ -726,11 +741,13 @@ CA.state = { profile: null, prefs: null };
 CA.prefs = {
   save: function () { return CA.settings.set('prefs', CA.state.prefs); },
   setLang: function (l) { CA.state.prefs.lang = l; CA.i18n.set(l); return this.save().then(function () { CA.views.render(); }); },
-  setDark: function (on) { CA.state.prefs.dark = !!on; CA.applyTheme(); return this.save(); }
+  setDark: function (on) { CA.state.prefs.dark = !!on; CA.applyTheme(); return this.save(); },
+  setChordFont: function (f) { CA.state.prefs.chordFont = f; CA.applyTheme(); return this.save(); }
 };
 CA.applyTheme = function () {
-  var dark = !!CA.state.prefs.dark;
+  var dark = !!CA.state.prefs.dark, cf = CA.state.prefs.chordFont;
   CA.root.classList.toggle('ca-dark', dark);
+  CA.config.chordFonts.forEach(function (f) { CA.root.classList.toggle('ca-chf-' + f, f === cf); });
   document.body.classList.toggle('ca-body-dark', dark);
   var m = document.querySelector('meta[name=theme-color]');
   if (m) m.setAttribute('content', dark ? '#151a24' : '#1f3a68');
@@ -3071,6 +3088,11 @@ CA.views = {
             iconBtn('plus', t('larger'), function () { setFs(v.fontSize + 2); }), fsVal)),
           field(t('maxWidth'), h('div', { class: 'ca-ctl' }, wRange, wVal)),
           field(t('columns'), CA.ui.choice([{ value: 1, label: '1' }, { value: 2, label: '2' }], +v.columns || 1, function (n) { v.columns = n; draw(); saveView(); })),
+          field(t('chordFont'), CA.ui.choice(cfg.chordFonts.map(function (f) {
+            return { value: f, label: h('span', { class: 'ca-chf-opt' },
+              h('span', { class: 'ca-chf-sample', style: f === 'basic' ? null : 'font-family:' + (f === 'soft' ? '"CA Soft"' : '"CA Round"') }, 'F#m7'),
+              h('span', { class: 'ca-chf-name' }, t('chf_' + f))) };
+          }), CA.state.prefs.chordFont || 'basic', function (f) { CA.prefs.setChordFont(f); })),
           field(t('chordPos'), CA.ui.choice([{ value: 'above', label: t('posAbove') }, { value: 'inline', label: t('posInline') }], v.chordPos, function (p) { v.chordPos = p; draw(); saveView(); })),
           field(t('direction'), CA.ui.choice([{ value: 'rtl', label: t('dirRtl') }, { value: 'ltr', label: t('dirLtr') }], s.dir, function (d) { s.dir = d; draw(); CA.library.saveSong(s); })),
           h('div', { class: 'ca-field' }, CA.ui.switchRow(t('darkMode'), CA.state.prefs.dark, function (on) { CA.prefs.setDark(on); })),
