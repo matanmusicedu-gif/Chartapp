@@ -159,6 +159,21 @@
     check('old saved id still names the site', U.site('e-chords').id, 'echords');
     check('only http(s) links are clickable', [U.safeUrl('javascript:alert(1)'), U.safeUrl('https://a.b/c')], ['', 'https://a.b/c']);
 
+    group('tabs');
+    var IM = CA.importer;
+    check('a staff line is a tab line', IM.isTabLine('e|---3---5---|'), true);
+    check('a bass staff line without a bar', IM.isTabLine('E -0---2---3--'), true);
+    check('a chord line is not a tab line', IM.isTabLine('Am   F   C   G'), false);
+    check('a bar chart is not a tab line', IM.isTabLine('| Am | F | C | G |'), false);
+    var tabSong = IM.parse('Intro\n  Am      G\ne|---0---3---|\nB|---1---0---|\n\n  F\ne|---1---|\nB|---1---|\n\nVerse\nAm   F\nla la la');
+    var intro = tabSong.sections[0];
+    check('tab blocks stay in their section', [tabSong.sections.length, intro.lines.length], [2, 2]);
+    check('staff lines are kept', intro.lines[0].tab, ['e|---0---3---|', 'B|---1---0---|']);
+    check('chords above a tab keep their column', intro.lines[0].chords, [{ at: 2, chord: 'Am' }, { at: 10, chord: 'G' }]);
+    check('a song after a tab still parses', tabSong.sections[1].lines[0].lyrics, 'la la la');
+    check('tab text round trip', IM.tabFromText(IM.tabToText(intro.lines[0])), { tab: intro.lines[0].tab, chords: intro.lines[0].chords });
+    check('normalize keeps a tab line', CA.song.normalize(tabSong).sections[0].lines[0].tab.length, 2);
+
     var sum = document.getElementById('sum');
     sum.textContent = (fail ? '✗ ' : '✓ ') + pass + ' passed, ' + fail + ' failed';
     sum.className = 'sum ' + (fail ? 'bad' : 'ok');

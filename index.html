@@ -261,6 +261,15 @@ body.ca-body-dark{background:#0f131a}
 .ca-root .ca-chf-opt{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 2px}
 .ca-root .ca-chf-sample{font-size:21px;font-weight:700;min-width:60px;text-align:center}
 .ca-root .ca-chf-name{font-size:12px;font-weight:500;opacity:.75}
+/* tabs */
+.ca-tab{margin:.2em 0 .7em;container-type:inline-size;overflow-x:auto;text-align:left}
+.ca-tab-in{--tab-font:ui-monospace,Menlo,Consolas,"Roboto Mono","Liberation Mono","Courier New",monospace;
+  font-family:var(--tab-font);font-size:max(10px,min(calc(var(--ca-fs) * .72),calc(100cqw / var(--tw) / .61)));line-height:1.25;width:max-content}
+.ca-tab-chords{position:relative;height:1.45em}
+.ca-tab-at{position:absolute;top:0}
+.ca-tab-c{color:var(--ca-chord);font-weight:700;font-family:var(--ca-chord-font,var(--tab-font));white-space:nowrap}
+.ca-tab-staff{margin:0;font:inherit;white-space:pre;color:var(--ca-text)}
+.ca-tab-note{font-size:13px;color:var(--ca-muted);margin-top:2px}
 .ca-ic{color:var(--ca-chord);font-weight:700;font-size:.8em;unicode-bidi:isolate;margin-inline-end:.1em}
 .ca-ic::before{content:"[";opacity:.4}
 .ca-ic::after{content:"]";opacity:.4}
@@ -332,6 +341,14 @@ body.ca-body-proj{background:#000}
 .ca-ed-sec-h > .ca-icon-btn{color:var(--ca-muted)}
 .ca-ed-line{display:flex;align-items:flex-end;gap:4px;padding:6px 0;border-bottom:1px dashed var(--ca-border)}
 .ca-ed-line > .ca-icon-btn{color:var(--ca-muted);flex:none}
+.ca-root .ca-ed-tab{width:100%;min-height:0;font-family:ui-monospace,Menlo,Consolas,"Roboto Mono","Liberation Mono","Courier New",monospace;
+  font-size:14px;line-height:1.3;white-space:pre;overflow-x:auto;resize:vertical;text-align:left}
+.ca-ed-addrow{display:flex;gap:8px;flex-wrap:wrap}
+.ca-root .ca-ed-line-x{flex:none;align-self:center;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--ca-border);
+  background:var(--ca-surface-2);color:var(--ca-muted);display:flex;align-items:center;justify-content:center;position:relative}
+.ca-root .ca-ed-line-x svg{width:13px;height:13px;stroke-width:2.6}
+.ca-ed-line-x::before{content:'';position:absolute;inset:-8px}
+.ca-root .ca-ed-line-x:hover,.ca-root .ca-ed-line-x:focus-visible{background:var(--ca-danger);border-color:var(--ca-danger);color:#fff}
 .ca-ed-words{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:8px;font-size:20px}
 .ca-ed-slot{display:inline-flex;flex-direction:column;align-items:stretch;border-radius:8px}
 .ca-ed-slot.ca-drop{background:color-mix(in srgb,var(--ca-accent) 22%,transparent);outline:2px dashed var(--ca-accent)}
@@ -430,7 +447,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.9.0';
+CA.version = '0.10.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -570,7 +587,7 @@ CA.i18n = {
       addToEnsembles: 'הוספה להרכבים', noEnsemblesYet: 'אין עדיין הרכבים. השיר יישמר ב"כל השירים".',
       saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
       parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
-      pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', theme: 'ערכת צבעים', th_classic: 'קלאסי', th_mono: 'שחור־לבן', th_sunset: 'כתום־צהוב', th_berry: 'ורוד־סגול', th_navy: 'נייבי', bgArt: 'רקע מצויר לפי הכלי שלי', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
+      pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', showTabs: 'טאבים', tabNotShifted: 'הטאב כתוב בטונליות המקורית (בלי טרנספוז וקאפו)', addTab: 'טאב', tabPh: 'שורת אקורדים (לא חובה), ואז שורות הטאב', tabTemplateGuitar: 'גיטרה', tabTemplateBass: 'בס', theme: 'ערכת צבעים', th_classic: 'קלאסי', th_mono: 'שחור־לבן', th_sunset: 'כתום־צהוב', th_berry: 'ורוד־סגול', th_navy: 'נייבי', bgArt: 'רקע מצויר לפי הכלי שלי', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
       columns: 'עמודות', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
@@ -678,7 +695,7 @@ CA.i18n = {
       addToEnsembles: 'Add to ensembles', noEnsemblesYet: 'No ensembles yet. The song is saved under “All songs”.',
       saveSong: 'Save song', songSaved: 'Song saved',
       parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
-      pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', theme: 'Color theme', th_classic: 'Classic', th_mono: 'Mono', th_sunset: 'Sunset', th_berry: 'Berry', th_navy: 'Navy', bgArt: 'Drawn background for my instrument', maxWidth: 'Max line width', noLimit: 'Full',
+      pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', showTabs: 'Tabs', tabNotShifted: 'Tab is in the original key (no transpose or capo)', addTab: 'Tab', tabPh: 'Chord row (optional), then the tab lines', tabTemplateGuitar: 'Guitar', tabTemplateBass: 'Bass', theme: 'Color theme', th_classic: 'Classic', th_mono: 'Mono', th_sunset: 'Sunset', th_berry: 'Berry', th_navy: 'Navy', bgArt: 'Drawn background for my instrument', maxWidth: 'Max line width', noLimit: 'Full',
       columns: 'Columns', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
@@ -889,11 +906,14 @@ CA.song = {
         id: sec.id || CA.util.id('v'), type: sec.type || 'other', label: String(sec.label || ''),
         time: sec.time === undefined ? null : sec.time,
         lines: Array.isArray(sec.lines) ? sec.lines.map(function (l) {
-          return {
+          var o = {
             id: l.id || CA.util.id('l'), lyrics: String(l.lyrics || ''),
             chords: Array.isArray(l.chords) ? l.chords.filter(function (c) { return c && c.chord; })
               .map(function (c) { return { at: Math.max(0, c.at | 0), chord: String(c.chord) }; }) : []
           };
+          /* a tab line: the staff lines (e|--3--|...); chord .at is a column in them */
+          if (Array.isArray(l.tab) && l.tab.length) { o.tab = l.tab.map(String); o.lyrics = ''; }
+          return o;
         }) : []
       };
     }) : [];
@@ -1105,6 +1125,20 @@ CA.importer = (function () {
   var DIRECTIVE = /^\s*\{\s*([a-z_]+)\s*(?::\s*([^}]*))?\}\s*$/i;
   var FINGERING = /^[A-G]\S*\s*:\s*[xX0-9]{4,6}\s*$/;
   var URL_ONLY = /^(https?:\/\/|www\.)\S+$/i;
+  /* one staff line of a guitar/bass tab: "e|--3--5-|", "E -0-2-|", "|-----7--|" */
+  var TAB_LINE = /^([A-Ga-g][#b]?\s*[|:-]|[|:])[-–0-9a-z|\/\~*().^<>=+\s]*$/;
+  function isTabLine(line) {
+    var tr = String(line || '').trim();
+    if (tr.length < 6 || !TAB_LINE.test(tr)) return false;
+    var dash = (tr.match(/[-–]/g) || []).length;
+    return dash >= 4 && dash / tr.length > 0.35;
+  }
+  /* the tab block that starts at lines[i]: its staff lines (at least 2), else null */
+  function tabBlock(lines, i) {
+    var rows = [];
+    while (i + rows.length < lines.length && isTabLine(lines[i + rows.length])) rows.push(lines[i + rows.length].replace(/\s+$/, ''));
+    return rows.length >= 2 ? rows : null;
+  }
 
   function expandTabs(l) {
     if (l.indexOf('\t') < 0) return l;
@@ -1174,7 +1208,27 @@ CA.importer = (function () {
 
   return {
     isChordLine: isChordLine,
+    isTabLine: isTabLine,
     header: header,
+    /* tab text from the editor (optional chord row, then staff lines) -> {chords, tab} */
+    tabFromText: function (text) {
+      var ls = String(text || '').replace(/\r\n?/g, '\n').split('\n').map(expandTabs).map(function (l) { return l.replace(/\s+$/, ''); });
+      while (ls.length && !ls[0].trim()) ls.shift();
+      var row = ls.length && !isTabLine(ls[0]) && isChordLine(ls[0]) ? ls.shift() : '';
+      var tab = ls.filter(function (l) { return l.trim(); });
+      var lead = tab.length ? Math.min.apply(null, tab.map(function (l) { return /^\s*/.exec(l)[0].length; })) : 0;
+      return { tab: tab.map(function (l) { return l.slice(lead); }),
+        chords: row ? scan(row).chords.map(function (c) { return { at: Math.max(0, c.col - lead), chord: c.chord }; }) : [] };
+    },
+    /* the editor's text for a tab line: chord row (if any), then the staff lines */
+    tabToText: function (l) {
+      var row = '';
+      (l.chords || []).slice().sort(function (a, b) { return a.at - b.at; }).forEach(function (c) {
+        var at = Math.max(c.at | 0, row.length ? row.length + 1 : 0);
+        row += ' '.repeat(at - row.length) + c.chord;
+      });
+      return (row ? row + '\n' : '') + (l.tab || []).join('\n');
+    },
     /* text -> song in the SPEC shape */
     parse: function (text) {
       var lines = String(text || '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ')
@@ -1190,6 +1244,13 @@ CA.importer = (function () {
         if (chords.length) seenChord = true;
         return ln;
       };
+      /* a tab block, with the chord line above it (if any) kept by column */
+      var addTab = function (chordRow, rows) {
+        var lead = Math.min.apply(null, rows.map(function (l) { return /^\s*/.exec(l)[0].length; }));
+        var ln = add('', chordRow ? scan(chordRow).chords.map(function (c) { return { at: Math.max(0, c.col - lead), chord: c.chord }; }) : []);
+        ln.tab = rows.map(function (l) { return l.slice(lead); });
+        return ln;
+      };
       var chordOnly = function (r) {
         var base = r.chords.length ? r.chords[0].col : 0;
         return r.chords.map(function (c) { return { at: c.col - base, chord: c.chord }; });
@@ -1197,7 +1258,18 @@ CA.importer = (function () {
 
       for (var i = 0; i < lines.length; i++) {
         var raw = lines[i].replace(/\s+$/, ''), tr = raw.trim();
-        if (!tr) { if (cur && cur.lines.length) cur = null; continue; }
+        if (!tr) {
+          if (cur && cur.lines.length) {
+            /* a blank line between two tab blocks keeps them in one section */
+            var lastTab = cur.lines[cur.lines.length - 1].tab, k = i + 1;
+            while (k < lines.length && !lines[k].trim()) k++;
+            var nxt = lines[k] || '';
+            if (!(lastTab && (tabBlock(lines, k) || (isChordLine(nxt.trim()) && tabBlock(lines, k + 1))))) cur = null;
+          }
+          continue;
+        }
+        var tb = tabBlock(lines, i);
+        if (tb) { addTab('', tb); i += tb.length - 1; continue; }
 
         var d = DIRECTIVE.exec(tr);
         if (d) {
@@ -1235,6 +1307,8 @@ CA.importer = (function () {
           var il = inline(raw);
           if (il) { add(il.lyrics, il.chords); continue; }
         }
+        var tb2 = isChordLine(tr) ? tabBlock(lines, i + 1) : null;
+        if (tb2) { addTab(raw, tb2); i += tb2.length; continue; }
         if (isChordLine(tr)) {
           var r = scan(raw), next = lines[i + 1] !== undefined ? lines[i + 1].replace(/\s+$/, '') : '';
           var nt = next.trim();
@@ -2107,7 +2181,31 @@ CA.render = {
       chord ? this.chordEl(chord, view, 'ca-seg-c') : h('span', { class: 'ca-seg-c' }),
       h('span', { class: 'ca-seg-l' }, text || ' '));
   },
+  /* tabs are shown by default to guitar and bass players; anyone can switch them on or off */
+  showTabs: function () {
+    var p = CA.state.prefs && CA.state.prefs.showTabs, i = CA.state.profile && CA.state.profile.instrument;
+    return p === true || p === false ? p : (i === 'guitar' || i === 'bass');
+  },
+  hasTabs: function (song) { return (song.sections || []).some(function (s) { return s.lines.some(function (l) { return l.tab; }); }); },
+  /* a tab line: monospace staff lines with the chords above them, by column. It shrinks to fit the
+     width (container units), scrolls sideways if it still doesn't fit, and is always left-to-right. */
+  tab: function (line, view) {
+    var self = this, rows = line.tab || [], chords = line.chords || [];
+    if (!view.showTabs) {
+      return chords.length ? h('div', { class: 'ca-line ca-line-chords' }, chords.map(function (c) { return self.chordEl(c.chord, view, 'ca-seg-c'); }))
+        : h('div', { class: 'ca-line ca-tab-off', hidden: true });
+    }
+    var w = Math.max.apply(null, rows.map(function (r) { return r.length; }).concat(chords.map(function (c) { return (c.at | 0) + c.chord.length; }), [8]));
+    var crow = chords.length ? h('div', { class: 'ca-tab-chords' }, chords.map(function (c) {
+      return h('span', { class: 'ca-tab-at', style: 'left:' + (c.at | 0) + 'ch' }, self.chordEl(c.chord, view, 'ca-tab-c'));
+    })) : null;
+    var shifted = view.shift || view.capo;
+    return h('div', { class: 'ca-line ca-tab', dir: 'ltr' },
+      h('div', { class: 'ca-tab-in', style: '--tw:' + (w + 1) }, crow, h('pre', { class: 'ca-tab-staff' }, rows.join('\n'))),
+      shifted ? h('div', { class: 'ca-tab-note', dir: 'auto' }, t('tabNotShifted')) : null);
+  },
   line: function (line, view) {
+    if (line.tab) return this.tab(line, view);
     var self = this, lyr = line.lyrics || '', chords = line.chords || [];
     if (!chords.length) return h('div', { class: 'ca-line ca-line-plain' }, lyr || ' ');
     if (!lyr.trim()) return h('div', { class: 'ca-line ca-line-chords' }, chords.map(function (c) { return self.chordEl(c.chord, view, 'ca-seg-c'); }));
@@ -2139,6 +2237,7 @@ CA.render = {
     var self = this;
     view = Object.assign({}, view || song.view || CA.config.viewDefaults);
     Object.assign(view, CA.chord.opts(song, view, CA.state.profile));
+    if (view.showTabs === undefined) view.showTabs = this.showTabs();
     var el = h('div', { class: 'ca-chart' + (+view.columns === 2 ? ' ca-cols-2' : '') + (view.chordPos === 'inline' ? ' ca-pos-inline' : ''), dir: song.dir || 'auto' },
       (song.sections || []).map(function (sec) {
         var label = self.label(sec, song.dir);
@@ -2905,6 +3004,22 @@ CA.views = {
         if (caret !== undefined) { try { inp.setSelectionRange(caret, caret); } catch (e) { /* ignore */ } }
       };
       var paint = function () {
+        if (l.tab) {
+          /* a tab line is edited as plain text: an optional chord row, then the staff lines */
+          var txt = CA.importer.tabToText(l);
+          var ta = h('textarea', { class: 'ca-input ca-ed-tab', dir: 'ltr', rows: String(txt.split('\n').length + 1), wrap: 'off',
+            spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', placeholder: t('tabPh'), 'aria-label': t('addTab') });
+          ta.value = txt;
+          ta.addEventListener('input', function () {
+            var r = CA.importer.tabFromText(ta.value);
+            l.tab = r.tab.length ? r.tab : [''];
+            l.chords = r.chords;
+            ta.rows = ta.value.split('\n').length + 1;
+            change();
+          });
+          words.replaceChildren(ta);
+          return;
+        }
         var lyr = l.lyrics || '';
         if (!lyr.trim()) {
           /* chord-only or empty line: a row of chips, a + chip, and a way to type words */
@@ -2940,7 +3055,7 @@ CA.views = {
         words.replaceChildren.apply(words, out);
       };
       paint();
-      if (focusLine === l.id) { focusLine = null; setTimeout(function () { editText(); }, 0); }
+      if (focusLine === l.id) { focusLine = null; setTimeout(function () { if (l.tab) { var ta = words.querySelector('textarea'); if (ta) ta.focus(); } else editText(); }, 0); }
       var menu = iconBtn('more', t('lineMenu'), function () {
         var items = [{ value: 'ins', label: t('insertBelow'), icon: 'plus' }];
         if (li > 0) items.push({ value: 'up', label: t('moveUp'), icon: 'up' });
@@ -2957,7 +3072,14 @@ CA.views = {
           change(); redraw();
         });
       });
-      return h('div', { class: 'ca-ed-line' }, words, menu);
+      /* quick delete: a small x on the right of the line, with Undo */
+      var delX = h('button', { type: 'button', class: 'ca-ed-line-x', 'aria-label': t('deleteLine'), title: t('deleteLine'), onclick: function () {
+        var i = sec.lines.indexOf(l);
+        if (i < 0) return;
+        sec.lines.splice(i, 1); change(); redraw();
+        CA.ui.toast(t('deleted'), { action: t('undo'), onAction: function () { sec.lines.splice(i, 0, l); change(); redraw(); } });
+      } }, icon('x'));
+      return s.dir === 'rtl' ? h('div', { class: 'ca-ed-line' }, delX, words, menu) : h('div', { class: 'ca-ed-line' }, menu, words, delX);
     };
 
     /* ---- one section: type, label, move, delete; its lines; add line ---- */
@@ -2987,9 +3109,16 @@ CA.views = {
       return h('section', { class: 'ca-ed-sec ca-sec-' + CA.render.secClass(sec.type) },
         h('div', { class: 'ca-ed-sec-h' }, sel, lab, more),
         sec.lines.map(function (l, li) { return lineEl(sec, l, li); }),
-        h('button', { type: 'button', class: 'ca-btn ca-btn-sm ca-ed-addline', onclick: function () {
-          var nl = newLine(); sec.lines.push(nl); focusLine = nl.id; change(); redraw();
-        } }, icon('plus'), t('addLine')));
+        h('div', { class: 'ca-ed-addrow' },
+          h('button', { type: 'button', class: 'ca-btn ca-btn-sm ca-ed-addline', onclick: function () {
+            var nl = newLine(); sec.lines.push(nl); focusLine = nl.id; change(); redraw();
+          } }, icon('plus'), t('addLine')),
+          h('button', { type: 'button', class: 'ca-btn ca-btn-sm ca-ed-addline', onclick: function () {
+            /* an empty staff: 4 strings for a bass player, else 6 */
+            var bass = CA.state.profile && CA.state.profile.instrument === 'bass', dash = '-'.repeat(32);
+            var nl = newLine(); nl.tab = (bass ? ['G', 'D', 'A', 'E'] : ['e', 'B', 'G', 'D', 'A', 'E']).map(function (n) { return n + '|' + dash + '|'; });
+            sec.lines.push(nl); focusLine = nl.id; change(); redraw();
+          } }, icon('plus'), t('addTab'))));
     };
 
     var box = h('div', { class: 'ca-ed-sections' });
@@ -3058,7 +3187,9 @@ CA.views = {
         notes ? h('div', { class: 'ca-tools-row' },
           h('button', { type: 'button', class: 'ca-chip ca-chip-icon', onclick: function () { notes.add(); } }, icon('note'), t('addNote')),
           s.notes.length ? h('button', { type: 'button', class: 'ca-chip', 'aria-pressed': String(!!CA.state.prefs.myNotesOnly),
-            onclick: function () { CA.state.prefs.myNotesOnly = !CA.state.prefs.myNotesOnly; CA.prefs.save(); paint(); notes.place(); } }, t('myNotesOnly')) : null) : null);
+            onclick: function () { CA.state.prefs.myNotesOnly = !CA.state.prefs.myNotesOnly; CA.prefs.save(); paint(); notes.place(); } }, t('myNotesOnly')) : null,
+          CA.render.hasTabs(s) ? h('button', { type: 'button', class: 'ca-chip', 'aria-pressed': String(CA.render.showTabs()),
+            onclick: function () { CA.state.prefs.showTabs = !CA.render.showTabs(); CA.prefs.save(); paint(); draw(); } }, t('showTabs')) : null) : null);
       var capo = ki.o.capo;
       banner.hidden = !capo;
       banner.textContent = capo ? t('capoBanner', capo, ki.shapes) : '';

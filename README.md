@@ -49,6 +49,8 @@ Open copies of the app then show a “new version ready · Reload” message.
 3. **Share (Android)**: once the app is installed, browser ⋮ → Share → Chartapp. Selected text is imported straight away. A link alone is kept as the song’s source, and the app asks you to paste the text.
 4. **Bookmarklet (computer)**: Settings → “סימנייה חכמה למחשב”. Drag the button to the bookmarks bar; on a chord site it sends the selection (or the whole page) to `#/import?src=…&text=…`.
 
+**Tabs:** guitar/bass tab blocks (`e|--3--5--|` staff lines, with an optional chord line above) are kept as tab lines: `{lyrics: '', chords: [{at: column, chord}], tab: ['e|…', 'B|…', …]}`. They are shown to guitar and bass players by default (the “טאבים” chip switches them for anyone); others see just the chord row. Transpose and capo change the chords above a tab, not its fret numbers. In edit mode a tab is a plain-text box, and “+ טאב” adds an empty staff.
+
 The site and URL are saved with the song (`source`) and shown as “מקור: Tab4U ↗” on the song page.
 
 **Fixing a site’s search link:** every search URL lives in `CA.config.searchSites` in `index.html` (`{q}` is replaced by the search text). `domain` is how a pasted or shared URL is recognised. Nagnu takes no query in its URL, so the app copies the query and opens its search page (`copyQuery: true`).
