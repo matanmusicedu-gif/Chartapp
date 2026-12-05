@@ -45,6 +45,51 @@ body.ca-body-dark{background:#0f131a}
   --ca-bar:#151a24; --ca-bar-text:#e8ebf2; --ca-chord:#8fb0ff; --ca-shadow:none;
   color-scheme:dark;
 }
+/* color themes (Settings / Aa): class ca-th-<id> on .ca-root; each has a light and a dark version.
+   Section colors stay mid-tone because section labels are white text on them. */
+.ca-root.ca-th-mono{
+  --ca-bg:#f3f3f3; --ca-surface:#ffffff; --ca-surface-2:#e9e9e9; --ca-text:#161616; --ca-muted:#5e5e5e; --ca-border:#d4d4d4;
+  --ca-accent:#1c1c1c; --ca-accent-text:#ffffff; --ca-bar:#111111; --ca-bar-text:#ffffff; --ca-chord:#000000;
+  --ca-sec-verse:#4a4a4a; --ca-sec-chorus:#1c1c1c; --ca-sec-bridge:#6e6e6e; --ca-sec-other:#8a8a8a}
+.ca-root.ca-th-mono.ca-dark{
+  --ca-bg:#0c0c0c; --ca-surface:#181818; --ca-surface-2:#232323; --ca-text:#ececec; --ca-muted:#9c9c9c; --ca-border:#303030;
+  --ca-accent:#e6e6e6; --ca-accent-text:#111111; --ca-bar:#000000; --ca-bar-text:#eeeeee; --ca-chord:#ffffff;
+  --ca-sec-verse:#4d4d4d; --ca-sec-chorus:#777777; --ca-sec-bridge:#5f5f5f; --ca-sec-other:#3d3d3d}
+.ca-root.ca-th-sunset{
+  --ca-bg:#fff8e8; --ca-surface:#ffffff; --ca-surface-2:#fff0cc; --ca-text:#1a1206; --ca-muted:#6e5a3a; --ca-border:#f0dcae;
+  --ca-accent:#e07800; --ca-accent-text:#ffffff; --ca-bar:#111111; --ca-bar-text:#ffc533; --ca-chord:#cc5500;
+  --ca-sec-verse:#b86200; --ca-sec-chorus:#d9480f; --ca-sec-bridge:#8a5a00; --ca-sec-other:#7a6a55}
+.ca-root.ca-th-sunset.ca-dark{
+  --ca-bg:#0e0b07; --ca-surface:#1a150d; --ca-surface-2:#262013; --ca-text:#fff4e0; --ca-muted:#b8a88a; --ca-border:#3a3020;
+  --ca-accent:#ffb000; --ca-accent-text:#1a1000; --ca-bar:#000000; --ca-bar-text:#ffc533; --ca-chord:#ffb000;
+  --ca-sec-verse:#b36b00; --ca-sec-chorus:#d94e0b; --ca-sec-bridge:#8f5a00; --ca-sec-other:#5e5040}
+.ca-root.ca-th-berry{
+  --ca-bg:#f7f3f8; --ca-surface:#ffffff; --ca-surface-2:#f0e8f3; --ca-text:#231c29; --ca-muted:#6c6275; --ca-border:#e2d6e8;
+  --ca-accent:#b8338f; --ca-accent-text:#ffffff; --ca-bar:#2c2833; --ca-bar-text:#ffffff; --ca-chord:#a12a86;
+  --ca-sec-verse:#7c4dcc; --ca-sec-chorus:#c2257f; --ca-sec-bridge:#6a4a9c; --ca-sec-other:#7a7385}
+.ca-root.ca-th-berry.ca-dark{
+  --ca-bg:#16141a; --ca-surface:#211e27; --ca-surface-2:#2c2833; --ca-text:#f1ebf5; --ca-muted:#a99fb3; --ca-border:#3a3443;
+  --ca-accent:#e879c6; --ca-accent-text:#1a0f18; --ca-bar:#1b1820; --ca-bar-text:#f1ebf5; --ca-chord:#f08bd0;
+  --ca-sec-verse:#8e5bd6; --ca-sec-chorus:#d6409f; --ca-sec-bridge:#6c4fa3; --ca-sec-other:#5c566a}
+.ca-root.ca-th-navy{
+  --ca-bg:#f1f4f9; --ca-surface:#ffffff; --ca-surface-2:#e6ecf5; --ca-text:#0f1c33; --ca-muted:#56637a; --ca-border:#d3dcea;
+  --ca-accent:#1b3a73; --ca-accent-text:#ffffff; --ca-bar:#0f2147; --ca-bar-text:#ffffff; --ca-chord:#1d4ea8;
+  --ca-sec-verse:#2f62c4; --ca-sec-chorus:#15306b; --ca-sec-bridge:#4f6aa3; --ca-sec-other:#6b7a90}
+.ca-root.ca-th-navy.ca-dark{
+  --ca-bg:#0a1224; --ca-surface:#111c33; --ca-surface-2:#18253f; --ca-text:#e6edf9; --ca-muted:#93a1bd; --ca-border:#22324f;
+  --ca-accent:#7fa8ff; --ca-accent-text:#08122a; --ca-bar:#081022; --ca-bar-text:#e6edf9; --ca-chord:#9ec0ff;
+  --ca-sec-verse:#3a6fd1; --ca-sec-chorus:#2850a0; --ca-sec-bridge:#4b5f8f; --ca-sec-other:#3b4a66}
+/* theme picker swatches */
+.ca-root .ca-th-opt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;line-height:1.15}
+.ca-th-dots{display:flex;gap:2px}
+.ca-th-dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.45);display:block}
+.ca-th-name{font-size:12px;font-weight:600}
+/* drawn instrument background behind the chart: a tiled line drawing, masked so it takes the theme's text color */
+.ca-root{isolation:isolate}
+.ca-bg-art{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:var(--ca-text);opacity:.07;
+  -webkit-mask-size:240px 240px;mask-size:240px 240px;-webkit-mask-repeat:repeat;mask-repeat:repeat}
+.ca-dark .ca-bg-art{opacity:.09}
+.ca-projector .ca-bg-art,.ca-editing .ca-bg-art{display:none}
 .ca-root [hidden]{display:none!important}
 .ca-root button,.ca-root input,.ca-root select,.ca-root textarea{font:inherit;color:inherit}
 .ca-root button{touch-action:manipulation;cursor:pointer}
@@ -223,7 +268,7 @@ body.ca-body-dark{background:#0f131a}
 
 /* projector mode: fullscreen, huge, high contrast, no chrome */
 body.ca-body-proj{background:#000}
-.ca-root.ca-projector{--ca-bg:#000;--ca-text:#fff;--ca-chord:#ffd54a;--ca-sec-verse:#5b9bff;--ca-sec-chorus:#ff8a3d;--ca-sec-bridge:#c07bff;--ca-sec-other:#9aa6b8;background:#000;color:#fff}
+.ca-root.ca-projector,.ca-root.ca-dark.ca-projector{--ca-bg:#000;--ca-text:#fff;--ca-chord:#ffd54a;--ca-sec-verse:#5b9bff;--ca-sec-chorus:#ff8a3d;--ca-sec-bridge:#c07bff;--ca-sec-other:#9aa6b8;background:#000;color:#fff}
 .ca-projector .ca-topbar,.ca-projector .ca-footer,.ca-projector .ca-song-head{display:none!important}
 .ca-projector .ca-main{max-width:none;padding:3vh 4vw}
 .ca-projector .ca-chart{font-size:calc(var(--ca-fs) * 1.7);max-width:none!important}
@@ -385,7 +430,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.8.1';
+CA.version = '0.9.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -402,6 +447,14 @@ CA.config = {
     fontSize: 22, maxWidth: 900, columns: 1, chordPos: 'above' },
   fontMin: 12, fontMax: 72,
   maxWidthMin: 320, maxWidthFull: 1600, /* a max width at maxWidthFull means "no limit" */
+  /* color themes: CSS class ca-th-<id> (classic = the base colors); dots = the swatch in the picker */
+  themes: [
+    { id: 'classic', dots: ['#1f3a68', '#2f5bd3', '#f6f7fb'] },
+    { id: 'mono', dots: ['#111111', '#8a8a8a', '#ffffff'] },
+    { id: 'sunset', dots: ['#111111', '#ffb000', '#e07800'] },
+    { id: 'berry', dots: ['#2c2833', '#b8338f', '#e879c6'] },
+    { id: 'navy', dots: ['#0f2147', '#1d4ea8', '#9ec0ff'] }
+  ],
   chordFonts: ['basic', 'soft', 'round'], /* CSS class ca-chf-<id>; 'basic' = the app font */
   layoutKeys: ['fontSize', 'maxWidth', 'columns', 'chordPos'], /* what "save as my default" copies */
   backupFormat: 'chartapp-backup',
@@ -517,7 +570,7 @@ CA.i18n = {
       addToEnsembles: 'הוספה להרכבים', noEnsemblesYet: 'אין עדיין הרכבים. השיר יישמר ב"כל השירים".',
       saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
       parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
-      pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
+      pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', theme: 'ערכת צבעים', th_classic: 'קלאסי', th_mono: 'שחור־לבן', th_sunset: 'כתום־צהוב', th_berry: 'ורוד־סגול', th_navy: 'נייבי', bgArt: 'רקע מצויר לפי הכלי שלי', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
       columns: 'עמודות', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
@@ -625,7 +678,7 @@ CA.i18n = {
       addToEnsembles: 'Add to ensembles', noEnsemblesYet: 'No ensembles yet. The song is saved under “All songs”.',
       saveSong: 'Save song', songSaved: 'Song saved',
       parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
-      pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', maxWidth: 'Max line width', noLimit: 'Full',
+      pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', theme: 'Color theme', th_classic: 'Classic', th_mono: 'Mono', th_sunset: 'Sunset', th_berry: 'Berry', th_navy: 'Navy', bgArt: 'Drawn background for my instrument', maxWidth: 'Max line width', noLimit: 'Full',
       columns: 'Columns', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
@@ -752,15 +805,72 @@ CA.prefs = {
   save: function () { return CA.settings.set('prefs', CA.state.prefs); },
   setLang: function (l) { CA.state.prefs.lang = l; CA.i18n.set(l); return this.save().then(function () { CA.views.render(); }); },
   setDark: function (on) { CA.state.prefs.dark = !!on; CA.applyTheme(); return this.save(); },
-  setChordFont: function (f) { CA.state.prefs.chordFont = f; CA.applyTheme(); return this.save(); }
+  setChordFont: function (f) { CA.state.prefs.chordFont = f; CA.applyTheme(); return this.save(); },
+  setTheme: function (th) { CA.state.prefs.theme = th; CA.applyTheme(); return this.save(); },
+  setBgArt: function (on) { CA.state.prefs.bgArt = !!on; CA.art.refresh(); return this.save(); }
 };
 CA.applyTheme = function () {
-  var dark = !!CA.state.prefs.dark, cf = CA.state.prefs.chordFont;
+  var p = CA.state.prefs, dark = !!p.dark, cf = p.chordFont, th = p.theme || 'classic';
   CA.root.classList.toggle('ca-dark', dark);
   CA.config.chordFonts.forEach(function (f) { CA.root.classList.toggle('ca-chf-' + f, f === cf); });
+  CA.config.themes.forEach(function (x) { CA.root.classList.toggle('ca-th-' + x.id, x.id === th && x.id !== 'classic'); });
   document.body.classList.toggle('ca-body-dark', dark);
+  var cs = getComputedStyle(CA.root);
+  document.body.style.background = cs.getPropertyValue('--ca-bg').trim();
   var m = document.querySelector('meta[name=theme-color]');
-  if (m) m.setAttribute('content', dark ? '#151a24' : '#1f3a68');
+  if (m) m.setAttribute('content', cs.getPropertyValue('--ca-bar').trim() || (dark ? '#151a24' : '#1f3a68'));
+};
+
+/* ---------------- CA.art: drawn instrument background behind the chart ----------------
+   Line drawings in a 100x100 box, tiled twice per 240px tile (turned a little), used as a CSS mask
+   so they take the theme's text color. Which drawing: the instrument in the user's profile. */
+CA.art = {
+  D: {
+    guitar: '<path d="M37 55C26 50 30 28 50 29C70 28 74 50 63 55C78 60 76 92 50 92C24 92 22 60 37 55Z"/><circle cx="50" cy="60" r="6.5"/>' +
+      '<path d="M47 29V8M53 29V8M44 8H56V1H44Z"/><path d="M41 80H59"/><path d="M49 8V80M51 8V80" stroke-width="0.8"/>' +
+      '<path d="M44 3H41M44 6H41M56 3H59M56 6H59"/>',
+    bass: '<path d="M40 60C28 56 26 76 34 86C40 94 62 94 66 84C70 74 74 62 64 58C60 50 66 44 60 42C54 46 52 54 46 54C44 46 38 42 36 46C40 50 44 56 40 60Z"/>' +
+      '<path d="M47.5 54V8M52.5 54V8M46 8L45 0H55L54 8"/><rect x="43" y="66" width="14" height="4" rx="1"/><path d="M45 2H41M45 5H41M55 2H59M55 5H59"/>' +
+      '<path d="M49 8V82M51 8V82" stroke-width="0.8"/><circle cx="60" cy="80" r="1.6"/><circle cx="56" cy="85" r="1.6"/>',
+    keys: '<rect x="5" y="30" width="90" height="42" rx="3"/>' +
+      '<path d="M17.9 30V72M30.7 30V72M43.6 30V72M56.4 30V72M69.3 30V72M82.1 30V72"/>' +
+      '<g fill="#000" stroke="none"><rect x="14.4" y="30" width="7" height="25" rx="1"/><rect x="27.2" y="30" width="7" height="25" rx="1"/>' +
+      '<rect x="52.9" y="30" width="7" height="25" rx="1"/><rect x="65.8" y="30" width="7" height="25" rx="1"/><rect x="78.6" y="30" width="7" height="25" rx="1"/></g>',
+    drums: '<circle cx="50" cy="70" r="20"/><circle cx="50" cy="70" r="6"/><ellipse cx="50" cy="38" rx="11" ry="4"/><path d="M39 38V47C39 51 61 51 61 47V38"/>' +
+      '<ellipse cx="20" cy="54" rx="13" ry="4.5"/><path d="M7 54V62C7 67 33 67 33 62V54M20 67V92M14 92L20 80L26 92"/>' +
+      '<ellipse cx="81" cy="26" rx="15" ry="3"/><path d="M81 29V92M75 92L81 82L87 92M74 10L58 28M88 12L66 30"/>',
+    vocals: '<rect x="39" y="6" width="22" height="32" rx="11"/><path d="M39 17H61M39 25H61M45 7V37M50 6V38M55 7V37" stroke-width="0.9"/>' +
+      '<path d="M32 26C32 50 68 50 68 26"/><path d="M50 48V88M34 92C34 87 66 87 66 92Z"/>',
+    other: '<ellipse cx="31" cy="76" rx="10" ry="7" transform="rotate(-20 31 76)"/><ellipse cx="69" cy="68" rx="10" ry="7" transform="rotate(-20 69 68)"/>' +
+      '<path d="M40 73V20M78 65V12"/><path d="M40 20L78 12V21L40 29Z" fill="#000"/>'
+  },
+  _cache: {},
+  url: function (inst) {
+    var d = this.D[inst] || this.D.other;
+    if (this._cache[inst]) return this._cache[inst];
+    var g = function (tf) { return '<g transform="' + tf + '">' + d + '</g>'; };
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">' +
+      '<g fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      g('translate(18 14) rotate(-14 50 50) scale(.95)') + g('translate(128 124) rotate(16 45 45) scale(.8)') + '</g></svg>';
+    return (this._cache[inst] = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+  },
+  /* the layer for the song view; returns null when switched off */
+  layer: function () {
+    var el = document.createElement('div');
+    el.className = 'ca-bg-art';
+    this._el = el;
+    this.paint();
+    return el;
+  },
+  paint: function () {
+    var el = this._el;
+    if (!el) return;
+    var on = CA.state.prefs.bgArt !== false;
+    var inst = (CA.state.profile && CA.state.profile.instrument) || 'other';
+    el.hidden = !on;
+    if (on) { var u = this.url(inst); el.style.webkitMaskImage = u; el.style.maskImage = u; }
+  },
+  refresh: function () { this.paint(); }
 };
 
 /* ---------------- CA.song (data model helpers) ---------------- */
@@ -2622,7 +2732,7 @@ CA.views = {
           t('source') + ': ', h('bdi', {}, CA.util.sourceName(s.source)), ' ↗') : null,
         ensTags.length ? h('div', { class: 'ca-tags' }, ensTags) : null,
         locked ? h('div', { class: 'ca-locked-hint', dir: CA.i18n.lang === 'he' ? 'rtl' : 'ltr' }, t('lockedSong')) : null);
-      var chartBox = h('div', {}), wrap = h('div', { class: 'ca-chart-wrap' }, chartBox);
+      var chartBox = h('div', {}), wrap = h('div', { class: 'ca-chart-wrap' }, CA.art.layer(), chartBox);
       var notes = self.notesLayer(s, wrap);
       wrap.appendChild(notes.el);
       var draw = function () { head.setAttribute('dir', s.dir); chartBox.replaceChildren(CA.render.song(s, s.view)); notes.place(); };
@@ -3077,6 +3187,19 @@ CA.views = {
     return api;
   },
 
+  /* ----- color theme swatches + drawn background switch (Settings and the Aa sheet) ----- */
+  themeFields: function () {
+    var p = CA.state.prefs;
+    return h('div', { class: 'ca-field', style: 'margin:14px 0 0' },
+      h('span', { class: 'ca-field-label' }, t('theme')),
+      CA.ui.choice(CA.config.themes.map(function (x) {
+        return { value: x.id, label: h('span', { class: 'ca-th-opt' },
+          h('span', { class: 'ca-th-dots', 'aria-hidden': 'true' }, x.dots.map(function (c) { return h('i', { style: 'background:' + c }); })),
+          h('span', { class: 'ca-th-name' }, t('th_' + x.id))) };
+      }), p.theme || 'classic', function (th) { CA.prefs.setTheme(th); }),
+      h('div', { style: 'margin-top:12px' }, CA.ui.switchRow(t('bgArt'), p.bgArt !== false, function (on) { CA.prefs.setBgArt(on); })));
+  },
+
   /* ----- page settings ("הגדרות עמוד"), saved per song ----- */
   pageSettings: function (s, draw) {
     var self = this, v = s.view, cfg = CA.config;
@@ -3114,6 +3237,7 @@ CA.views = {
           field(t('chordPos'), CA.ui.choice([{ value: 'above', label: t('posAbove') }, { value: 'inline', label: t('posInline') }], v.chordPos, function (p) { v.chordPos = p; draw(); saveView(); })),
           field(t('direction'), CA.ui.choice([{ value: 'rtl', label: t('dirRtl') }, { value: 'ltr', label: t('dirLtr') }], s.dir, function (d) { s.dir = d; draw(); CA.library.saveSong(s); })),
           h('div', { class: 'ca-field' }, CA.ui.switchRow(t('darkMode'), CA.state.prefs.dark, function (on) { CA.prefs.setDark(on); })),
+          self.themeFields(),
           h('div', { class: 'ca-btn-row' },
             h('button', { type: 'button', class: 'ca-btn', onclick: function () { close(true); self.projector(); } }, icon('projector'), t('projector')),
             h('button', { type: 'button', class: 'ca-btn', onclick: function () {
@@ -3374,7 +3498,8 @@ CA.views = {
       h('section', { class: 'ca-panel' }, h('h2', {}, t('appearance')),
         h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, t('language')),
           CA.ui.choice([{ value: 'he', label: 'עברית' }, { value: 'en', label: 'English' }], CA.i18n.lang, function (l) { CA.prefs.setLang(l); })),
-        CA.ui.switchRow(t('darkMode'), prefs.dark, function (on) { CA.prefs.setDark(on); })),
+        CA.ui.switchRow(t('darkMode'), prefs.dark, function (on) { CA.prefs.setDark(on); }),
+        self.themeFields()),
       h('section', { class: 'ca-panel' }, h('h2', {}, t('backup')), h('p', {}, t('backupHint')),
         h('div', { class: 'ca-btn-row' },
           h('button', { type: 'button', class: 'ca-btn', onclick: function () { CA.backup.exportAll(); } }, icon('download'), t('exportAll')),
