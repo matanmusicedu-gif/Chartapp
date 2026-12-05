@@ -299,6 +299,16 @@ body.ca-body-proj{background:#000}
   unicode-bidi:isolate;cursor:grab;user-select:none;-webkit-user-select:none}
 .ca-ed-chip.ca-raw{background:var(--ca-muted)}
 .ca-ed-chip.ca-dragging{opacity:.35}
+.ca-ed-chipw{position:relative;display:inline-flex}
+.ca-root .ca-ed-x{position:absolute;top:-8px;inset-inline-end:-8px;width:20px;height:20px;min-width:0;min-height:0;padding:0;border-radius:50%;
+  border:2px solid var(--ca-surface);background:var(--ca-danger);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.ca-root .ca-ed-x svg{width:12px;height:12px;stroke-width:3}
+.ca-ed-x::before{content:'';position:absolute;inset:-8px}
+@media (hover:hover) and (pointer:fine){
+  .ca-root .ca-ed-x{opacity:0;pointer-events:none;transition:opacity .12s}
+  .ca-ed-chipw:hover .ca-ed-x,.ca-root .ca-ed-x:focus-visible{opacity:1;pointer-events:auto}
+}
+.ca-ed-chip.ca-dragging+.ca-ed-x{display:none}
 .ca-root .ca-ed-add{background:transparent;color:var(--ca-chord);border:1px dashed var(--ca-chord)}
 .ca-ed-word{white-space:pre;cursor:text;padding:2px 0;min-height:32px;line-height:28px}
 .ca-root .ca-ed-empty{border:0;background:transparent;color:var(--ca-muted);font-style:italic;text-align:start;padding:2px 4px;font-size:16px}
@@ -375,7 +385,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.8.0';
+CA.version = '0.8.1';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -515,7 +525,7 @@ CA.i18n = {
       accAuto: 'אוטומטי', simplify: 'פישוט אקורדים', capo: 'קאפו', noCapo: 'בלי קאפו', capoN: function (n) { return 'קאפו ' + n; },
       capoBanner: function (n, k) { return 'קאפו ' + n + ' · ' + (k ? 'מנגנים צורות של ' + k : 'האקורדים הם הצורות לנגינה'); },
       edit: 'עריכה', editMode: 'מצב עריכה', newSong: 'שיר חדש', addSongMenu: 'הוספת שיר',
-      editHint: 'הקישו על אקורד כדי לשנות או למחוק. הקישו על הקו המקווקו שמעל מילה כדי להוסיף אקורד. גררו אקורד למילה אחרת. הקישו על המילים כדי לערוך אותן.',
+      editHint: 'הקישו על אקורד כדי לשנות אותו, או על ה־✕ האדום כדי למחוק. הקישו על הקו המקווקו שמעל מילה כדי להוסיף אקורד. גררו אקורד למילה אחרת. הקישו על המילים כדי לערוך אותן.',
       songDetails: 'פרטי השיר', sectionType: 'סוג החלק', sectionLabel: 'כותרת', sec_other: 'אחר',
       addLine: 'שורה', addSection: 'חלק חדש', lineMenu: 'פעולות לשורה', insertBelow: 'שורה חדשה מתחת',
       deleteLine: 'מחיקת השורה', deleteSection: 'מחיקת החלק', deleteSectionQ: function (n) { return 'למחוק את החלק "' + n + '" וכל השורות שבו?'; },
@@ -623,7 +633,7 @@ CA.i18n = {
       accAuto: 'Auto', simplify: 'Simplify chords', capo: 'Capo', noCapo: 'No capo', capoN: function (n) { return 'Capo ' + n; },
       capoBanner: function (n, k) { return 'Capo ' + n + ' · ' + (k ? 'play ' + k + ' shapes' : 'chords shown are the shapes to play'); },
       edit: 'Edit', editMode: 'Edit mode', newSong: 'New song', addSongMenu: 'Add a song',
-      editHint: 'Tap a chord to change or delete it. Tap the dotted line above a word to add a chord. Drag a chord to another word. Tap the words to edit them.',
+      editHint: 'Tap a chord to change it, or its red ✕ to delete it. Tap the dotted line above a word to add a chord. Drag a chord to another word. Tap the words to edit them.',
       songDetails: 'Song details', sectionType: 'Section type', sectionLabel: 'Label', sec_other: 'Other',
       addLine: 'Line', addSection: 'New section', lineMenu: 'Line actions', insertBelow: 'New line below',
       deleteLine: 'Delete line', deleteSection: 'Delete section', deleteSectionQ: function (n) { return 'Delete the section “' + n + '” and all its lines?'; },
@@ -2750,7 +2760,15 @@ CA.views = {
           change(); redraw();
         }
       });
-      return b;
+      /* quick delete: an x on the chip (on hover with a mouse, always on touch screens) */
+      var x = h('button', { type: 'button', class: 'ca-ed-x', 'aria-label': t('del') + ' ' + c.chord, onclick: function (e) {
+        e.stopPropagation();
+        var i = l.chords.indexOf(c);
+        if (i < 0) return;
+        l.chords.splice(i, 1); change(); redraw();
+        CA.ui.toast(t('deleted') + ': ' + c.chord, { action: t('undo'), onAction: function () { l.chords.splice(i, 0, c); change(); redraw(); } });
+      } }, icon('x'));
+      return h('span', { class: 'ca-ed-chipw' }, b, x);
     };
     var addChord = function (l, at) {
       E.pick('').then(function (r) { if (r && r.chord) { l.chords.push({ at: at, chord: r.chord }); change(); redraw(); } });
