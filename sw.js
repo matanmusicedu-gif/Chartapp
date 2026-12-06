@@ -1,7 +1,7 @@
 /* Chartapp service worker: cache-first app shell.
    Bump VERSION on every release (keep it equal to CA.version in index.html),
    otherwise installed phones keep serving the old cached files. */
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 const CACHE = 'chartapp-' + VERSION;
 const SHELL = [
   './',

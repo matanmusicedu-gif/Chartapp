@@ -391,6 +391,8 @@ body.ca-body-proj{background:#000}
   font:800 14px/18px system-ui,sans-serif;text-align:center}
 .ca-recent{margin:10px 0 2px}
 .ca-root .ca-recent-chip{font-family:var(--ca-chord-font);font-weight:700}
+.ca-topbar-edit .ca-icon-btn[aria-disabled=true]{opacity:.35}
+[dir=rtl] .ca-hist-btn svg{transform:scaleX(-1)}
 .ca-ghost{position:fixed;z-index:140;pointer-events:none;opacity:.9;transform:scale(1.15);box-shadow:0 6px 18px rgba(0,0,0,.35);margin:0}
 /* notes (M5): sticky notes over the chart, a color per role */
 .ca-chart-wrap{position:relative}
@@ -461,7 +463,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.11.0';
+CA.version = '0.12.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -603,7 +605,7 @@ CA.i18n = {
       saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
       parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
       pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', showTabs: 'טאבים', tabNotShifted: 'הטאב כתוב בטונליות המקורית (בלי טרנספוז וקאפו)', addTab: 'טאב', tabPh: 'שורת אקורדים (לא חובה), ואז שורות הטאב', tabTemplateGuitar: 'גיטרה', tabTemplateBass: 'בס', theme: 'ערכת צבעים', th_classic: 'קלאסי', th_mono: 'שחור־לבן', th_sunset: 'כתום־צהוב', th_berry: 'ורוד־סגול', th_navy: 'נייבי', bgArt: 'רקע מצויר לפי הכלי שלי', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
-      columns: 'עמודות', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
+      columns: 'עמודות', undoEdit: 'ביטול פעולה (Ctrl+Z)', redoEdit: 'ביצוע מחדש (Ctrl+Shift+Z)', nothingToUndo: 'אין מה לבטל', nothingToRedo: 'אין מה לבצע מחדש', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
       transpose: 'טרנספוזיציה', transposeDown: 'חצי טון למטה', transposeUp: 'חצי טון למעלה', resetTranspose: 'חזרה לסולם המקורי',
@@ -711,7 +713,7 @@ CA.i18n = {
       saveSong: 'Save song', songSaved: 'Song saved',
       parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
       pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', showTabs: 'Tabs', tabNotShifted: 'Tab is in the original key (no transpose or capo)', addTab: 'Tab', tabPh: 'Chord row (optional), then the tab lines', tabTemplateGuitar: 'Guitar', tabTemplateBass: 'Bass', theme: 'Color theme', th_classic: 'Classic', th_mono: 'Mono', th_sunset: 'Sunset', th_berry: 'Berry', th_navy: 'Navy', bgArt: 'Drawn background for my instrument', maxWidth: 'Max line width', noLimit: 'Full',
-      columns: 'Columns', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
+      columns: 'Columns', undoEdit: 'Undo (Ctrl+Z)', redoEdit: 'Redo (Ctrl+Shift+Z)', nothingToUndo: 'Nothing to undo', nothingToRedo: 'Nothing to redo', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
       transpose: 'Transpose', transposeDown: 'Down a semitone', transposeUp: 'Up a semitone', resetTranspose: 'Back to the original key',
@@ -1959,6 +1961,8 @@ var ICONS = {
   swap: '<path d="M7 4l-3 3 3 3M4 7h12M17 20l3-3-3-3M20 17H8"/>',
   projector: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
   minus: '<path d="M5 12h14"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
   grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor"/><circle cx="15" cy="6" r="1.4" fill="currentColor"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="15" cy="12" r="1.4" fill="currentColor"/><circle cx="9" cy="18" r="1.4" fill="currentColor"/><circle cx="15" cy="18" r="1.4" fill="currentColor"/>',
   note: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/>',
   clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/>',
@@ -2932,9 +2936,56 @@ CA.views = {
       dirty = false;
       return CA.library.saveSong(s);
     };
-    var change = function () { dirty = true; clearTimeout(timer); timer = setTimeout(flush, 600); };
+    var snap = function () { return JSON.stringify({ title: s.title, artist: s.artist, key: s.key, source: s.source, dir: s.dir, sections: s.sections }); };
+    var hist = { undo: [], redo: [], cur: snap(), key: null, at: 0, max: 200 };
+    var change = function (typing) {
+      var now = snap();
+      if (now !== hist.cur) {
+        var merge = typing && typing === hist.key && Date.now() - hist.at < 1200;
+        if (!merge) { hist.undo.push(hist.cur); if (hist.undo.length > hist.max) hist.undo.shift(); }
+        hist.redo = []; hist.cur = now;
+      }
+      hist.key = typing || null; hist.at = Date.now();
+      paintHist();
+      dirty = true; clearTimeout(timer); timer = setTimeout(flush, 600);
+    };
+    var restore = function (json) {
+      var o = JSON.parse(json);
+      s.title = o.title; s.artist = o.artist; s.key = o.key; s.source = o.source; s.dir = o.dir; s.sections = o.sections;
+      hist.cur = json; hist.key = null;
+      titleIn.value = s.title; artistIn.value = s.artist; keyIn.value = s.key || ''; srcIn.value = (s.source && s.source.url) || '';
+      paintSum(); paintHist(); redraw();
+      dirty = true; clearTimeout(timer); timer = setTimeout(flush, 600);
+    };
+    var undo = function () {
+      if (!hist.undo.length) { CA.ui.toast(t('nothingToUndo')); return; }
+      hist.redo.push(hist.cur); restore(hist.undo.pop());
+    };
+    var redo = function () {
+      if (!hist.redo.length) { CA.ui.toast(t('nothingToRedo')); return; }
+      hist.undo.push(hist.cur); restore(hist.redo.pop());
+    };
+    var undoBtn = iconBtn('undo', t('undoEdit'), function () { undo(); }, 'ca-hist-btn'), redoBtn = iconBtn('redo', t('redoEdit'), function () { redo(); }, 'ca-hist-btn');
+    var paintHist = function () {
+      undoBtn.setAttribute('aria-disabled', String(!hist.undo.length));
+      redoBtn.setAttribute('aria-disabled', String(!hist.redo.length));
+    };
+    paintHist();
+    /* Ctrl+Z / Ctrl+Shift+Z (Cmd on a Mac; Ctrl+Y too). Inside a text box the browser's own text undo runs. */
+    var onKey = function (e) {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      var k = (e.key || '').toLowerCase();
+      if (k !== 'z' && k !== 'y') return;
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+      if (document.querySelector('.ca-sheet')) return;
+      e.preventDefault();
+      if (k === 'y' || e.shiftKey) redo(); else undo();
+    };
+    document.addEventListener('keydown', onKey);
     /* a brand-new song left completely empty is removed instead of kept as "Untitled" */
     var leave = function (goBack) {
+      document.removeEventListener('keydown', onKey);
       if (self._editSong === s.id) self._editSong = null;
       self._flushEdit = null;
       if (isEmpty()) return CA.library.deleteSong(s.id).then(function () { if (goBack) CA.router.replace(back); else self.render(); });
@@ -2954,12 +3005,12 @@ CA.views = {
     var field = function (label, ctl) { return h('div', { class: 'ca-field' }, h('label', {}, label, ctl)); };
     var sum = h('span', { class: 'ca-ed-sum', dir: 'auto' });
     var paintSum = function () { sum.textContent = [s.title || t('untitled'), s.artist, s.key].filter(Boolean).join(' · '); };
-    var titleIn = h('input', { class: 'ca-input', type: 'text', dir: 'auto', value: s.title, placeholder: t('untitled'), oninput: function () { s.title = titleIn.value; paintSum(); change(); } });
-    var artistIn = h('input', { class: 'ca-input', type: 'text', dir: 'auto', value: s.artist, oninput: function () { s.artist = artistIn.value; paintSum(); change(); } });
+    var titleIn = h('input', { class: 'ca-input', type: 'text', dir: 'auto', value: s.title, placeholder: t('untitled'), oninput: function () { s.title = titleIn.value; paintSum(); change('title'); } });
+    var artistIn = h('input', { class: 'ca-input', type: 'text', dir: 'auto', value: s.artist, oninput: function () { s.artist = artistIn.value; paintSum(); change('artist'); } });
     var keyIn = h('input', { class: 'ca-input', type: 'text', dir: 'ltr', value: s.key || '', placeholder: 'Am', autocapitalize: 'off', spellcheck: 'false',
-      oninput: function () { s.key = keyIn.value.trim() || null; paintSum(); change(); } });
+      oninput: function () { s.key = keyIn.value.trim() || null; paintSum(); change('key'); } });
     var srcIn = h('input', { class: 'ca-input', type: 'url', dir: 'ltr', value: (s.source && s.source.url) || '', placeholder: 'https://', autocapitalize: 'off', spellcheck: 'false',
-      oninput: function () { var u = srcIn.value.trim(); s.source = { site: CA.util.siteOf(u), url: u }; change(); } });
+      oninput: function () { var u = srcIn.value.trim(); s.source = { site: CA.util.siteOf(u), url: u }; change('src'); } });
     paintSum();
     /* collapsed for an existing song, open for a new one */
     var details = h('details', { class: 'ca-panel ca-ed-details', open: !s.title.trim() },
@@ -3117,7 +3168,7 @@ CA.views = {
             l.tab = r.tab.length ? r.tab : [''];
             l.chords = r.chords;
             ta.rows = ta.value.split('\n').length + 1;
-            change();
+            change('tab:' + l.id);
           });
           words.replaceChildren(ta);
           return;
@@ -3196,7 +3247,7 @@ CA.views = {
       sel.value = types.indexOf(sec.type) >= 0 ? sec.type : 'other';
       var lab = h('input', { class: 'ca-input ca-ed-label', type: 'text', dir: 'auto', value: sec.label, 'aria-label': t('sectionLabel'),
         placeholder: CA.render.label({ type: sec.type, label: '' }, s.dir) || t('sectionLabel'),
-        oninput: function () { sec.label = lab.value; change(); } });
+        oninput: function () { sec.label = lab.value; change('label:' + sec.id); } });
       var more = iconBtn('more', t('more'), function () {
         var items = [];
         if (si > 0) items.push({ value: 'up', label: t('moveUp'), icon: 'up' });
@@ -3241,7 +3292,7 @@ CA.views = {
         s.sections.push(newSection()); focusLine = s.sections[s.sections.length - 1].lines[0].id; change(); redraw();
       } }, icon('plus'), t('addSection')));
     return {
-      bar: { title: t('editMode'), cls: 'ca-topbar-edit', lead: h('span', { class: 'ca-topbar-logo' }, icon('edit')), actions: [
+      bar: { title: t('editMode'), cls: 'ca-topbar-edit', lead: h('span', { class: 'ca-topbar-logo' }, icon('edit')), actions: [undoBtn, redoBtn,
         h('button', { type: 'button', class: 'ca-btn ca-btn-sm ca-ed-done', onclick: function () { leave(isEmpty()); } }, t('done'))] },
       body: body, cls: 'ca-main-edit', rootCls: 'ca-editing',
       onEnter: function () { if (details.open && !s.title) titleIn.focus(); },
