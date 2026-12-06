@@ -15,6 +15,7 @@ The full Phase 1 spec is in [SPEC.md](SPEC.md).
 | `tests.html` | Unit tests for `CA.chord` (parse, transpose, simplify, capo, accidentals) and for edit mode (chords following a lyric edit). Open it in the browser; it loads the real `index.html` in a hidden frame and prints pass/fail |
 | `fixtures/` | Short made-up charts for each import format (Hebrew and English chords-over-lyrics, inline `[Am]`, ChordPro, a messy website copy). No real lyrics |
 | `tools/serve.js` | Local dev server only (`node tools/serve.js . 8080`). Not part of the app |
+| `tools/make-icons.ps1` | Redraws the app icons in `icons/` (Windows PowerShell: `powershell -File tools/make-icons.ps1 -out icons`). `icons/icon.svg` is the same logo by hand |
 
 No frameworks, no build step.
 

@@ -1,7 +1,7 @@
 /* Chartapp service worker: cache-first app shell.
    Bump VERSION on every release (keep it equal to CA.version in index.html),
    otherwise installed phones keep serving the old cached files. */
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 const CACHE = 'chartapp-' + VERSION;
 const SHELL = [
   './',
@@ -11,6 +11,7 @@ const SHELL = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
+  './icons/icon.svg',
   './fonts/figtree-latin.woff2',
   './fonts/noto-sans-hebrew.woff2',
   './fonts/nunito-latin.woff2',
