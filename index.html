@@ -377,6 +377,20 @@ body.ca-body-proj{background:#000}
 .ca-ed-text{font-size:20px}
 .ca-ed-addline{margin-top:8px}
 .ca-ed-addsec{margin-bottom:24px;border-style:dashed}
+.ca-root .ca-ed-grip{flex:none;align-self:center;width:24px;min-width:24px;height:40px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ca-muted);
+  display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.ca-root .ca-ed-grip svg{width:18px;height:18px}
+.ca-root .ca-ed-grip:hover{background:var(--ca-surface-2);color:var(--ca-text)}
+.ca-ed-line{position:relative}
+.ca-ed-line.ca-ed-line-drag{opacity:.45}
+.ca-ed-line.ca-ed-line-drag.ca-ed-line-copy{opacity:1}
+.ca-ed-line.ca-drop-before::before,.ca-ed-line.ca-drop-after::after{content:'';position:absolute;inset-inline:0;height:4px;border-radius:2px;background:var(--ca-accent);z-index:3}
+.ca-ed-line.ca-drop-before::before{top:-2px}
+.ca-ed-line.ca-drop-after::after{bottom:-2px}
+.ca-ghost.ca-ghost-copy::after{content:'+';position:absolute;top:-9px;inset-inline-end:-9px;width:18px;height:18px;border-radius:50%;background:var(--ca-accent);color:#fff;
+  font:800 14px/18px system-ui,sans-serif;text-align:center}
+.ca-recent{margin:10px 0 2px}
+.ca-root .ca-recent-chip{font-family:var(--ca-chord-font);font-weight:700}
 .ca-ghost{position:fixed;z-index:140;pointer-events:none;opacity:.9;transform:scale(1.15);box-shadow:0 6px 18px rgba(0,0,0,.35);margin:0}
 /* notes (M5): sticky notes over the chart, a color per role */
 .ca-chart-wrap{position:relative}
@@ -447,7 +461,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.10.0';
+CA.version = '0.11.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -461,7 +475,7 @@ CA.config = {
   noteFs: 22,
   /* accidentals: 'auto' (keep the original spelling until transposed), 'sharp' or 'flat' */
   viewDefaults: { transpose: 0, capo: 0, accidentals: 'auto', simplify: false,
-    fontSize: 22, maxWidth: 900, columns: 1, chordPos: 'above' },
+    fontSize: 22, maxWidth: 900, columns: 1, chordPos: 'above', show: 'all' },
   fontMin: 12, fontMax: 72,
   maxWidthMin: 320, maxWidthFull: 1600, /* a max width at maxWidthFull means "no limit" */
   /* color themes: CSS class ca-th-<id> (classic = the base colors); dots = the swatch in the picker */
@@ -472,8 +486,9 @@ CA.config = {
     { id: 'berry', dots: ['#2c2833', '#b8338f', '#e879c6'] },
     { id: 'navy', dots: ['#0f2147', '#1d4ea8', '#9ec0ff'] }
   ],
+  recentMax: 8, /* recently used chords offered in the chord picker */
   chordFonts: ['basic', 'soft', 'round'], /* CSS class ca-chf-<id>; 'basic' = the app font */
-  layoutKeys: ['fontSize', 'maxWidth', 'columns', 'chordPos'], /* what "save as my default" copies */
+  layoutKeys: ['fontSize', 'maxWidth', 'columns', 'chordPos', 'show'], /* what "save as my default" copies */
   backupFormat: 'chartapp-backup',
   backupVersion: 1,
   /* chord-site search pages. {q} is replaced by the encoded query.
@@ -588,14 +603,14 @@ CA.i18n = {
       saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
       parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
       pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', showTabs: 'טאבים', tabNotShifted: 'הטאב כתוב בטונליות המקורית (בלי טרנספוז וקאפו)', addTab: 'טאב', tabPh: 'שורת אקורדים (לא חובה), ואז שורות הטאב', tabTemplateGuitar: 'גיטרה', tabTemplateBass: 'בס', theme: 'ערכת צבעים', th_classic: 'קלאסי', th_mono: 'שחור־לבן', th_sunset: 'כתום־צהוב', th_berry: 'ורוד־סגול', th_navy: 'נייבי', bgArt: 'רקע מצויר לפי הכלי שלי', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
-      columns: 'עמודות', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
+      columns: 'עמודות', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
       transpose: 'טרנספוזיציה', transposeDown: 'חצי טון למטה', transposeUp: 'חצי טון למעלה', resetTranspose: 'חזרה לסולם המקורי',
       accAuto: 'אוטומטי', simplify: 'פישוט אקורדים', capo: 'קאפו', noCapo: 'בלי קאפו', capoN: function (n) { return 'קאפו ' + n; },
       capoBanner: function (n, k) { return 'קאפו ' + n + ' · ' + (k ? 'מנגנים צורות של ' + k : 'האקורדים הם הצורות לנגינה'); },
       edit: 'עריכה', editMode: 'מצב עריכה', newSong: 'שיר חדש', addSongMenu: 'הוספת שיר',
-      editHint: 'הקישו על אקורד כדי לשנות אותו, או על ה־✕ האדום כדי למחוק. הקישו על הקו המקווקו שמעל מילה כדי להוסיף אקורד. גררו אקורד למילה אחרת. הקישו על המילים כדי לערוך אותן.',
+      editHint: 'הקישו על אקורד כדי לשנות אותו, או על ה־✕ האדום כדי למחוק. הקישו על הקו המקווקו שמעל מילה כדי להוסיף אקורד. גררו אקורד למילה אחרת, ושורה בידית ⠿ שלה. במחשב, Alt + גרירה מעתיק במקום להזיז. הקישו על המילים כדי לערוך אותן.',
       songDetails: 'פרטי השיר', sectionType: 'סוג החלק', sectionLabel: 'כותרת', sec_other: 'אחר',
       addLine: 'שורה', addSection: 'חלק חדש', lineMenu: 'פעולות לשורה', insertBelow: 'שורה חדשה מתחת',
       deleteLine: 'מחיקת השורה', deleteSection: 'מחיקת החלק', deleteSectionQ: function (n) { return 'למחוק את החלק "' + n + '" וכל השורות שבו?'; },
@@ -696,14 +711,14 @@ CA.i18n = {
       saveSong: 'Save song', songSaved: 'Song saved',
       parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
       pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', showTabs: 'Tabs', tabNotShifted: 'Tab is in the original key (no transpose or capo)', addTab: 'Tab', tabPh: 'Chord row (optional), then the tab lines', tabTemplateGuitar: 'Guitar', tabTemplateBass: 'Bass', theme: 'Color theme', th_classic: 'Classic', th_mono: 'Mono', th_sunset: 'Sunset', th_berry: 'Berry', th_navy: 'Navy', bgArt: 'Drawn background for my instrument', maxWidth: 'Max line width', noLimit: 'Full',
-      columns: 'Columns', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
+      columns: 'Columns', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
       transpose: 'Transpose', transposeDown: 'Down a semitone', transposeUp: 'Up a semitone', resetTranspose: 'Back to the original key',
       accAuto: 'Auto', simplify: 'Simplify chords', capo: 'Capo', noCapo: 'No capo', capoN: function (n) { return 'Capo ' + n; },
       capoBanner: function (n, k) { return 'Capo ' + n + ' · ' + (k ? 'play ' + k + ' shapes' : 'chords shown are the shapes to play'); },
       edit: 'Edit', editMode: 'Edit mode', newSong: 'New song', addSongMenu: 'Add a song',
-      editHint: 'Tap a chord to change it, or its red ✕ to delete it. Tap the dotted line above a word to add a chord. Drag a chord to another word. Tap the words to edit them.',
+      editHint: 'Tap a chord to change it, or its red ✕ to delete it. Tap the dotted line above a word to add a chord. Drag a chord to another word, and a line by its ⠿ handle. On a computer, Alt + drag copies instead of moving. Tap the words to edit them.',
       songDetails: 'Song details', sectionType: 'Section type', sectionLabel: 'Label', sec_other: 'Other',
       addLine: 'Line', addSection: 'New section', lineMenu: 'Line actions', insertBelow: 'New line below',
       deleteLine: 'Delete line', deleteSection: 'Delete section', deleteSectionQ: function (n) { return 'Delete the section “' + n + '” and all its lines?'; },
@@ -1944,6 +1959,7 @@ var ICONS = {
   swap: '<path d="M7 4l-3 3 3 3M4 7h12M17 20l3-3-3-3M20 17H8"/>',
   projector: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
   minus: '<path d="M5 12h14"/>',
+  grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor"/><circle cx="15" cy="6" r="1.4" fill="currentColor"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="15" cy="12" r="1.4" fill="currentColor"/><circle cx="9" cy="18" r="1.4" fill="currentColor"/><circle cx="15" cy="18" r="1.4" fill="currentColor"/>',
   note: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/>',
   clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/>',
   allsongs: '<path d="M3 6h12M3 12h12M3 18h8"/><path d="M19 16V5l3 1"/><circle cx="17.5" cy="17" r="2"/>'
@@ -2075,13 +2091,14 @@ CA.ui = {
     });
     return wrap;
   },
-  /* pointer drag with a tap fallback. o: {onTap, onStart, onMove(x,y,dx,dy), onEnd(x,y,dx,dy), ghost:true}
-     A press that moves less than 6px is a tap. Near the screen edges the page scrolls. */
+  /* pointer drag with a tap fallback. o: {onTap, onStart, onMove(x,y,dx,dy,alt), onEnd(x,y,dx,dy,cancelled,alt), ghost:true}
+     A press that moves less than 6px is a tap. Near the screen edges the page scrolls.
+     alt: the Alt (Option) key was held at the start or is held now: the caller copies instead of moving. */
   drag: function (el, o) {
     el.style.touchAction = 'none';
     el.addEventListener('pointerdown', function (e) {
       if (e.button !== 0) return;
-      var sx = e.clientX, sy = e.clientY, dragging = false, ghost = null, id = e.pointerId;
+      var sx = e.clientX, sy = e.clientY, dragging = false, ghost = null, id = e.pointerId, alt0 = e.altKey;
       try { el.setPointerCapture(id); } catch (err) { /* ignore */ }
       var move = function (ev) {
         if (ev.pointerId !== id) return;
@@ -2097,9 +2114,10 @@ CA.ui = {
         }
         if (!dragging) return;
         ev.preventDefault();
-        if (ghost) { ghost.style.left = (ev.clientX - el.offsetWidth / 2) + 'px'; ghost.style.top = (ev.clientY - el.offsetHeight / 2) + 'px'; }
+        var alt = alt0 || ev.altKey;
+        if (ghost) { ghost.style.left = (ev.clientX - el.offsetWidth / 2) + 'px'; ghost.style.top = (ev.clientY - el.offsetHeight / 2) + 'px'; ghost.classList.toggle('ca-ghost-copy', alt); }
         if (ev.clientY < 90) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
-        if (o.onMove) o.onMove(ev.clientX, ev.clientY, dx, dy);
+        if (o.onMove) o.onMove(ev.clientX, ev.clientY, dx, dy, alt);
       };
       var up = function (ev) {
         if (ev.pointerId !== id) return;
@@ -2107,7 +2125,7 @@ CA.ui = {
         el.removeEventListener('pointerup', up);
         el.removeEventListener('pointercancel', up);
         if (ghost) ghost.remove();
-        if (dragging) { if (o.onEnd) o.onEnd(ev.clientX, ev.clientY, ev.clientX - sx, ev.clientY - sy, ev.type === 'pointercancel'); }
+        if (dragging) { if (o.onEnd) o.onEnd(ev.clientX, ev.clientY, ev.clientX - sx, ev.clientY - sy, ev.type === 'pointercancel', alt0 || ev.altKey); }
         else if (ev.type === 'pointerup' && o.onTap) o.onTap();
       };
       el.addEventListener('pointermove', move);
@@ -2205,8 +2223,12 @@ CA.render = {
       shifted ? h('div', { class: 'ca-tab-note', dir: 'auto' }, t('tabNotShifted')) : null);
   },
   line: function (line, view) {
+    var self = this, lyr = line.lyrics || '', chords = line.chords || [], show = view && view.show;
+    /* "lyrics only" hides chords, chord-only lines and tabs; "chords only" keeps each line's chords as a row */
+    if (show === 'lyrics') return line.tab || !lyr.trim() ? h('div', { class: 'ca-line ca-line-off', hidden: true }) : h('div', { class: 'ca-line ca-line-plain' }, lyr);
     if (line.tab) return this.tab(line, view);
-    var self = this, lyr = line.lyrics || '', chords = line.chords || [];
+    if (show === 'chords') return chords.length ? h('div', { class: 'ca-line ca-line-chords' }, chords.map(function (c) { return self.chordEl(c.chord, view, 'ca-seg-c'); }))
+      : h('div', { class: 'ca-line ca-line-off', hidden: true });
     if (!chords.length) return h('div', { class: 'ca-line ca-line-plain' }, lyr || ' ');
     if (!lyr.trim()) return h('div', { class: 'ca-line ca-line-chords' }, chords.map(function (c) { return self.chordEl(c.chord, view, 'ca-seg-c'); }));
     var p = this.pieces(line);
@@ -2238,7 +2260,7 @@ CA.render = {
     view = Object.assign({}, view || song.view || CA.config.viewDefaults);
     Object.assign(view, CA.chord.opts(song, view, CA.state.profile));
     if (view.showTabs === undefined) view.showTabs = this.showTabs();
-    var el = h('div', { class: 'ca-chart' + (+view.columns === 2 ? ' ca-cols-2' : '') + (view.chordPos === 'inline' ? ' ca-pos-inline' : ''), dir: song.dir || 'auto' },
+    var el = h('div', { class: 'ca-chart' + (+view.columns === 2 ? ' ca-cols-2' : '') + (view.chordPos === 'inline' ? ' ca-pos-inline' : '') + (view.show === 'chords' || view.show === 'lyrics' ? ' ca-show-' + view.show : ''), dir: song.dir || 'auto' },
       (song.sections || []).map(function (sec) {
         var label = self.label(sec, song.dir);
         return h('section', { class: 'ca-sec ca-sec-' + self.secClass(sec.type) },
@@ -2278,6 +2300,15 @@ CA.editor = {
     return { root: p.root, acc: p.accidental, suf: p.suffix, bass: p.bass ? p.bass.root : '', bassAcc: p.bass ? p.bass.accidental : '' };
   },
   compose: function (st) { return st.root ? st.root + st.acc + st.suf + (st.bass ? '/' + st.bass + st.bassAcc : '') : ''; },
+  /* recently used chords, newest first, kept in prefs */
+  recent: function () { var r = CA.state.prefs && CA.state.prefs.recentChords; return Array.isArray(r) ? r.slice(0, CA.config.recentMax) : []; },
+  remember: function (chord) {
+    if (!chord || !CA.state.prefs) return;
+    var r = this.recent().filter(function (c) { return c !== chord; });
+    r.unshift(chord);
+    CA.state.prefs.recentChords = r.slice(0, CA.config.recentMax);
+    CA.prefs.save();
+  },
   /* chord picker sheet. Resolves {chord}, {del:true} or null (cancel). */
   pick: function (tok) {
     var self = this, st = this.split(tok || '');
@@ -2316,14 +2347,24 @@ CA.editor = {
     var get = function () {
       var v = inp.value.replace(/\s+/g, '');
       if (!v) { if (tok) return { del: true }; inp.focus(); return undefined; }
+      self.remember(v);
       return { chord: v };
+    };
+    /* one tap on a recent chord picks it and closes the sheet */
+    var recent = this.recent();
+    var recentRow = function (close) {
+      if (!recent.length) return null;
+      return h('div', { class: 'ca-recent' }, h('div', { class: 'ca-field-label' }, t('recentChords')),
+        h('div', { class: 'ca-picker-row', dir: 'ltr' }, recent.map(function (c) {
+          return h('button', { type: 'button', class: 'ca-chip ca-chip-sm ca-recent-chip', 'aria-pressed': String(c === tok), onclick: function () { self.remember(c); close({ chord: c }); } }, c);
+        })));
     };
     var acts = [{ label: t('cancel'), value: null }, { label: t('save'), kind: 'primary', get: get }];
     if (tok) acts.unshift({ label: t('del'), kind: 'danger', value: { del: true } });
     return CA.ui.sheet({
       title: t('chord'),
       body: function (close) {
-        return h('form', { onsubmit: function (e) { e.preventDefault(); var v = get(); if (v !== undefined) close(v); } }, inp, warn, rows);
+        return h('form', { onsubmit: function (e) { e.preventDefault(); var v = get(); if (v !== undefined) close(v); } }, inp, warn, recentRow(close), rows);
       },
       actions: acts
     });
@@ -2957,12 +2998,12 @@ CA.views = {
         },
         onStart: function () { b.classList.add('ca-dragging'); },
         onMove: function (x, y) { hover(x, y); },
-        onEnd: function (x, y, dx, dy, cancelled) {
+        onEnd: function (x, y, dx, dy, cancelled, copy) {
           hover(null);
           b.classList.remove('ca-dragging');
           var tg = cancelled ? null : slotAt(x, y);
           if (!tg || (tg.before === c)) return;
-          l.chords.splice(l.chords.indexOf(c), 1);
+          if (!copy) l.chords.splice(l.chords.indexOf(c), 1);
           var moved = { at: tg.at, chord: c.chord }, list = tg.line.chords;
           var bi = tg.row && tg.before ? list.indexOf(tg.before) : -1;
           if (bi >= 0) list.splice(bi, 0, moved); else list.push(moved);
@@ -2978,6 +3019,67 @@ CA.views = {
         CA.ui.toast(t('deleted') + ': ' + c.chord, { action: t('undo'), onAction: function () { l.chords.splice(i, 0, c); change(); redraw(); } });
       } }, icon('x'));
       return h('span', { class: 'ca-ed-chipw' }, b, x);
+    };
+    /* line drag: the drop goes before or after the line under the pointer, in any section */
+    var lineEls = new Map(), lineMark = null;
+    var lineAt = function (x, y) {
+      var el = document.elementFromPoint(x, y), row = el && el.closest('.ca-ed-line');
+      if (!row || !lineEls.has(row)) {
+        /* over a section header or its add-row: first or last place in that section */
+        var secBox = el && el.closest('.ca-ed-sec'), rows = secBox ? secBox.querySelectorAll(':scope > .ca-ed-line') : [];
+        if (!rows.length) return null;
+        var head = el.closest('.ca-ed-sec-h');
+        row = head ? rows[0] : rows[rows.length - 1];
+        return { el: row, t: lineEls.get(row), after: !head };
+      }
+      var r = row.getBoundingClientRect();
+      return { el: row, t: lineEls.get(row), after: y > r.top + r.height / 2 };
+    };
+    var markLine = function (tg) {
+      if (lineMark) lineMark.classList.remove('ca-drop-before', 'ca-drop-after');
+      lineMark = tg ? tg.el : null;
+      if (tg) tg.el.classList.add(tg.after ? 'ca-drop-after' : 'ca-drop-before');
+    };
+    var cloneLine = function (l) {
+      var c = JSON.parse(JSON.stringify(l));
+      c.id = CA.util.id('l');
+      return c;
+    };
+    var gripEl = function (sec, l, row) {
+      var g = h('button', { type: 'button', class: 'ca-ed-grip', 'aria-label': t('moveLine'), title: t('moveLine') }, icon('grip'));
+      CA.ui.drag(g, {
+        ghost: false,
+        onStart: function () { row.classList.add('ca-ed-line-drag'); },
+        onMove: function (x, y, dx, dy, alt) {
+          row.classList.toggle('ca-ed-line-copy', !!alt);
+          var tg = lineAt(x, y);
+          markLine(tg && tg.t && (tg.t.l !== l || alt) ? tg : null);
+        },
+        onEnd: function (x, y, dx, dy, cancelled, copy) {
+          markLine(null);
+          row.classList.remove('ca-ed-line-drag', 'ca-ed-line-copy');
+          var tg = cancelled ? null : lineAt(x, y);
+          if (!tg || !tg.t || (tg.t.l === l && !copy)) return;
+          var moving = copy ? cloneLine(l) : l;
+          if (!copy) sec.lines.splice(sec.lines.indexOf(l), 1);
+          var dest = tg.t.sec.lines, i = dest.indexOf(tg.t.l);
+          dest.splice(tg.after ? i + 1 : i, 0, moving);
+          change(); redraw();
+          if (copy) CA.ui.toast(t('copied'));
+        }
+      });
+      /* keyboard: arrow up / down move the line within its section */
+      g.addEventListener('keydown', function (e) {
+        var i = sec.lines.indexOf(l), j = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -2;
+        if (j === -2) return;
+        e.preventDefault();
+        if (swap(sec.lines, i, j)) {
+          change(); redraw();
+          var rows = Array.from(lineEls.keys()), r = rows.filter(function (x) { return lineEls.get(x).l === l; })[0];
+          if (r) r.querySelector('.ca-ed-grip').focus();
+        }
+      });
+      return g;
     };
     var addChord = function (l, at) {
       E.pick('').then(function (r) { if (r && r.chord) { l.chords.push({ at: at, chord: r.chord }); change(); redraw(); } });
@@ -3079,7 +3181,11 @@ CA.views = {
         sec.lines.splice(i, 1); change(); redraw();
         CA.ui.toast(t('deleted'), { action: t('undo'), onAction: function () { sec.lines.splice(i, 0, l); change(); redraw(); } });
       } }, icon('x'));
-      return s.dir === 'rtl' ? h('div', { class: 'ca-ed-line' }, delX, words, menu) : h('div', { class: 'ca-ed-line' }, menu, words, delX);
+      var row = h('div', { class: 'ca-ed-line' });
+      var grip = gripEl(sec, l, row);
+      row.append.apply(row, s.dir === 'rtl' ? [delX, words, menu, grip] : [grip, menu, words, delX]);
+      lineEls.set(row, { sec: sec, l: l });
+      return row;
     };
 
     /* ---- one section: type, label, move, delete; its lines; add line ---- */
@@ -3123,7 +3229,7 @@ CA.views = {
 
     var box = h('div', { class: 'ca-ed-sections' });
     var redraw = function () {
-      slots = new Map();
+      slots = new Map(); lineEls = new Map(); lineMark = null;
       box.setAttribute('dir', s.dir);
       box.replaceChildren.apply(box, s.sections.length ? s.sections.map(secEl) : [h('div', { class: 'ca-empty' }, t('noSections'))]);
     };
@@ -3214,9 +3320,13 @@ CA.views = {
       return c ? (parseFloat(getComputedStyle(c).fontSize) || CA.config.noteFs) / CA.config.noteFs : 1;
     };
     var visible = function (n) { return !CA.state.prefs.myNotesOnly || n.role === 'everyone' || n.role === self.myRole(); };
-    var lines = function () { return Array.prototype.slice.call(wrap.querySelectorAll('.ca-line[data-lid]')); };
+    var allLines = function () { return Array.prototype.slice.call(wrap.querySelectorAll('.ca-line[data-lid]')); };
+    var lines = function () { return allLines().filter(function (l) { return !l.hidden; }); };
     var lineFor = function (n) {
-      return lines().filter(function (l) { return l.getAttribute('data-lid') === n.lineId; })[0] || lines()[0] || null;
+      var all = allLines(), i = -1;
+      for (var k = 0; k < all.length; k++) if (all[k].getAttribute('data-lid') === n.lineId) { i = k; break; }
+      while (i >= 0 && all[i].hidden) i--;
+      return i >= 0 ? all[i] : lines()[0] || null;
     };
     /* nearest line to a point: vertical distance first, then horizontal (two columns) */
     var nearest = function (x, y) {
@@ -3365,6 +3475,7 @@ CA.views = {
               h('span', { class: 'ca-chf-sample', style: f === 'basic' ? null : 'font-family:' + (f === 'soft' ? '"CA Soft"' : '"CA Round"') }, 'F#m7'),
               h('span', { class: 'ca-chf-name' }, t('chf_' + f))) };
           }), CA.state.prefs.chordFont || 'basic', function (f) { CA.prefs.setChordFont(f); })),
+          field(t('show'), CA.ui.choice(['all', 'lyrics', 'chords'].map(function (k) { return { value: k, label: t('show_' + k) }; }), v.show || 'all', function (k) { v.show = k; draw(); saveView(); })),
           field(t('chordPos'), CA.ui.choice([{ value: 'above', label: t('posAbove') }, { value: 'inline', label: t('posInline') }], v.chordPos, function (p) { v.chordPos = p; draw(); saveView(); })),
           field(t('direction'), CA.ui.choice([{ value: 'rtl', label: t('dirRtl') }, { value: 'ltr', label: t('dirLtr') }], s.dir, function (d) { s.dir = d; draw(); CA.library.saveSong(s); })),
           h('div', { class: 'ca-field' }, CA.ui.switchRow(t('darkMode'), CA.state.prefs.dark, function (on) { CA.prefs.setDark(on); })),

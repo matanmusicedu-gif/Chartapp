@@ -174,6 +174,27 @@
     check('tab text round trip', IM.tabFromText(IM.tabToText(intro.lines[0])), { tab: intro.lines[0].tab, chords: intro.lines[0].chords });
     check('normalize keeps a tab line', CA.song.normalize(tabSong).sections[0].lines[0].tab.length, 2);
 
+    group('show: lyrics only / chords only');
+    var R = CA.render, both = { lyrics: 'hello world', chords: [{ at: 0, chord: 'C' }, { at: 6, chord: 'G' }] };
+    var chordRow = { lyrics: '', chords: [{ at: 0, chord: 'Am' }] }, words = { lyrics: 'just words', chords: [] };
+    var txt = function (el) { return el.hidden ? '(hidden)' : el.textContent.replace(/\s+/g, ' ').trim(); };
+    check('lyrics only: a line keeps its words, no chords', txt(R.line(both, { show: 'lyrics' })), 'hello world');
+    check('lyrics only: a chord-only line is hidden', txt(R.line(chordRow, { show: 'lyrics' })), '(hidden)');
+    check('lyrics only: a tab is hidden', txt(R.line(intro.lines[0], { show: 'lyrics', showTabs: true })), '(hidden)');
+    check('chords only: a line becomes its chord row', txt(R.line(both, { show: 'chords' })), 'CG');
+    check('chords only: a words-only line is hidden', txt(R.line(words, { show: 'chords' })), '(hidden)');
+    check('everything: words and chords', txt(R.line(both, {})).indexOf('hello') >= 0 && txt(R.line(both, {})).indexOf('G') >= 0, true);
+
+    group('recent chords');
+    var E = CA.editor, savedPrefs = CA.state.prefs, savedSave = CA.prefs.save;
+    CA.state.prefs = {}; CA.prefs.save = function () { return Promise.resolve(); };
+    try {
+      ['C', 'G', 'Am', 'G'].forEach(function (c) { E.remember(c); });
+      check('newest first, no repeats', E.recent(), ['G', 'Am', 'C']);
+      for (var ri = 0; ri < 12; ri++) E.remember('X' + ri);
+      check('kept to the limit', E.recent().length, CA.config.recentMax);
+    } finally { CA.state.prefs = savedPrefs; CA.prefs.save = savedSave; }
+
     var sum = document.getElementById('sum');
     sum.textContent = (fail ? '✗ ' : '✓ ') + pass + ' passed, ' + fail + ' failed';
     sum.className = 'sum ' + (fail ? 'bad' : 'ok');

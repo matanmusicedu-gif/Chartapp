@@ -51,6 +51,10 @@ Open copies of the app then show a “new version ready · Reload” message.
 
 **Tabs:** guitar/bass tab blocks (`e|--3--5--|` staff lines, with an optional chord line above) are kept as tab lines: `{lyrics: '', chords: [{at: column, chord}], tab: ['e|…', 'B|…', …]}`. They are shown to guitar and bass players by default (the “טאבים” chip switches them for anyone); others see just the chord row. Transpose and capo change the chords above a tab, not its fret numbers. In edit mode a tab is a plain-text box, and “+ טאב” adds an empty staff.
 
+**Editing shortcuts:** each line has a ⠿ handle to drag it up or down (into another section too). On a computer, holding Alt (Option on a Mac) while dragging a chord or a line copies it instead of moving it. The chord picker shows your 8 most recent chords (`prefs.recentChords`); one tap adds one.
+
+**What to show** (Aa sheet → “מה להציג”): everything, lyrics only, or chords only. Saved per song in `view.show`, and copied by “save as my default”.
+
 The site and URL are saved with the song (`source`) and shown as “מקור: Tab4U ↗” on the song page.
 
 **Fixing a site’s search link:** every search URL lives in `CA.config.searchSites` in `index.html` (`{q}` is replaced by the search text). `domain` is how a pasted or shared URL is recognised. Nagnu takes no query in its URL, so the app copies the query and opens its search page (`copyQuery: true`).
