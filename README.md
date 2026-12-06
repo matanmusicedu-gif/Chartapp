@@ -51,7 +51,7 @@ Open copies of the app then show a “new version ready · Reload” message.
 
 **Tabs:** guitar/bass tab blocks (`e|--3--5--|` staff lines, with an optional chord line above) are kept as tab lines: `{lyrics: '', chords: [{at: column, chord}], tab: ['e|…', 'B|…', …]}`. They are shown to guitar and bass players by default (the “טאבים” chip switches them for anyone); others see just the chord row. Transpose and capo change the chords above a tab, not its fret numbers. In edit mode a tab is a plain-text box, and “+ טאב” adds an empty staff.
 
-**Editing shortcuts:** undo and redo with the arrows in the edit bar or Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y, and Cmd on a Mac); the history lasts until you leave edit mode, and typing in one field counts as one step. Each line haseach line has a ⠿ handle to drag it up or down (into another section too). On a computer, holding Alt (Option on a Mac) while dragging a chord or a line copies it instead of moving it. The chord picker shows your 8 most recent chords (`prefs.recentChords`); one tap adds one.
+**Editing shortcuts:** undo and redo with the arrows in the edit bar or Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y, and Cmd on a Mac); the history lasts until you leave edit mode, and typing in one field counts as one step. Each line has a ⠿ handle to drag it up or down (into another section too). On a computer, holding Alt (Option on a Mac) while dragging a chord or a line copies it instead of moving it. The chord picker shows your 8 most recent chords (`prefs.recentChords`); one tap adds one.
 
 **What to show** (Aa sheet → “מה להציג”): everything, lyrics only, or chords only. Saved per song in `view.show`, and copied by “save as my default”.
 
