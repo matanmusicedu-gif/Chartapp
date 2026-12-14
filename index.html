@@ -394,6 +394,24 @@ body.ca-body-proj{background:#000}
 .ca-root .ca-recent-chip{font-family:var(--ca-chord-font);font-weight:700}
 .ca-topbar-edit .ca-icon-btn[aria-disabled=true]{opacity:.35}
 [dir=rtl] .ca-hist-btn svg{transform:scaleX(-1)}
+/* print / PDF: a copy of the charts outside the app; only it is printed */
+.ca-print{display:none}
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff!important}
+  body > :not(.ca-print){display:none!important}
+  .ca-print{display:block;color:#000;--ca-text:#000;--ca-muted:#555;--ca-chord:#1f4fbf;--ca-sec-verse:#2f6fde;--ca-sec-chorus:#e8590c;--ca-sec-bridge:#8e44d6;--ca-sec-other:#6b7a90;
+    font-family:"CA Latin","CA Hebrew",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ca-print.ca-print-bw{--ca-chord:#000;--ca-sec-verse:#555;--ca-sec-chorus:#000;--ca-sec-bridge:#888;--ca-sec-other:#aaa}
+  .ca-print [hidden]{display:none!important}
+  .ca-print-song + .ca-print-song{break-before:page}
+  .ca-print-h{margin:0 0 14px;padding-bottom:6px;border-bottom:1.5px solid #000}
+  .ca-print-h h1{margin:0;font-size:24px;line-height:1.2}
+  .ca-print-meta{margin-top:2px;font-size:13px;color:#444}
+  .ca-print .ca-chart{max-width:none;margin:0}
+  .ca-print .ca-line{break-inside:avoid}
+  .ca-print .ca-tab{overflow:visible}
+}
 .ca-ghost{position:fixed;z-index:140;pointer-events:none;opacity:.9;transform:scale(1.15);box-shadow:0 6px 18px rgba(0,0,0,.35);margin:0}
 /* notes (M5): sticky notes over the chart, a color per role */
 .ca-chart-wrap{position:relative}
@@ -464,7 +482,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.13.0';
+CA.version = '0.14.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -606,7 +624,7 @@ CA.i18n = {
       saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
       parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
       pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', showTabs: 'טאבים', tabNotShifted: 'הטאב כתוב בטונליות המקורית (בלי טרנספוז וקאפו)', addTab: 'טאב', tabPh: 'שורת אקורדים (לא חובה), ואז שורות הטאב', tabTemplateGuitar: 'גיטרה', tabTemplateBass: 'בס', theme: 'ערכת צבעים', th_classic: 'קלאסי', th_mono: 'שחור־לבן', th_sunset: 'כתום־צהוב', th_berry: 'ורוד־סגול', th_navy: 'נייבי', bgArt: 'רקע מצויר לפי הכלי שלי', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
-      columns: 'עמודות', undoEdit: 'ביטול פעולה (Ctrl+Z)', redoEdit: 'ביצוע מחדש (Ctrl+Shift+Z)', nothingToUndo: 'אין מה לבטל', nothingToRedo: 'אין מה לבצע מחדש', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
+      columns: 'עמודות', printPdf: 'הדפסה / PDF', printSize: 'גודל טקסט', size_s: 'קטן', size_m: 'בינוני', size_l: 'גדול', printInk: 'צבע', ink_color: 'צבעוני', ink_bw: 'שחור־לבן', printGo: 'הדפסה', printHint: 'בחלון ההדפסה בחרו "שמירה כ־PDF" כדי לקבל קובץ. כל שיר מתחיל בעמוד חדש. ההדפסה לפי התצוגה שלכם: טרנספוז, קאפו ומה להציג.', printSongs: function (n) { return n === 1 ? 'שיר אחד' : n + ' שירים'; }, undoEdit: 'ביטול פעולה (Ctrl+Z)', redoEdit: 'ביצוע מחדש (Ctrl+Shift+Z)', nothingToUndo: 'אין מה לבטל', nothingToRedo: 'אין מה לבצע מחדש', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
       transpose: 'טרנספוזיציה', transposeDown: 'חצי טון למטה', transposeUp: 'חצי טון למעלה', resetTranspose: 'חזרה לסולם המקורי',
@@ -714,7 +732,7 @@ CA.i18n = {
       saveSong: 'Save song', songSaved: 'Song saved',
       parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
       pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', showTabs: 'Tabs', tabNotShifted: 'Tab is in the original key (no transpose or capo)', addTab: 'Tab', tabPh: 'Chord row (optional), then the tab lines', tabTemplateGuitar: 'Guitar', tabTemplateBass: 'Bass', theme: 'Color theme', th_classic: 'Classic', th_mono: 'Mono', th_sunset: 'Sunset', th_berry: 'Berry', th_navy: 'Navy', bgArt: 'Drawn background for my instrument', maxWidth: 'Max line width', noLimit: 'Full',
-      columns: 'Columns', undoEdit: 'Undo (Ctrl+Z)', redoEdit: 'Redo (Ctrl+Shift+Z)', nothingToUndo: 'Nothing to undo', nothingToRedo: 'Nothing to redo', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
+      columns: 'Columns', printPdf: 'Print / PDF', printSize: 'Text size', size_s: 'Small', size_m: 'Medium', size_l: 'Large', printInk: 'Color', ink_color: 'Color', ink_bw: 'Black and white', printGo: 'Print', printHint: 'In the print window choose "Save as PDF" to get a file. Each song starts on a new page. It prints your view: transpose, capo and what to show.', printSongs: function (n) { return n === 1 ? '1 song' : n + ' songs'; }, undoEdit: 'Undo (Ctrl+Z)', redoEdit: 'Redo (Ctrl+Shift+Z)', nothingToUndo: 'Nothing to undo', nothingToRedo: 'Nothing to redo', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
       transpose: 'Transpose', transposeDown: 'Down a semitone', transposeUp: 'Up a semitone', resetTranspose: 'Back to the original key',
@@ -1962,6 +1980,7 @@ var ICONS = {
   swap: '<path d="M7 4l-3 3 3 3M4 7h12M17 20l3-3-3-3M20 17H8"/>',
   projector: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
   minus: '<path d="M5 12h14"/>',
+  print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
   redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
   grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor"/><circle cx="15" cy="6" r="1.4" fill="currentColor"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="15" cy="12" r="1.4" fill="currentColor"/><circle cx="9" cy="18" r="1.4" fill="currentColor"/><circle cx="15" cy="18" r="1.4" fill="currentColor"/>',
@@ -2282,6 +2301,58 @@ CA.render = {
   }
 };
 
+/* ---------------- CA.print (print / save as PDF) ----------------
+   Builds a copy of the charts in #ca-print (a sibling of the app) and calls the browser's
+   print window, where "Save as PDF" makes the file. Each song uses the reader's own view
+   (transpose, capo, what to show), with a print font size. Sticky notes are not printed. */
+CA.print = {
+  sizes: { s: 13, m: 16, l: 20 },
+  songEl: function (s, o) {
+    var v = Object.assign({}, s.view || CA.config.viewDefaults, { fontSize: this.sizes[o.size] || 16, columns: o.columns, maxWidth: CA.config.maxWidthFull });
+    var ki = CA.chord.keyInfo(s, v, CA.state.profile), meta = [];
+    if (s.artist) meta.push(s.artist);
+    if (ki.orig) meta.push(t('key') + ' ' + (ki.sounding && ki.sounding !== ki.orig ? ki.orig + ' → ' + ki.sounding : ki.orig));
+    if (ki.o.capo) meta.push(t('capoN', ki.o.capo));
+    return h('article', { class: 'ca-print-song', dir: s.dir || 'auto' },
+      h('header', { class: 'ca-print-h' }, h('h1', { dir: 'auto' }, s.title || t('untitled')),
+        meta.length ? h('div', { class: 'ca-print-meta', dir: 'auto' }, meta.join(' · ')) : null),
+      CA.render.song(s, v));
+  },
+  run: function (songs, title, o) {
+    var self = this, old = document.getElementById('ca-print');
+    if (old) old.remove();
+    var cf = getComputedStyle(CA.root).getPropertyValue('--ca-chord-font').trim();
+    var box = h('div', { id: 'ca-print', class: 'ca-print' + (o.ink === 'bw' ? ' ca-print-bw' : ''), style: cf ? '--ca-chord-font:' + cf : null },
+      songs.map(function (s) { return self.songEl(s, o); }));
+    document.body.appendChild(box);
+    /* the document title becomes the PDF's file name */
+    var prev = document.title;
+    document.title = title;
+    var done = function () { window.removeEventListener('afterprint', done); document.title = prev; box.remove(); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { window.print(); }, 60);
+  },
+  /* options sheet; songs: an array of songs, title: the file name */
+  sheet: function (songs, title) {
+    var self = this, p = CA.state.prefs, last = p.print || {};
+    var o = { size: last.size || 'm', columns: last.columns || 1, ink: last.ink || 'color' };
+    var field = function (label, ctl) { return h('div', { class: 'ca-field' }, h('span', { class: 'ca-field-label' }, label), ctl); };
+    return CA.ui.sheet({
+      title: t('printPdf') + ' · ' + t('printSongs', songs.length),
+      body: h('div', {},
+        field(t('printSize'), CA.ui.choice(['s', 'm', 'l'].map(function (k) { return { value: k, label: t('size_' + k) }; }), o.size, function (k) { o.size = k; })),
+        field(t('columns'), CA.ui.choice([{ value: 1, label: '1' }, { value: 2, label: '2' }], o.columns, function (c) { o.columns = c; })),
+        field(t('printInk'), CA.ui.choice([{ value: 'color', label: t('ink_color') }, { value: 'bw', label: t('ink_bw') }], o.ink, function (k) { o.ink = k; })),
+        h('p', { class: 'ca-field-hint' }, t('printHint'))),
+      actions: [{ label: t('cancel'), value: null }, { label: t('printGo'), kind: 'primary', value: true }]
+    }).then(function (ok) {
+      if (!ok) return;
+      p.print = o; CA.prefs.save();
+      self.run(songs, title, o);
+    });
+  }
+};
+
 /* ---------------- CA.editor (M4: helpers for edit mode) ---------------- */
 CA.editor = {
   ROOTS: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
@@ -2567,7 +2638,7 @@ CA.views = {
   },
   ensembleMenu: function (e, onPage) {
     var self = this, member = !!(e.cloud && e.cloud.role === 'member');
-    var items = [];
+    var items = [{ value: 'print', label: t('printPdf'), icon: 'print' }];
     if (member) {
       /* the instructor's ensemble: only sync and leave */
       if (e.cloud.via === 'cloud') items.push({ value: 'sync', label: t('syncNow'), icon: 'download' });
@@ -2579,6 +2650,11 @@ CA.views = {
         { value: 'delete', label: t('del'), icon: 'trash', danger: true });
     }
     return CA.ui.menu(e.name, items).then(function (v) {
+      if (v === 'print') return Promise.all(e.songIds.map(function (id) { return CA.library.song(id); })).then(function (list) {
+        list = list.filter(Boolean);
+        if (!list.length) { CA.ui.toast(t('printSongs', 0)); return; }
+        return CA.print.sheet(list, e.name);
+      });
       if (v === 'share') return self.shareSheet(e);
       if (v === 'sync') return self.syncEnsemble(e);
       if (v === 'leave') return CA.ui.confirm(t('leaveQ', e.name), { danger: true, okLabel: t('leaveEns') }).then(function (ok) {
@@ -2886,11 +2962,14 @@ CA.views = {
       var body = h('div', {}, tools.banner, head, tools.el, wrap);
       var more = iconBtn('more', t('more'), function () {
         CA.ui.menu(s.title || t('untitled'), locked ? [
+          { value: 'print', label: t('printPdf'), icon: 'print' },
           { value: 'copy', label: t('privateCopy'), icon: 'edit' }
         ] : [
+          { value: 'print', label: t('printPdf'), icon: 'print' },
           { value: 'ens', label: t('songEnsembles'), icon: 'music' },
           { value: 'delete', label: t('deleteSong'), icon: 'trash', danger: true }
         ]).then(function (v) {
+          if (v === 'print') return CA.print.sheet([s], s.title || t('untitled'));
           if (v === 'copy') {
             var cp = CA.song.shared(s);
             delete cp.id;
