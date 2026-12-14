@@ -54,6 +54,8 @@ Open copies of the app then show a “new version ready · Reload” message.
 
 **Editing shortcuts:** undo and redo with the arrows in the edit bar or Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y, and Cmd on a Mac); the history lasts until you leave edit mode, and typing in one field counts as one step. Each line has a ⠿ handle to drag it up or down (into another section too). On a computer, holding Alt (Option on a Mac) while dragging a chord or a line copies it instead of moving it. The chord picker shows your 8 most recent chords (`prefs.recentChords`); one tap adds one.
 
+**Print / PDF** (song ⋮ or ensemble ⋯ → “הדפסה / PDF”): text size, 1 or 2 columns, color or black and white, then the browser’s print window (“Save as PDF” makes a file). Each song starts on a new page and prints with the reader’s own view (transpose, capo, what to show); sticky notes are not printed. `CA.print` builds a copy in `#ca-print`, the only thing the print CSS shows.
+
 **What to show** (Aa sheet → “מה להציג”): everything, lyrics only, or chords only. Saved per song in `view.show`, and copied by “save as my default”.
 
 The site and URL are saved with the song (`source`) and shown as “מקור: Tab4U ↗” on the song page.
