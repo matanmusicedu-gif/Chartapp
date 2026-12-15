@@ -54,6 +54,8 @@ Open copies of the app then show a “new version ready · Reload” message.
 
 **Editing shortcuts:** undo and redo with the arrows in the edit bar or Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y, and Cmd on a Mac); the history lasts until you leave edit mode, and typing in one field counts as one step. Each line has a ⠿ handle to drag it up or down (into another section too). On a computer, holding Alt (Option on a Mac) while dragging a chord or a line copies it instead of moving it. The chord picker shows your 8 most recent chords (`prefs.recentChords`); one tap adds one.
 
+**Auto-scroll** (the round ▶ button on a song page): a 3-second count-in from the top, then a steady scroll; − / + change the speed (`view.scrollSpeed`, 1–40, scaled by font size). ⏱ sets the song length (`view.scrollDur`, seconds) and the speed is worked out so the chart ends on time. A finger on the screen holds it; it stops at the end and when the app is in the background. Keys, also Bluetooth page-turner pedals: Space plays and pauses, PageDown / ↓ / → turn a page forward, PageUp / ↑ / ← back, + and − change the speed. `CA.scroll`.
+
 **Print / PDF** (song ⋮ or ensemble ⋯ → “הדפסה / PDF”): text size, 1 or 2 columns, color or black and white, then the browser’s print window (“Save as PDF” makes a file). Each song starts on a new page and prints with the reader’s own view (transpose, capo, what to show); sticky notes are not printed. `CA.print` builds a copy in `#ca-print`, the only thing the print CSS shows.
 
 **What to show** (Aa sheet → “מה להציג”): everything, lyrics only, or chords only. Saved per song in `view.show`, and copied by “save as my default”.

@@ -412,6 +412,17 @@ body.ca-body-proj{background:#000}
   .ca-print .ca-line{break-inside:avoid}
   .ca-print .ca-tab{overflow:visible}
 }
+/* auto-scroll control: a round play button that opens into a speed bar */
+.ca-scroll{position:fixed;z-index:20;inset-inline-end:14px;bottom:calc(var(--ca-scroll-b,0px) + 14px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:var(--ca-bar);color:var(--ca-bar-text);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.ca-root .ca-scroll .ca-icon-btn{width:44px;height:44px;border-radius:50%}
+.ca-root .ca-scroll .ca-scroll-play{width:52px;height:52px;background:var(--ca-accent);color:var(--ca-accent-text)}
+.ca-scroll-play svg{width:26px;height:26px}
+.ca-scroll-val{min-width:3.2em;text-align:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.ca-scroll:not(.ca-scroll-open) > :not(.ca-scroll-play){display:none}
+.ca-scroll-count{font-size:22px;font-weight:800}
+.ca-projector .ca-scroll,.ca-editing .ca-scroll{display:none}
+@media print{.ca-scroll{display:none}}
 .ca-ghost{position:fixed;z-index:140;pointer-events:none;opacity:.9;transform:scale(1.15);box-shadow:0 6px 18px rgba(0,0,0,.35);margin:0}
 /* notes (M5): sticky notes over the chart, a color per role */
 .ca-chart-wrap{position:relative}
@@ -482,7 +493,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.14.0';
+CA.version = '0.15.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -624,7 +635,7 @@ CA.i18n = {
       saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
       parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
       pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', showTabs: 'טאבים', tabNotShifted: 'הטאב כתוב בטונליות המקורית (בלי טרנספוז וקאפו)', addTab: 'טאב', tabPh: 'שורת אקורדים (לא חובה), ואז שורות הטאב', tabTemplateGuitar: 'גיטרה', tabTemplateBass: 'בס', theme: 'ערכת צבעים', th_classic: 'קלאסי', th_mono: 'שחור־לבן', th_sunset: 'כתום־צהוב', th_berry: 'ורוד־סגול', th_navy: 'נייבי', bgArt: 'רקע מצויר לפי הכלי שלי', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
-      columns: 'עמודות', printPdf: 'הדפסה / PDF', printSize: 'גודל טקסט', size_s: 'קטן', size_m: 'בינוני', size_l: 'גדול', printInk: 'צבע', ink_color: 'צבעוני', ink_bw: 'שחור־לבן', printGo: 'הדפסה', printHint: 'בחלון ההדפסה בחרו "שמירה כ־PDF" כדי לקבל קובץ. כל שיר מתחיל בעמוד חדש. ההדפסה לפי התצוגה שלכם: טרנספוז, קאפו ומה להציג.', printSongs: function (n) { return n === 1 ? 'שיר אחד' : n + ' שירים'; }, undoEdit: 'ביטול פעולה (Ctrl+Z)', redoEdit: 'ביצוע מחדש (Ctrl+Shift+Z)', nothingToUndo: 'אין מה לבטל', nothingToRedo: 'אין מה לבצע מחדש', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
+      columns: 'עמודות', scrollPlay: 'גלילה אוטומטית', scrollPause: 'עצירת הגלילה', slower: 'לאט יותר', faster: 'מהר יותר', scrollSpeed: 'מהירות', songLength: 'אורך השיר', songLengthHint: 'הגלילה תתאים את המהירות כך שהצ\'ארט ייגמר בזמן הזה. אפשר לשנות אחר כך עם + ו־−.', songLengthPh: '3:30', badLength: 'כתבו דקות ושניות, למשל 3:30', clearLength: 'בלי אורך', scrollEnd: 'סוף השיר', scrollKeys: 'מקלדת או דוושת דפדוף: רווח מפעיל ועוצר, חצים ו־PageDown מדפדפים.', printPdf: 'הדפסה / PDF', printSize: 'גודל טקסט', size_s: 'קטן', size_m: 'בינוני', size_l: 'גדול', printInk: 'צבע', ink_color: 'צבעוני', ink_bw: 'שחור־לבן', printGo: 'הדפסה', printHint: 'בחלון ההדפסה בחרו "שמירה כ־PDF" כדי לקבל קובץ. כל שיר מתחיל בעמוד חדש. ההדפסה לפי התצוגה שלכם: טרנספוז, קאפו ומה להציג.', printSongs: function (n) { return n === 1 ? 'שיר אחד' : n + ' שירים'; }, undoEdit: 'ביטול פעולה (Ctrl+Z)', redoEdit: 'ביצוע מחדש (Ctrl+Shift+Z)', nothingToUndo: 'אין מה לבטל', nothingToRedo: 'אין מה לבצע מחדש', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
       transpose: 'טרנספוזיציה', transposeDown: 'חצי טון למטה', transposeUp: 'חצי טון למעלה', resetTranspose: 'חזרה לסולם המקורי',
@@ -732,7 +743,7 @@ CA.i18n = {
       saveSong: 'Save song', songSaved: 'Song saved',
       parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
       pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', showTabs: 'Tabs', tabNotShifted: 'Tab is in the original key (no transpose or capo)', addTab: 'Tab', tabPh: 'Chord row (optional), then the tab lines', tabTemplateGuitar: 'Guitar', tabTemplateBass: 'Bass', theme: 'Color theme', th_classic: 'Classic', th_mono: 'Mono', th_sunset: 'Sunset', th_berry: 'Berry', th_navy: 'Navy', bgArt: 'Drawn background for my instrument', maxWidth: 'Max line width', noLimit: 'Full',
-      columns: 'Columns', printPdf: 'Print / PDF', printSize: 'Text size', size_s: 'Small', size_m: 'Medium', size_l: 'Large', printInk: 'Color', ink_color: 'Color', ink_bw: 'Black and white', printGo: 'Print', printHint: 'In the print window choose "Save as PDF" to get a file. Each song starts on a new page. It prints your view: transpose, capo and what to show.', printSongs: function (n) { return n === 1 ? '1 song' : n + ' songs'; }, undoEdit: 'Undo (Ctrl+Z)', redoEdit: 'Redo (Ctrl+Shift+Z)', nothingToUndo: 'Nothing to undo', nothingToRedo: 'Nothing to redo', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
+      columns: 'Columns', scrollPlay: 'Auto-scroll', scrollPause: 'Pause scrolling', slower: 'Slower', faster: 'Faster', scrollSpeed: 'Speed', songLength: 'Song length', songLengthHint: 'The speed is set so the chart ends in this time. You can still change it with + and −.', songLengthPh: '3:30', badLength: 'Type minutes and seconds, like 3:30', clearLength: 'No length', scrollEnd: 'End of song', scrollKeys: 'Keyboard or page-turner pedal: Space starts and stops, arrows and PageDown turn the page.', printPdf: 'Print / PDF', printSize: 'Text size', size_s: 'Small', size_m: 'Medium', size_l: 'Large', printInk: 'Color', ink_color: 'Color', ink_bw: 'Black and white', printGo: 'Print', printHint: 'In the print window choose "Save as PDF" to get a file. Each song starts on a new page. It prints your view: transpose, capo and what to show.', printSongs: function (n) { return n === 1 ? '1 song' : n + ' songs'; }, undoEdit: 'Undo (Ctrl+Z)', redoEdit: 'Redo (Ctrl+Shift+Z)', nothingToUndo: 'Nothing to undo', nothingToRedo: 'Nothing to redo', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
       transpose: 'Transpose', transposeDown: 'Down a semitone', transposeUp: 'Up a semitone', resetTranspose: 'Back to the original key',
@@ -1980,6 +1991,9 @@ var ICONS = {
   swap: '<path d="M7 4l-3 3 3 3M4 7h12M17 20l3-3-3-3M20 17H8"/>',
   projector: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
   minus: '<path d="M5 12h14"/>',
+  play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+  pause: '<rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
   print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
   redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
@@ -2298,6 +2312,177 @@ CA.render = {
     var w = view.maxWidth || 900;
     el.style.setProperty('--ca-fs', (view.fontSize || 22) + 'px');
     el.style.maxWidth = w >= CA.config.maxWidthFull ? 'none' : w + 'px';
+  }
+};
+
+/* ---------------- CA.scroll (auto-scroll on the song page) ----------------
+   Scrolls the page at a steady speed. The speed is a level (1-40) scaled by the chart's font
+   size, saved per song in view.scrollSpeed. With a song length (view.scrollDur, seconds) the
+   speed is worked out when it starts, so the chart ends in that time. A finger on the screen
+   holds it; it stops at the end. Keys (also Bluetooth page-turner pedals): Space plays and
+   pauses, PageDown / ArrowDown / ArrowRight turn a page forward, PageUp / ArrowUp / ArrowLeft back,
+   + and - change the speed. */
+CA.scroll = {
+  pxPerLevel: 2.5,
+  create: function (s) {
+    var self = this, v = s.view, api = {}, raf = 0, last = 0, acc = 0, hold = false, playing = false, countdown = 0;
+    var save = CA.util.debounce(function () { CA.library.saveSong(s, { touch: false }); }, 400);
+    var level = function () { return Math.max(1, Math.min(40, +v.scrollSpeed || 8)); };
+    var pxps = function (lv) { return lv * self.pxPerLevel * ((v.fontSize || 22) / 22); };
+    var room = function () { return document.documentElement.scrollHeight - window.innerHeight - window.scrollY; };
+    var val = h('span', { class: 'ca-scroll-val', dir: 'ltr', 'aria-live': 'polite' });
+    var play = iconBtn('play', t('scrollPlay'), function () { api.toggle(); }, 'ca-scroll-play');
+    var el = h('div', { class: 'ca-scroll', role: 'group', 'aria-label': t('scrollPlay') },
+      play,
+      iconBtn('minus', t('slower'), function () { api.speed(-1); }),
+      val,
+      iconBtn('plus', t('faster'), function () { api.speed(1); }),
+      iconBtn('timer', t('songLength'), function () { api.length(); }));
+    var paint = function () {
+      var p = playing || countdown;
+      play.replaceChildren(countdown ? h('span', { class: 'ca-scroll-count' }, String(countdown)) : icon(p ? 'pause' : 'play'));
+      play.setAttribute('aria-label', p ? t('scrollPause') : t('scrollPlay'));
+      play.title = play.getAttribute('aria-label');
+      val.textContent = v.scrollDur ? self.fmt(v.scrollDur) : '×' + level();
+      val.title = v.scrollDur ? t('songLength') : t('scrollSpeed');
+    };
+    var place = function () {
+      var foot = CA.root.querySelector('.ca-footer');
+      el.style.setProperty('--ca-scroll-b', foot && !foot.hidden ? foot.offsetHeight + 'px' : '0px');
+    };
+    var step = function (now) {
+      raf = 0;
+      if (!playing) return;
+      var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      if (!hold) {
+        acc += pxps(api.cur) * dt;
+        var whole = Math.floor(acc);
+        if (whole >= 1) { acc -= whole; window.scrollBy(0, whole); }
+        if (room() <= 1) { api.pause(); CA.ui.toast(t('scrollEnd')); return; }
+      }
+      raf = requestAnimationFrame(step);
+    };
+    var go = function () {
+      /* with a song length, the speed is what's left of the chart over the time */
+      api.cur = level();
+      if (v.scrollDur) {
+        var chart = CA.root.querySelector('.ca-main .ca-chart'), top = chart ? chart.getBoundingClientRect().top + window.scrollY - 80 : 0;
+        var dist = document.documentElement.scrollHeight - window.innerHeight - Math.max(window.scrollY, top);
+        api.cur = Math.max(0.2, dist / v.scrollDur / self.pxPerLevel / ((v.fontSize || 22) / 22));
+      }
+      playing = true; last = 0; acc = 0; paint();
+      CA.pwa.wake.on();
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    var timer = 0;
+    api.cur = level();
+    api.play = function () {
+      if (playing || countdown) return;
+      el.classList.add('ca-scroll-open');
+      place();
+      if (room() <= 1) window.scrollTo(0, 0);
+      /* from the top of the song: a short count-in before it moves */
+      if (window.scrollY < 40) {
+        countdown = 3; paint();
+        var tick = function () {
+          countdown--;
+          if (countdown > 0) { paint(); timer = setTimeout(tick, 1000); } else { timer = 0; go(); }
+        };
+        timer = setTimeout(tick, 1000);
+      } else go();
+    };
+    api.pause = function () {
+      clearTimeout(timer); timer = 0; countdown = 0;
+      playing = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; paint();
+    };
+    api.toggle = function () { if (playing || countdown) api.pause(); else api.play(); };
+    api.speed = function (d) {
+      /* + / - leave song-length mode, starting from the speed it was running at */
+      var base = v.scrollDur ? Math.round(api.cur) : level();
+      v.scrollDur = null;
+      v.scrollSpeed = Math.max(1, Math.min(40, base + d));
+      api.cur = v.scrollSpeed;
+      el.classList.add('ca-scroll-open');
+      paint(); save();
+    };
+    api.length = function () {
+      var was = playing;
+      api.pause();
+      var inp = h('input', { class: 'ca-input', type: 'text', inputmode: 'numeric', dir: 'ltr', value: v.scrollDur ? self.fmt(v.scrollDur) : '',
+        placeholder: t('songLengthPh'), 'aria-label': t('songLength'), style: 'max-width:8em;font-size:22px;text-align:center' });
+      var err = h('div', { class: 'ca-field-hint', style: 'color:var(--ca-danger)', hidden: true }, t('badLength'));
+      inp.addEventListener('input', function () { err.hidden = true; });
+      var get = function () {
+        var sec = self.parse(inp.value);
+        if (sec === null) { err.hidden = false; inp.focus(); return undefined; }
+        return { sec: sec };
+      };
+      return CA.ui.sheet({
+        title: t('songLength'),
+        body: function (close) {
+          return h('form', { onsubmit: function (e) { e.preventDefault(); var r = get(); if (r !== undefined) close(r); } },
+            h('p', { class: 'ca-field-hint' }, t('songLengthHint')), inp, err, h('p', { class: 'ca-field-hint' }, t('scrollKeys')));
+        },
+        actions: [{ label: t('clearLength'), value: { sec: 0 } }, { label: t('cancel'), value: null }, { label: t('save'), kind: 'primary', get: get }]
+      }).then(function (r) {
+        if (r) { v.scrollDur = r.sec || null; save(); }
+        el.classList.add('ca-scroll-open');
+        paint();
+        if (was) api.play();
+      });
+    };
+    /* a finger on the page holds the scrolling, so reading back a line doesn't fight it */
+    var down = function () { hold = true; }, up = function () { hold = false; last = 0; };
+    var onKey = function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return;
+      if (document.querySelector('.ca-sheet') || CA.root.classList.contains('ca-editing')) return;
+      var k = e.key, pageStep = function (dir) {
+        var bar = CA.root.querySelector('.ca-topbar');
+        window.scrollBy({ top: dir * (window.innerHeight * 0.8 - (bar ? bar.offsetHeight : 0)), behavior: 'smooth' });
+      };
+      if (k === ' ' || k === 'Spacebar') { e.preventDefault(); if (a && a.tagName === 'BUTTON') a.blur(); api.toggle(); }
+      else if (k === 'PageDown' || k === 'ArrowDown' || k === 'ArrowRight') { e.preventDefault(); pageStep(1); }
+      else if (k === 'PageUp' || k === 'ArrowUp' || k === 'ArrowLeft') { e.preventDefault(); pageStep(-1); }
+      else if (k === '+' || k === '=') { e.preventDefault(); api.speed(1); }
+      else if (k === '-' || k === '_') { e.preventDefault(); api.speed(-1); }
+    };
+    var onVis = function () { if (document.hidden) api.pause(); };
+    api.start = function () {
+      paint(); place();
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('visibilitychange', onVis);
+      window.addEventListener('touchstart', down, { passive: true });
+      window.addEventListener('touchend', up, { passive: true });
+      window.addEventListener('touchcancel', up, { passive: true });
+      window.addEventListener('resize', place);
+    };
+    api.stop = function () {
+      api.pause();
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('touchstart', down);
+      window.removeEventListener('touchend', up);
+      window.removeEventListener('touchcancel', up);
+      window.removeEventListener('resize', place);
+    };
+    api.el = el;
+    api.isPlaying = function () { return playing; };
+    return api;
+  },
+  fmt: function (sec) { sec = Math.round(sec); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); },
+  /* "3:30", "3.30", "210" (seconds) or "3" (minutes) -> seconds; '' -> 0; anything else -> null */
+  parse: function (txt) {
+    var x = String(txt || '').trim();
+    if (!x) return 0;
+    var m = /^(\d{1,2})[:.](\d{1,2})$/.exec(x);
+    if (m) { var sec = +m[2]; return sec < 60 && (+m[1] || sec) ? +m[1] * 60 + sec : null; }
+    if (/^\d+$/.test(x)) { var nn = +x; return nn <= 15 ? (nn ? nn * 60 : null) : (nn <= 3600 ? nn : null); }
+    return null;
   }
 };
 
@@ -2959,7 +3144,8 @@ CA.views = {
       var draw = function () { head.setAttribute('dir', s.dir); chartBox.replaceChildren(CA.render.song(s, s.view)); notes.place(); };
       var tools = self.songTools(s, draw, notes);
       draw();
-      var body = h('div', {}, tools.banner, head, tools.el, wrap);
+      var scroller = CA.scroll.create(s);
+      var body = h('div', {}, tools.banner, head, tools.el, wrap, scroller.el);
       var more = iconBtn('more', t('more'), function () {
         CA.ui.menu(s.title || t('untitled'), locked ? [
           { value: 'print', label: t('printPdf'), icon: 'print' },
@@ -2994,8 +3180,8 @@ CA.views = {
           iconBtn('type', t('pageSettings'), function () { self.pageSettings(s, draw); }),
           self.starBtn(s.id, m && m.favorite), more] },
         body: body, footer: footer, cls: 'ca-main-wide',
-        onEnter: function () { CA.pwa.wake.on(); notes.start(); },
-        onLeave: function () { CA.pwa.wake.off(); notes.stop(); if (self._exitProjector) self._exitProjector(); }
+        onEnter: function () { CA.pwa.wake.on(); notes.start(); scroller.start(); },
+        onLeave: function () { scroller.stop(); CA.pwa.wake.off(); notes.stop(); if (self._exitProjector) self._exitProjector(); }
       };
     });
   },
