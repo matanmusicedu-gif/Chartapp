@@ -211,6 +211,12 @@
     check('F barre uses the index finger', D.guitar('F')[0].barre && D.guitar('F')[0].barre.fret, 1);
     check('every C#m7 shape has C# in the bass', D.guitar('C#m7').every(function (v) { var i = v.frets.findIndex(function (f) { return f >= 0; }); return ([40, 45, 50, 55, 59, 64][i] + v.frets[i]) % 12 === 1; }), true);
     check('no shape for a non-chord', D.guitar('hello'), []);
+    var nd = CA.song.normDiagrams({ Am: { g: { f: [-1, 0, 2, 2, 1, 30], fg: [0, 0, 9, 3, 1], nm: ['', '', '', '', 'B#'] }, p: { n: [16, 9, 9, 200], nm: { 9: 'La', 5: 'x' } } }, bad: 5 });
+    check('song diagram: frets and fingers kept in range', [nd.Am.g.f, nd.Am.g.fg], [[-1, 0, 2, 2, 1, 24], [0, 0, 5, 3, 1, 0]]);
+    check('song diagram: piano keys sorted, no repeats, names only on keys', [nd.Am.p.n, nd.Am.p.nm], [[9, 16, 47], { 9: 'La' }]);
+    check('song diagram: junk dropped', Object.keys(nd), ['Am']);
+    check('song diagrams are shared with the ensemble', CA.song.GLOBAL.indexOf('diagrams') >= 0, true);
+    check('custom barre: finger 1 on two strings at one fret', D.barreOf([1, 3, 3, 2, 1, 1], [1, 3, 4, 2, 1, 1]), { fret: 1, from: 0, to: 5 });
 
     var sum = document.getElementById('sum');
     sum.textContent = (fail ? '✗ ' : '✓ ') + pass + ' passed, ' + fail + ' failed';

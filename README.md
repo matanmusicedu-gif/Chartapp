@@ -58,6 +58,8 @@ Open copies of the app then show a “new version ready · Reload” message.
 
 **Chord diagrams**: tap a chord on a song page to see how to play it. Guitar shows the usual open shape first, then other shapes up the neck (‹ › to step through them), with finger numbers, barres and the note on each string; with a capo it is the shape you play. Piano shows the chord on a keyboard, bass note first. The choice is remembered (`prefs.diagram`). Shapes are worked out from the chord's notes in standard tuning, so any chord the app can read gets one. `CA.diagram`.
 
+**Your own diagrams** (edit mode): tap a chord, then **Edit diagram**. Guitar: *Notes* (tap a fret; ○/× on top for open or muted; + / − move the whole shape), *Fingers* (tap a note: 1–4, T, none; finger 1 on several strings at one fret draws a barre), *Names* (tap a string to rename its note). Piano: tap keys on or off, or rename them. It's saved with the song (`song.diagrams`, by chord as written) and shared with the ensemble; on the song page it comes first. It applies when the chord is shown as written, so not after transposing or with a capo. Undo covers it; **Back to automatic** removes it.
+
 **Print / PDF** (song ⋮ or ensemble ⋯ → “הדפסה / PDF”): text size, 1 or 2 columns, color or black and white, then the browser’s print window (“Save as PDF” makes a file). Each song starts on a new page and prints with the reader’s own view (transpose, capo, what to show); sticky notes are not printed. `CA.print` builds a copy in `#ca-print`, the only thing the print CSS shows.
 
 **What to show** (Aa sheet → “מה להציג”): everything, lyrics only, or chords only. Saved per song in `view.show`, and copied by “save as my default”.
