@@ -195,6 +195,23 @@
       check('kept to the limit', E.recent().length, CA.config.recentMax);
     } finally { CA.state.prefs = savedPrefs; CA.prefs.save = savedSave; }
 
+    group('chord diagrams (CA.diagram)');
+    var D = CA.diagram, pcs = function (n) { var x = D.tones(CA.chord.parse(n)); return x.req.concat(x.opt).sort(function (a, b) { return a - b; }); };
+    var first = function (n) { var v = D.guitar(n)[0]; return v ? v.frets.map(function (f) { return f < 0 ? 'x' : f; }).join('') : null; };
+    check('C major tones', pcs('C'), [0, 4, 7]);
+    check('Am7 tones', pcs('Am7'), [0, 4, 7, 9]);
+    check('Bdim tones', pcs('Bdim'), [2, 5, 11]);
+    check('Csus4 tones', pcs('Csus4'), [0, 5, 7]);
+    check('D/F# bass', D.tones(CA.chord.parse('D/F#')).bass, 6);
+    check('open C shape', first('C'), 'x32010');
+    check('open G shape', first('G'), '320003');
+    check('F barre shape', first('F'), '133211');
+    check('Bm barre shape', first('Bm'), 'x24432');
+    check('D/F# keeps F# in the bass', first('D/F#'), '2x0232');
+    check('F barre uses the index finger', D.guitar('F')[0].barre && D.guitar('F')[0].barre.fret, 1);
+    check('every C#m7 shape has C# in the bass', D.guitar('C#m7').every(function (v) { var i = v.frets.findIndex(function (f) { return f >= 0; }); return ([40, 45, 50, 55, 59, 64][i] + v.frets[i]) % 12 === 1; }), true);
+    check('no shape for a non-chord', D.guitar('hello'), []);
+
     var sum = document.getElementById('sum');
     sum.textContent = (fail ? '✗ ' : '✓ ') + pass + ' passed, ' + fail + ' failed';
     sum.className = 'sum ' + (fail ? 'bad' : 'ok');

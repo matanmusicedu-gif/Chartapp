@@ -423,6 +423,35 @@ body.ca-body-proj{background:#000}
 .ca-scroll-count{font-size:22px;font-weight:800}
 .ca-projector .ca-scroll,.ca-editing .ca-scroll{display:none}
 @media print{.ca-scroll{display:none}}
+/* the panel sits away from where the lines start: left for Hebrew songs, right for English.
+   While it plays it fades, and comes back for a moment when touched or changed. */
+.ca-root .ca-scroll.ca-scroll-l{left:14px;right:auto}
+.ca-root .ca-scroll.ca-scroll-r{right:14px;left:auto}
+.ca-scroll{transition:opacity .5s}
+.ca-scroll.ca-scroll-on{opacity:.22}
+@media (hover:hover){.ca-scroll.ca-scroll-on:hover{opacity:1}}
+.ca-scroll.ca-scroll-on:has(:focus-visible),.ca-scroll.ca-scroll-on.ca-scroll-wake{opacity:1;transition-duration:.15s}
+/* chord diagrams: tap a chord on the song page */
+.ca-chart .ca-seg-c:not(:empty):not(.ca-raw),.ca-chart .ca-ic:not(.ca-raw),.ca-chart .ca-tab-c{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ca-chart .ca-chord-hit{outline:2px solid var(--ca-chord);outline-offset:2px;border-radius:4px}
+.ca-dgm{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ca-dgm-box{display:flex;justify-content:center;width:100%;min-height:200px;align-items:center}
+.ca-dgm-svg{width:min(240px,70vw);height:auto;color:var(--ca-text)}
+.ca-dgm-piano{width:min(360px,86vw)}
+.ca-dgm-fret,.ca-dgm-str{stroke:currentColor;stroke-width:1.4;opacity:.75}
+.ca-dgm-nut,.ca-dgm-dot{fill:currentColor}
+.ca-dgm-dot{fill:var(--ca-chord)}
+.ca-dgm-fg{fill:var(--ca-surface);font-size:12px;font-weight:800}
+.ca-dgm-mark{fill:currentColor;font-size:13px}
+.ca-dgm-base{fill:currentColor;font-size:12px;font-weight:700}
+.ca-dgm-note{fill:var(--ca-muted);font-size:10.5px;font-weight:700}
+.ca-dgm-wk{fill:#fff;stroke:#555;stroke-width:1}
+.ca-dgm-bk{fill:#222;stroke:#222}
+.ca-dgm-wk.ca-dgm-on,.ca-dgm-bk.ca-dgm-on{fill:var(--ca-chord);stroke:#555}
+.ca-dgm-nav{display:flex;align-items:center;gap:10px}
+.ca-dgm-pos{min-width:3.5em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.ca-dgm-tones{margin:0;font-weight:700;color:var(--ca-chord);font-family:var(--ca-chord-font)}
+.ca-dgm-hint{margin:0;text-align:center}
 .ca-ghost{position:fixed;z-index:140;pointer-events:none;opacity:.9;transform:scale(1.15);box-shadow:0 6px 18px rgba(0,0,0,.35);margin:0}
 /* notes (M5): sticky notes over the chart, a color per role */
 .ca-chart-wrap{position:relative}
@@ -493,7 +522,7 @@ var CA = window.CA = window.CA || {};
 (function () {
 'use strict';
 
-CA.version = '0.15.0';
+CA.version = '0.16.0';
 
 /* ---------------- CA.config ---------------- */
 CA.config = {
@@ -635,7 +664,7 @@ CA.i18n = {
       saveSong: 'שמירת השיר', songSaved: 'השיר נשמר',
       parsedStats: function (s, l, c) { return s + ' חלקים · ' + l + ' שורות · ' + c + ' אקורדים'; },
       pageSettings: 'הגדרות עמוד', fontSize: 'גודל גופן', chordFont: 'גופן אקורדים', chf_basic: 'רגיל', chf_soft: 'רך', chf_round: 'עגול', showTabs: 'טאבים', tabNotShifted: 'הטאב כתוב בטונליות המקורית (בלי טרנספוז וקאפו)', addTab: 'טאב', tabPh: 'שורת אקורדים (לא חובה), ואז שורות הטאב', tabTemplateGuitar: 'גיטרה', tabTemplateBass: 'בס', theme: 'ערכת צבעים', th_classic: 'קלאסי', th_mono: 'שחור־לבן', th_sunset: 'כתום־צהוב', th_berry: 'ורוד־סגול', th_navy: 'נייבי', bgArt: 'רקע מצויר לפי הכלי שלי', maxWidth: 'רוחב שורה מקסימלי', noLimit: 'מלא',
-      columns: 'עמודות', scrollPlay: 'גלילה אוטומטית', scrollPause: 'עצירת הגלילה', slower: 'לאט יותר', faster: 'מהר יותר', scrollSpeed: 'מהירות', songLength: 'אורך השיר', songLengthHint: 'הגלילה תתאים את המהירות כך שהצ\'ארט ייגמר בזמן הזה. אפשר לשנות אחר כך עם + ו־−.', songLengthPh: '3:30', badLength: 'כתבו דקות ושניות, למשל 3:30', clearLength: 'בלי אורך', scrollEnd: 'סוף השיר', scrollKeys: 'מקלדת או דוושת דפדוף: רווח מפעיל ועוצר, חצים ו־PageDown מדפדפים.', printPdf: 'הדפסה / PDF', printSize: 'גודל טקסט', size_s: 'קטן', size_m: 'בינוני', size_l: 'גדול', printInk: 'צבע', ink_color: 'צבעוני', ink_bw: 'שחור־לבן', printGo: 'הדפסה', printHint: 'בחלון ההדפסה בחרו "שמירה כ־PDF" כדי לקבל קובץ. כל שיר מתחיל בעמוד חדש. ההדפסה לפי התצוגה שלכם: טרנספוז, קאפו ומה להציג.', printSongs: function (n) { return n === 1 ? 'שיר אחד' : n + ' שירים'; }, undoEdit: 'ביטול פעולה (Ctrl+Z)', redoEdit: 'ביצוע מחדש (Ctrl+Shift+Z)', nothingToUndo: 'אין מה לבטל', nothingToRedo: 'אין מה לבצע מחדש', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]',
+      columns: 'עמודות', scrollPlay: 'גלילה אוטומטית', scrollPause: 'עצירת הגלילה', slower: 'לאט יותר', faster: 'מהר יותר', scrollSpeed: 'מהירות', songLength: 'אורך השיר', songLengthHint: 'הגלילה תתאים את המהירות כך שהצ\'ארט ייגמר בזמן הזה. אפשר לשנות אחר כך עם + ו־−.', songLengthPh: '3:30', badLength: 'כתבו דקות ושניות, למשל 3:30', clearLength: 'בלי אורך', scrollEnd: 'סוף השיר', scrollKeys: 'מקלדת או דוושת דפדוף: רווח מפעיל ועוצר, חצים ו־PageDown מדפדפים.', printPdf: 'הדפסה / PDF', printSize: 'גודל טקסט', size_s: 'קטן', size_m: 'בינוני', size_l: 'גדול', printInk: 'צבע', ink_color: 'צבעוני', ink_bw: 'שחור־לבן', printGo: 'הדפסה', printHint: 'בחלון ההדפסה בחרו "שמירה כ־PDF" כדי לקבל קובץ. כל שיר מתחיל בעמוד חדש. ההדפסה לפי התצוגה שלכם: טרנספוז, קאפו ומה להציג.', printSongs: function (n) { return n === 1 ? 'שיר אחד' : n + ' שירים'; }, undoEdit: 'ביטול פעולה (Ctrl+Z)', redoEdit: 'ביצוע מחדש (Ctrl+Shift+Z)', nothingToUndo: 'אין מה לבטל', nothingToRedo: 'אין מה לבצע מחדש', show: 'מה להציג', show_all: 'הכול', show_lyrics: 'רק מילים', show_chords: 'רק אקורדים', recentChords: 'אחרונים', moveLine: 'גרירת השורה', copied: 'הועתק', chordPos: 'מיקום האקורדים', posAbove: 'מעל המילים', posInline: 'בתוך השורה [Am]', piano: 'פסנתר', prevShape: 'אצבוע קודם', nextShape: 'אצבוע הבא', noShape: 'לא מצאתי אצבוע נוח לאקורד הזה.', capoShape: function (n) { return 'הצורה לנגינה עם קאפו בשריג ' + n + '.'; }, chordTap: 'לחיצה על אקורד מציגה איך מנגנים אותו',
       projector: 'מצב מקרן', projectorHint: 'הקישו בכל מקום כדי לצאת',
       saveDefaults: 'שמירה כברירת מחדל לשירים חדשים', defaultsSaved: 'נשמר כברירת המחדל שלך', smaller: 'הקטנה', larger: 'הגדלה',
       transpose: 'טרנספוזיציה', transposeDown: 'חצי טון למטה', transposeUp: 'חצי טון למעלה', resetTranspose: 'חזרה לסולם המקורי',
@@ -743,7 +772,7 @@ CA.i18n = {
       saveSong: 'Save song', songSaved: 'Song saved',
       parsedStats: function (s, l, c) { return s + ' sections · ' + l + ' lines · ' + c + ' chords'; },
       pageSettings: 'Page settings', fontSize: 'Font size', chordFont: 'Chord font', chf_basic: 'Plain', chf_soft: 'Soft', chf_round: 'Round', showTabs: 'Tabs', tabNotShifted: 'Tab is in the original key (no transpose or capo)', addTab: 'Tab', tabPh: 'Chord row (optional), then the tab lines', tabTemplateGuitar: 'Guitar', tabTemplateBass: 'Bass', theme: 'Color theme', th_classic: 'Classic', th_mono: 'Mono', th_sunset: 'Sunset', th_berry: 'Berry', th_navy: 'Navy', bgArt: 'Drawn background for my instrument', maxWidth: 'Max line width', noLimit: 'Full',
-      columns: 'Columns', scrollPlay: 'Auto-scroll', scrollPause: 'Pause scrolling', slower: 'Slower', faster: 'Faster', scrollSpeed: 'Speed', songLength: 'Song length', songLengthHint: 'The speed is set so the chart ends in this time. You can still change it with + and −.', songLengthPh: '3:30', badLength: 'Type minutes and seconds, like 3:30', clearLength: 'No length', scrollEnd: 'End of song', scrollKeys: 'Keyboard or page-turner pedal: Space starts and stops, arrows and PageDown turn the page.', printPdf: 'Print / PDF', printSize: 'Text size', size_s: 'Small', size_m: 'Medium', size_l: 'Large', printInk: 'Color', ink_color: 'Color', ink_bw: 'Black and white', printGo: 'Print', printHint: 'In the print window choose "Save as PDF" to get a file. Each song starts on a new page. It prints your view: transpose, capo and what to show.', printSongs: function (n) { return n === 1 ? '1 song' : n + ' songs'; }, undoEdit: 'Undo (Ctrl+Z)', redoEdit: 'Redo (Ctrl+Shift+Z)', nothingToUndo: 'Nothing to undo', nothingToRedo: 'Nothing to redo', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]',
+      columns: 'Columns', scrollPlay: 'Auto-scroll', scrollPause: 'Pause scrolling', slower: 'Slower', faster: 'Faster', scrollSpeed: 'Speed', songLength: 'Song length', songLengthHint: 'The speed is set so the chart ends in this time. You can still change it with + and −.', songLengthPh: '3:30', badLength: 'Type minutes and seconds, like 3:30', clearLength: 'No length', scrollEnd: 'End of song', scrollKeys: 'Keyboard or page-turner pedal: Space starts and stops, arrows and PageDown turn the page.', printPdf: 'Print / PDF', printSize: 'Text size', size_s: 'Small', size_m: 'Medium', size_l: 'Large', printInk: 'Color', ink_color: 'Color', ink_bw: 'Black and white', printGo: 'Print', printHint: 'In the print window choose "Save as PDF" to get a file. Each song starts on a new page. It prints your view: transpose, capo and what to show.', printSongs: function (n) { return n === 1 ? '1 song' : n + ' songs'; }, undoEdit: 'Undo (Ctrl+Z)', redoEdit: 'Redo (Ctrl+Shift+Z)', nothingToUndo: 'Nothing to undo', nothingToRedo: 'Nothing to redo', show: 'Show', show_all: 'Everything', show_lyrics: 'Lyrics only', show_chords: 'Chords only', recentChords: 'Recent', moveLine: 'Drag the line', copied: 'Copied', chordPos: 'Chord position', posAbove: 'Above the lyrics', posInline: 'Inline [Am]', piano: 'Piano', prevShape: 'Previous shape', nextShape: 'Next shape', noShape: 'No comfortable shape found for this chord.', capoShape: function (n) { return 'The shape to play with a capo on fret ' + n + '.'; }, chordTap: 'Tap a chord to see how to play it',
       projector: 'Projector mode', projectorHint: 'Tap anywhere to exit',
       saveDefaults: 'Save as default for new songs', defaultsSaved: 'Saved as your default', smaller: 'Smaller', larger: 'Larger',
       transpose: 'Transpose', transposeDown: 'Down a semitone', transposeUp: 'Up a semitone', resetTranspose: 'Back to the original key',
@@ -1143,6 +1172,262 @@ CA.chord = (function () {
     },
     transpose: function (tok, shift, spell) { return this.display(tok, { shift: shift, spell: spell || null }); }
   };
+})();
+
+/* ---------------- CA.diagram: chord tones, guitar shapes and piano keys ----------------
+   tones() turns a parsed chord into pitch classes: req must sound, opt may.
+   guitar() finds playable shapes in standard tuning: a short table of the usual open
+   shapes first, then a search over every four-fret window, scored for comfort. */
+CA.diagram = (function () {
+  var BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  var TUNING = [40, 45, 50, 55, 59, 64]; /* E A D G B E, low to high */
+  var pcOf = function (n) { return (BASE[n.root] + (n.accidental === '#' ? 1 : n.accidental === 'b' ? -1 : 0) + 12) % 12; };
+  /* the usual open shapes, by name as the chart shows it (low E first, -1 = not played) */
+  var OPEN = {
+    'C': [-1, 3, 2, 0, 1, 0], 'A': [-1, 0, 2, 2, 2, 0], 'G': [3, 2, 0, 0, 0, 3], 'E': [0, 2, 2, 1, 0, 0], 'D': [-1, -1, 0, 2, 3, 2],
+    'Am': [-1, 0, 2, 2, 1, 0], 'Em': [0, 2, 2, 0, 0, 0], 'Dm': [-1, -1, 0, 2, 3, 1],
+    'C7': [-1, 3, 2, 3, 1, 0], 'A7': [-1, 0, 2, 0, 2, 0], 'G7': [3, 2, 0, 0, 0, 1], 'E7': [0, 2, 0, 1, 0, 0], 'D7': [-1, -1, 0, 2, 1, 2], 'B7': [-1, 2, 1, 2, 0, 2],
+    'Am7': [-1, 0, 2, 0, 1, 0], 'Em7': [0, 2, 0, 0, 0, 0], 'Dm7': [-1, -1, 0, 2, 1, 1],
+    'Cmaj7': [-1, 3, 2, 0, 0, 0], 'Fmaj7': [-1, -1, 3, 2, 1, 0], 'Amaj7': [-1, 0, 2, 1, 2, 0], 'Dmaj7': [-1, -1, 0, 2, 2, 2], 'Gmaj7': [3, 2, 0, 0, 0, 2], 'Emaj7': [0, 2, 1, 1, 0, 0],
+    'Asus2': [-1, 0, 2, 2, 0, 0], 'Asus4': [-1, 0, 2, 2, 3, 0], 'Dsus2': [-1, -1, 0, 2, 3, 0], 'Dsus4': [-1, -1, 0, 2, 3, 3], 'Esus4': [0, 2, 2, 2, 0, 0],
+    'Cadd9': [-1, 3, 2, 0, 3, 0], 'C/G': [3, 3, 2, 0, 1, 0], 'D/F#': [2, -1, 0, 2, 3, 2], 'G/B': [-1, 2, 0, 0, 0, 3], 'Am/G': [3, 0, 2, 2, 1, 0], 'C/E': [0, 3, 2, 0, 1, 0],
+    'E5': [0, 2, 2, -1, -1, -1], 'A5': [-1, 0, 2, 2, -1, -1], 'D5': [-1, -1, 0, 2, 3, -1],
+    'F': [1, 3, 3, 2, 1, 1], 'Fm': [1, 3, 3, 1, 1, 1], 'F#': [2, 4, 4, 3, 2, 2], 'C#m': [-1, 4, 6, 6, 5, 4], 'G#m': [4, 6, 6, 4, 4, 4], 'Bbm': [-1, 1, 3, 3, 2, 1],
+    'Eb': [-1, 6, 8, 8, 8, 6], 'Ab': [4, 6, 6, 5, 4, 4], 'Db': [-1, 4, 6, 6, 6, 4], 'Bm7': [-1, 2, 4, 2, 3, 2], 'F#m7': [2, 4, 2, 2, 2, 2], 'C#m7': [-1, 4, 6, 4, 5, 4], 'Bm': [-1, 2, 4, 4, 3, 2], 'F#m': [2, 4, 4, 2, 2, 2], 'Bb': [-1, 1, 3, 3, 3, 1], 'B': [-1, 2, 4, 4, 4, 2], 'Cm': [-1, 3, 5, 5, 4, 3], 'Gm': [3, 5, 5, 3, 3, 3]
+  };
+  var api = {
+    /* parsed chord -> {root, bass, req:[pc], opt:[pc]} ; null for chords it can't spell */
+    tones: function (p) {
+      if (!p) return null;
+      var r = pcOf(p), ext = p.extensions || [], has = function (x) { return ext.indexOf(x) >= 0; };
+      var third = p.quality === 'm' || p.quality === 'dim' || p.quality === 'ø' ? 3 : 4;
+      var fifth = p.quality === 'dim' || p.quality === 'ø' ? 6 : p.quality === 'aug' ? 8 : 7;
+      var seventh = p.quality === 'ø' ? 10 : null, req = [], opt = [], fifthReq = fifth !== 7;
+      var maj = function (x) { return /^maj/.test(x); };
+      if (has('7')) seventh = p.quality === 'dim' ? 9 : 10;
+      if (ext.some(maj)) seventh = 11;
+      if (has('9') || has('11') || has('13')) seventh = seventh === null ? 10 : seventh;
+      var ninth = has('9') || has('maj9') || has('6/9') || has('add9') || has('add2');
+      var eleventh = has('11') || has('maj11') || has('add11') || has('add4');
+      var thirteenth = has('13') || has('maj13') || has('add13');
+      var sixth = has('6') || has('6/9');
+      if (has('sus2') || has('2')) third = 2;
+      if (has('sus4') || has('4')) third = 5;
+      if (has('5') || has('no3')) third = null;
+      if (has('b5')) { fifth = 6; fifthReq = true; }
+      if (has('#5')) { fifth = 8; fifthReq = true; }
+      if (has('no5')) fifth = null;
+      if (has('alt')) { seventh = 10; fifth = null; req.push(1, 3, 8); }
+      if (has('b9')) { req.push(1); if (seventh === null) seventh = 10; }
+      if (has('#9')) { req.push(3); if (seventh === null) seventh = 10; }
+      if (has('#11')) { req.push(6); if (seventh === null && !has('add11')) seventh = 10; }
+      if (has('b13')) { req.push(8); if (seventh === null) seventh = 10; }
+      if (third !== null) req.push(third);
+      if (fifth !== null) (fifthReq || has('5') ? req : opt).push(fifth);
+      if (seventh !== null) req.push(seventh);
+      if (sixth) req.push(9);
+      /* in 11 and 13 chords the lower tensions may be left out */
+      if (ninth) (thirteenth || eleventh ? opt : req).push(2);
+      else if (has('11') || has('13') || has('maj11') || has('maj13')) opt.push(2);
+      if (eleventh) (thirteenth ? opt : req).push(5);
+      if (thirteenth) req.push(9);
+      if ((has('11') || has('maj11')) && third === 4) { req.splice(req.indexOf(4), 1); opt.push(4); }
+      var bass = p.bass ? pcOf(p.bass) : r;
+      var norm = function (a) { return a.map(function (x) { return (x + r) % 12; }); };
+      req = norm(req); opt = norm(opt);
+      req.unshift(r);
+      if (p.bass && req.indexOf(bass) < 0) req.push(bass);
+      var uniq = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); };
+      req = uniq(req);
+      opt = uniq(opt).filter(function (x) { return req.indexOf(x) < 0; });
+      return { root: r, bass: bass, req: req, opt: opt };
+    },
+    /* frets for six strings -> fingers (0 = open/muted), barre {fret, from, to} or null */
+    fingers: function (f) {
+      var fretted = [], i;
+      for (i = 0; i < 6; i++) if (f[i] > 0) fretted.push(i);
+      var out = [0, 0, 0, 0, 0, 0], barre = null;
+      if (!fretted.length) return { fingers: out, barre: null };
+      var lo = Math.min.apply(null, fretted.map(function (s) { return f[s]; }));
+      var atLo = fretted.filter(function (s) { return f[s] === lo; });
+      if (fretted.length > 4 || (atLo.length >= 2 && fretted.length === 4 && f.indexOf(0) < 0 && atLo.length >= 3)) {
+        /* index finger across from the lowest string at that fret to the highest fretted string */
+        var from = atLo[0], to = fretted[fretted.length - 1];
+        var ok = true;
+        for (i = from; i <= to; i++) if (f[i] === 0 || (f[i] > 0 && f[i] < lo)) ok = false;
+        if (ok && atLo.length >= 2) barre = { fret: lo, from: from, to: to };
+      }
+      var rest = fretted.filter(function (s) { return !barre || f[s] !== lo; })
+        .sort(function (a, b) { return f[a] - f[b] || a - b; });
+      if (barre) atLo.forEach(function (s) { out[s] = 1; });
+      var n = barre ? 2 : 1;
+      rest.forEach(function (s) { out[s] = Math.min(4, n++); });
+      return { fingers: out, barre: barre, count: (barre ? 1 : 0) + rest.length };
+    },
+    guitar: function (name) {
+      var p = CA.chord.parse(name), tn = this.tones(p);
+      if (!tn) return [];
+      var self = this, all = tn.req.concat(tn.opt), found = [], seen = {};
+      var add = function (f, score) {
+        var k = f.join(',');
+        if (seen[k]) return;
+        seen[k] = 1;
+        var fg = self.fingers(f);
+        found.push({ frets: f, fingers: fg.fingers, barre: fg.barre, score: score });
+      };
+      var key = p.root + p.accidental + p.suffix + (p.bass ? '/' + p.bass.root + p.bass.accidental : '');
+      if (OPEN[key]) add(OPEN[key], -100);
+      var cand = [];
+      for (var lo = 1; lo <= 12; lo++) {
+        var opts = TUNING.map(function (open) {
+          var o = [-1];
+          if (all.indexOf(open % 12) >= 0) o.push(0);
+          for (var fr = lo; fr < lo + 4; fr++) if (all.indexOf((open + fr) % 12) >= 0) o.push(fr);
+          return o;
+        });
+        var f = [0, 0, 0, 0, 0, 0];
+        (function walk(s) {
+          if (s === 6) { var sc = self.score(f, tn, lo); if (sc !== null) cand.push({ f: f.slice(), sc: sc }); return; }
+          for (var j = 0; j < opts[s].length; j++) { f[s] = opts[s][j]; walk(s + 1); }
+        })(0);
+      }
+      cand.sort(function (a, b) { return a.sc - b.sc; });
+      /* at most two shapes per position, so the list moves up the neck */
+      var perPos = {};
+      for (var c = 0; c < cand.length && found.length < 8; c++) {
+        var fr = cand[c].f.filter(function (x) { return x > 0; });
+        var pos = fr.length ? Math.min.apply(null, fr) : 0;
+        if ((perPos[pos] = (perPos[pos] || 0) + 1) > 2) continue;
+        add(cand[c].f, cand[c].sc);
+      }
+      return found;
+    },
+    /* lower is better; null = not playable or not this chord */
+    score: function (f, tn, lo) {
+      var played = [], i, mutedInside = 0, first = -1, last = -1;
+      for (i = 0; i < 6; i++) if (f[i] >= 0) { played.push(i); if (first < 0) first = i; last = i; }
+      if (played.length < (tn.req.length <= 2 ? 3 : 4)) return null;
+      for (i = first; i <= last; i++) if (f[i] < 0) mutedInside++;
+      if (mutedInside > 1) return null;
+      var pcs = played.map(function (s) { return (TUNING[s] + f[s]) % 12; });
+      if (pcs[0] !== tn.bass) return null;
+      for (i = 0; i < tn.req.length; i++) if (pcs.indexOf(tn.req[i]) < 0) return null;
+      var fretted = played.filter(function (s) { return f[s] > 0; });
+      if (fretted.length && Math.min.apply(null, fretted.map(function (s) { return f[s]; })) !== lo) return null; /* each shape once, at its own window */
+      var fg = this.fingers(f);
+      if (fg.count > 4) return null;
+      var opens = played.length - fretted.length;
+      var hi = fretted.length ? Math.max.apply(null, fretted.map(function (s) { return f[s]; })) : 0;
+      var sc = (fretted.length ? lo : 0) * 1.2;
+      sc += (6 - played.length) * 1.5 + mutedInside * 5 + (fg.barre ? 1.5 : 0) + (hi - lo) * 0.6 + fg.count * 0.4;
+      if (opens && lo > 4) sc += opens * 2;
+      if (first > 2) sc += 3;                       /* only top strings: thin */
+      tn.opt.forEach(function (x) { if (pcs.indexOf(x) < 0) sc += 0.8; });
+      if (pcs[pcs.length - 1] !== tn.root && tn.opt.indexOf(pcs[pcs.length - 1]) >= 0 && tn.req.length > 2) sc += 0.3;
+      return sc;
+    },
+    /* note names spelled for the chord: flats for flat roots and flat keys */
+    names: function (name) {
+      var sp = CA.chord.spellFor(CA.chord.keyOf(name) || 'C');
+      return sp === 'flat' ? ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] : ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    },
+    /* one guitar shape as SVG: strings low E on the left, as chord books draw them */
+    guitarSvg: function (v, nm) {
+      var NS = 'http://www.w3.org/2000/svg', f = v.frets, i;
+      var fr = f.filter(function (x) { return x > 0; }), hi = fr.length ? Math.max.apply(null, fr) : 0;
+      var base = hi <= 5 ? 1 : Math.min.apply(null, fr), X = function (s) { return 26 + s * 20; }, top = 34, rh = 24, rows = 5;
+      var el = function (tag, a, txt) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+      var svg = el('svg', { viewBox: '0 0 150 196', class: 'ca-dgm-svg', role: 'img' });
+      for (i = 0; i <= rows; i++) svg.appendChild(el('line', { x1: X(0), x2: X(5), y1: top + i * rh, y2: top + i * rh, class: 'ca-dgm-fret' }));
+      if (base === 1) svg.appendChild(el('rect', { x: X(0) - 1.5, y: top - 5, width: X(5) - X(0) + 3, height: 6, class: 'ca-dgm-nut' }));
+      else svg.appendChild(el('text', { x: X(0) - 8, y: top + rh / 2 + 5, 'text-anchor': 'end', class: 'ca-dgm-base' }, base + 'fr'));
+      for (i = 0; i < 6; i++) {
+        svg.appendChild(el('line', { x1: X(i), x2: X(i), y1: top, y2: top + rows * rh, class: 'ca-dgm-str' }));
+        if (f[i] <= 0) svg.appendChild(el('text', { x: X(i), y: top - 11, 'text-anchor': 'middle', class: 'ca-dgm-mark' }, f[i] < 0 ? '×' : '○'));
+        if (f[i] >= 0) svg.appendChild(el('text', { x: X(i), y: top + rows * rh + 18, 'text-anchor': 'middle', class: 'ca-dgm-note' }, nm[(TUNING[i] + f[i]) % 12]));
+      }
+      var cy = function (n) { return top + (n - base + 0.5) * rh; };
+      if (v.barre) svg.appendChild(el('rect', { x: X(v.barre.from) - 9, y: cy(v.barre.fret) - 9, width: X(v.barre.to) - X(v.barre.from) + 18, height: 18, rx: 9, class: 'ca-dgm-dot' }));
+      for (i = 0; i < 6; i++) if (f[i] > 0) {
+        if (!(v.barre && f[i] === v.barre.fret && i >= v.barre.from && i <= v.barre.to) || i === v.barre.from)
+          svg.appendChild(el('circle', { cx: X(i), cy: cy(f[i]), r: 9, class: 'ca-dgm-dot' }));
+        if (v.fingers[i] && !(v.barre && v.fingers[i] === 1 && i !== v.barre.from))
+          svg.appendChild(el('text', { x: X(i), y: cy(f[i]) + 4.5, 'text-anchor': 'middle', class: 'ca-dgm-fg' }, String(v.fingers[i])));
+      }
+      return svg;
+    },
+    /* the chord on a keyboard: bass first, then the chord stacked upward from the root */
+    pianoSvg: function (tn, nm) {
+      var NS = 'http://www.w3.org/2000/svg', notes = [], r = tn.root, at = r;
+      var hasMaj3 = tn.req.indexOf((r + 4) % 12) >= 0, has7 = tn.req.indexOf((r + 10) % 12) >= 0 || tn.req.indexOf((r + 11) % 12) >= 0;
+      var rank = function (pc) {
+        var iv = (pc - r + 12) % 12;
+        if (iv === 1 || iv === 2 || (iv === 3 && hasMaj3) || (iv === 5 && (hasMaj3 || tn.req.indexOf((r + 3) % 12) >= 0)) || (iv === 9 && has7) || (iv === 6 && tn.req.indexOf((r + 7) % 12) >= 0)) iv += 12;
+        return iv;
+      };
+      var tones = tn.req.concat(tn.opt.filter(function (x) { return x === (r + 7) % 12; })).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      if (tn.bass !== r) {
+        /* slash chord: the bass at the bottom, the chord from the next root above it */
+        notes.push(tn.bass);
+        at = tn.bass + ((r - tn.bass + 12) % 12 || 12);
+        tones = tones.filter(function (x) { return x !== tn.bass || x === r; });
+      }
+      tones.sort(function (a, b) { return rank(a) - rank(b); }).forEach(function (pc) { notes.push(at + rank(pc)); });
+      var oct = Math.max(2, Math.ceil((Math.max.apply(null, notes) + 1) / 12)), W = 16, wk = oct * 7;
+      var el = function (tag, a, txt) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+      var svg = el('svg', { viewBox: '-1 -1 ' + (wk * W + 2) + ' 92', class: 'ca-dgm-svg ca-dgm-piano', role: 'img' });
+      var WHITE = [0, 2, 4, 5, 7, 9, 11], BLACK = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 }, on = {};
+      notes.forEach(function (n) { on[n] = 1; });
+      var blacks = [];
+      for (var o = 0; o < oct; o++) {
+        WHITE.forEach(function (pc, j) {
+          var n = o * 12 + pc, x = (o * 7 + j) * W;
+          svg.appendChild(el('rect', { x: x, y: 0, width: W, height: 74, rx: 2, class: 'ca-dgm-wk' + (on[n] ? ' ca-dgm-on' : '') }));
+          if (on[n]) svg.appendChild(el('text', { x: x + W / 2, y: 88, 'text-anchor': 'middle', class: 'ca-dgm-note' }, nm[pc]));
+        });
+        Object.keys(BLACK).forEach(function (pc) {
+          var n = o * 12 + +pc, x = (o * 7 + BLACK[pc]) * W - 5;
+          blacks.push(el('rect', { x: x, y: 0, width: 10, height: 46, rx: 1.5, class: 'ca-dgm-bk' + (on[n] ? ' ca-dgm-on' : '') }));
+          if (on[n]) blacks.push(el('text', { x: x + 5, y: 88, 'text-anchor': 'middle', class: 'ca-dgm-note' }, nm[+pc]));
+        });
+      }
+      blacks.forEach(function (b) { svg.appendChild(b); });
+      return svg;
+    },
+    /* the sheet: guitar shapes (step through them) or keyboard. o.capo notes that it's a capo shape */
+    open: function (name, o) {
+      o = o || {};
+      var self = this, h = CA.ui.h, p = CA.chord.parse(name), tn = this.tones(p);
+      if (!tn) return Promise.resolve(null);
+      var nm = this.names(name), shapes = this.guitar(name), idx = 0;
+      var inst = CA.state.profile && CA.state.profile.instrument;
+      var mode = (CA.state.prefs && CA.state.prefs.diagram) || (inst === 'keys' ? 'piano' : 'guitar');
+      var box = h('div', { class: 'ca-dgm-box', dir: 'ltr' }), pos = h('span', { class: 'ca-dgm-pos', dir: 'ltr' });
+      var prev = iconBtn('back', t('prevShape'), function () { idx = (idx + shapes.length - 1) % shapes.length; draw(); });
+      var next = iconBtn('next', t('nextShape'), function () { idx = (idx + 1) % shapes.length; draw(); });
+      var nav = h('div', { class: 'ca-dgm-nav', dir: 'ltr' }, prev, pos, next);
+      var capo = h('p', { class: 'ca-field-hint ca-dgm-hint' }, o.capo ? t('capoShape', o.capo) : '');
+      var draw = function () {
+        var g = mode === 'guitar';
+        nav.hidden = !g || shapes.length < 2;
+        capo.hidden = !g || !o.capo;
+        if (g && !shapes.length) { box.replaceChildren(h('p', { class: 'ca-field-hint' }, t('noShape'))); return; }
+        box.replaceChildren(g ? self.guitarSvg(shapes[idx], nm) : self.pianoSvg(tn, nm));
+        box.firstChild.setAttribute('aria-label', name);
+        pos.textContent = (idx + 1) + ' / ' + shapes.length;
+      };
+      var tonesTxt = [tn.root].concat(tn.req.slice(1), tn.opt).map(function (pc) { return nm[pc]; }).join(' · ');
+      var body = h('div', { class: 'ca-dgm' },
+        CA.ui.choice([{ value: 'guitar', label: t('inst_guitar') }, { value: 'piano', label: t('piano') }], mode, function (m) {
+          mode = m; CA.state.prefs.diagram = m; CA.prefs.save(); draw();
+        }),
+        box, nav, capo,
+        h('p', { class: 'ca-dgm-tones', dir: 'ltr' }, tonesTxt));
+      draw();
+      return CA.ui.sheet({ title: name, body: body, actions: [{ label: t('done'), kind: 'primary', value: null }] });
+    }
+  };
+  return api;
 })();
 
 /* ---------------- CA.importer (paste -> song) ---------------- */
@@ -2338,8 +2623,18 @@ CA.scroll = {
       val,
       iconBtn('plus', t('faster'), function () { api.speed(1); }),
       iconBtn('timer', t('songLength'), function () { api.length(); }));
+    var wakeT = 0;
+    var wake = function (ms) {
+      el.classList.add('ca-scroll-wake');
+      clearTimeout(wakeT);
+      wakeT = setTimeout(function () { el.classList.remove('ca-scroll-wake'); }, ms || 1800);
+    };
+    el.addEventListener('touchstart', function () { wake(2500); }, { passive: true });
     var paint = function () {
       var p = playing || countdown;
+      el.classList.toggle('ca-scroll-on', !!playing);
+      el.classList.toggle('ca-scroll-l', s.dir === 'rtl');
+      el.classList.toggle('ca-scroll-r', s.dir !== 'rtl');
       play.replaceChildren(countdown ? h('span', { class: 'ca-scroll-count' }, String(countdown)) : icon(p ? 'pause' : 'play'));
       play.setAttribute('aria-label', p ? t('scrollPause') : t('scrollPlay'));
       play.title = play.getAttribute('aria-label');
@@ -2371,7 +2666,7 @@ CA.scroll = {
         var dist = document.documentElement.scrollHeight - window.innerHeight - Math.max(window.scrollY, top);
         api.cur = Math.max(0.2, dist / v.scrollDur / self.pxPerLevel / ((v.fontSize || 22) / 22));
       }
-      playing = true; last = 0; acc = 0; paint();
+      playing = true; last = 0; acc = 0; wake(1500); paint();
       CA.pwa.wake.on();
       if (!raf) raf = requestAnimationFrame(step);
     };
@@ -2406,7 +2701,7 @@ CA.scroll = {
       v.scrollSpeed = Math.max(1, Math.min(40, base + d));
       api.cur = v.scrollSpeed;
       el.classList.add('ca-scroll-open');
-      paint(); save();
+      wake(); paint(); save();
     };
     api.length = function () {
       var was = playing;
@@ -3142,6 +3437,15 @@ CA.views = {
       var notes = self.notesLayer(s, wrap);
       wrap.appendChild(notes.el);
       var draw = function () { head.setAttribute('dir', s.dir); chartBox.replaceChildren(CA.render.song(s, s.view)); notes.place(); };
+      /* tap a chord: how to play it (guitar shapes or keyboard) */
+      chartBox.addEventListener('click', function (e) {
+        var c = e.target.closest('.ca-seg-c,.ca-ic,.ca-tab-c');
+        if (!c || c.classList.contains('ca-raw')) return;
+        var name = c.textContent.replace(/[\[\]\s]/g, '');
+        if (!CA.chord.parse(name)) return;
+        c.classList.add('ca-chord-hit');
+        CA.diagram.open(name, { capo: CA.chord.opts(s, s.view, CA.state.profile).capo }).then(function () { c.classList.remove('ca-chord-hit'); });
+      });
       var tools = self.songTools(s, draw, notes);
       draw();
       var scroller = CA.scroll.create(s);
@@ -3180,7 +3484,14 @@ CA.views = {
           iconBtn('type', t('pageSettings'), function () { self.pageSettings(s, draw); }),
           self.starBtn(s.id, m && m.favorite), more] },
         body: body, footer: footer, cls: 'ca-main-wide',
-        onEnter: function () { CA.pwa.wake.on(); notes.start(); scroller.start(); },
+        onEnter: function () {
+          CA.pwa.wake.on(); notes.start(); scroller.start();
+          /* once: tell them chords can be tapped */
+          if (CA.state.prefs && !CA.state.prefs.chordTapHint && chartBox.querySelector('.ca-seg-c:not(:empty),.ca-ic')) {
+            CA.state.prefs.chordTapHint = true; CA.prefs.save();
+            setTimeout(function () { CA.ui.toast(t('chordTap'), { ms: 4000 }); }, 800);
+          }
+        },
         onLeave: function () { scroller.stop(); CA.pwa.wake.off(); notes.stop(); if (self._exitProjector) self._exitProjector(); }
       };
     });
